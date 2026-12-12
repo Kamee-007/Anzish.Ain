@@ -1,0 +1,2720 @@
+import json
+import os
+import re
+import time
+import urllib.parse
+import urllib.request
+from flask import (
+    Flask,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
+from werkzeug.utils import secure_filename
+
+app = Flask(__name__)
+app.secret_key = os.environ.get(
+    "SECRET_KEY", "anzish-tutor-secret-key-change-in-production"
+)
+
+UPLOAD_FOLDER = os.path.join(app.root_path, "uploads")
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
+
+ALLOWED_IMAGE_EXTENSIONS = {
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".webp",
+    ".gif",
+    ".heic",
+    ".heif",
+}
+ALLOWED_PDF_EXTENSIONS = {".pdf"}
+
+children = []
+
+LISTENING_PROMPT = {
+    "passage": (
+        "Reading is a great habit. It builds strong vocabulary, sharpens focus, "
+        "and opens new worlds of knowledge every day."
+    ),
+    "question": "",
+    "answer": "",
+}
+
+TABLE_THEMES = [
+    {"bg": "#1a237e", "fg": "#fff59d", "texture": "none", "tex_size": "auto"},
+    {"bg": "#004d40", "fg": "#84ffff", "texture": "none", "tex_size": "auto"},
+    {"bg": "#4a148c", "fg": "#ea80fc", "texture": "none", "tex_size": "auto"},
+    {"bg": "#880e4f", "fg": "#ffe082", "texture": "none", "tex_size": "auto"},
+    {"bg": "#1b5e20", "fg": "#ccff90", "texture": "none", "tex_size": "auto"},
+]
+DEFAULT_TABLE_THEME = {
+    "bg": "#263238",
+    "fg": "#ffe082",
+    "texture": "none",
+    "tex_size": "auto",
+}
+
+SCIENCE_TOPICS_DATA = {
+    "living-things": {
+        "title": "Living Things & Cells (جاندار اور خلیات)",
+        "def_en": (
+            "All living organisms—plants, animals, and humans—are made up of tiny building blocks called cells. "
+            "Living things grow, breathe, need food and water, respond to their environment, and reproduce."
+        ),
+        "def_ur": (
+            "تمام جاندار اشیاء (پودے، جانور اور انسان) چھوٹے بنیادی حصوں سے مل کر بنی ہیں جنہیں خلیات (Cells) کہتے ہیں۔ "
+            "جاندار سانس لیتے ہیں، بڑھتے ہیں، خوراک اور پانی استعمال کرتے ہیں اور نسل بڑھاتے ہیں۔"
+        ),
+        "key_points": [
+            "Cell is the basic structural and functional unit of life.",
+            "Plants make their own food using sunlight, water, and carbon dioxide (Photosynthesis).",
+            "Animals and humans depend on plants and other food sources for energy.",
+            "Five sense organs (eyes, ears, nose, tongue, skin) help us sense our surroundings.",
+        ],
+    },
+    "matter-energy": {
+        "title": "Matter & Energy (مادہ اور توانائی)",
+        "def_en": (
+            "Anything that has mass and occupies space is called matter. Matter exists in three main states: "
+            "Solid, Liquid, and Gas. Energy is the ability to do work and exists in forms like heat, light, sound, and electricity."
+        ),
+        "def_ur": (
+            "ہر وہ چیز جو وزن رکھتی ہے اور جگہ گھیرتی ہے مادہ (Matter) کہلاتی ہے۔ مادہ کی تین بڑی حالتیں ہیں: "
+            "ٹھوس، مائع اور گیس۔ کام کرنے کی صلاحیت کو توانائی (Energy) کہتے ہیں جیسے حرارت، روشنی اور بجلی۔"
+        ),
+        "key_points": [
+            "Solid: Fixed shape and fixed volume (e.g., ice, wood, stone).",
+            "Liquid: Fixed volume but takes the shape of its container (e.g., water, milk).",
+            "Gas: Neither fixed shape nor fixed volume (e.g., air, oxygen, steam).",
+            "The Sun is the primary source of heat and light energy on Earth.",
+        ],
+    },
+    "solar-system": {
+        "title": "Solar System & Earth (نظامِ شمسی اور زمین)",
+        "def_en": (
+            "Our Solar System consists of the Sun at the center and eight planets revolving around it in fixed paths called orbits. "
+            "Earth is the third planet from the Sun and the only known planet that supports life."
+        ),
+        "def_ur": (
+            "ہمارا نظامِ شمسی سورج اور اس کے گرد مخصوص مداروں میں گھومنے والے آٹھ سیاروں پر مشتمل ہے۔ "
+            "زمین سورج سے تیسرے نمبر پر ہے اور واحد سیارہ ہے جہاں زندگی موجود ہے۔"
+        ),
+        "key_points": [
+            "Eight Planets in order: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune.",
+            "Earth completes one rotation on its axis in 24 hours, causing day and night.",
+            "Earth completes one revolution around the Sun in 365¼ days, causing seasons.",
+            "The Moon is Earth's natural satellite and reflects sunlight at night.",
+        ],
+    },
+}
+
+COMPUTER_TOPICS_DATA = {
+    "history": {
+        "title": "History of Computer (کمپیوٹر کی تاریخ)",
+        "def_en": (
+            "Computers evolved from simple counting tools like the Abacus to powerful modern electronic machines. "
+            "Charles Babbage is known as the 'Father of the Computer' for designing the Analytical Engine."
+        ),
+        "def_ur": (
+            "کمپیوٹر سادہ گنتی کے آلے اباکس (Abacus) سے ترقی کرتے ہوئے آج کی جدید تیز رفتار مشینوں تک پہنچا ہے۔ "
+            "چارلس بیبیج (Charles Babbage) کو کمپیوٹر کا بانی کہا جاتا ہے۔"
+        ),
+        "key_points": [
+            "Abacus: The earliest manual calculating device used thousands of years ago.",
+            "1st Generation (1940s–1950s): Used Vacuum Tubes; very large and generated high heat.",
+            "2nd & 3rd Generations: Used Transistors and Integrated Circuits (ICs), making computers smaller and faster.",
+            "4th & 5th Generations: Use Microprocessors and Artificial Intelligence (AI) in laptops and smartphones.",
+        ],
+    },
+    "hardware": {
+        "title": "Computer Hardware (کمپیوٹر ہارڈویئر)",
+        "def_en": (
+            "Hardware refers to all the physical, tangible parts of a computer that you can see and touch, "
+            "including input devices, processing unit, storage, and output devices."
+        ),
+        "def_ur": (
+            "ہارڈویئر کمپیوٹر کے ان تمام ظاہری اور مادی حصوں کو کہتے ہیں جنہیں ہم دیکھ اور چھو سکتے ہیں، "
+            "جیسے کی بورڈ، ماؤس، مانیٹر اور سی پی یو۔"
+        ),
+        "key_points": [
+            "Input Devices: Keyboard, Mouse, Microphone, Scanner (used to enter data into the computer).",
+            "CPU (Central Processing Unit): The 'Brain of the Computer' that processes all instructions.",
+            "Output Devices: Monitor, Printer, Speakers (show results to the user).",
+            "Storage Devices: Hard Drive, SSD, USB Flash Drive, RAM (store data and programs).",
+        ],
+    },
+    "software": {
+        "title": "Computer Software (کمپیوٹر سافٹ ویئر)",
+        "def_en": (
+            "Software is a set of instructions or programs that tells computer hardware what to do and how to perform tasks. "
+            "Without software, hardware cannot work."
+        ),
+        "def_ur": (
+            "سافٹ ویئر ہدایات اور پروگراموں کا مجموعہ ہے جو کمپیوٹر ہارڈویئر کو بتاتا ہے کہ کیا کام کرنا ہے۔ "
+            "سافٹ ویئر کے بغیر کمپیوٹر ہارڈویئر کام نہیں کر سکتا۔"
+        ),
+        "key_points": [
+            "System Software: Manages computer hardware and runs the system (e.g., Windows, macOS, Android, Linux).",
+            "Application Software: Programs designed for specific user tasks (e.g., MS Word, Chrome Browser, Paint, Games).",
+            "Utility Software: Helps protect and maintain the computer (e.g., Antivirus, Disk Cleanup).",
+            "Hardware and Software work together like body and mind.",
+        ],
+    },
+}
+
+MAIN_TENSES = {
+    "present-tense": {
+        "title": "Present Tense (فعلِ حال)",
+        "def_en": (
+            "Present Tense describes an action happening now, a habit, "
+            "or a general truth."
+        ),
+        "def_ur": (
+            "فعلِ حال وہ زمانہ ہے جو موجودہ وقت میں ہونے والے کام، "
+            "روزمرہ عادت یا کسی سچائی کو ظاہر کرتا ہے۔"
+        ),
+        "examples": [
+            "Ali reads a book daily. — علی روزانہ کتاب پڑھتا ہے۔",
+            "The sun rises in the east. — سورج مشرق سے نکلتا ہے۔",
+            "She is writing a letter now. — وہ ابھی خط لکھ رہی ہے۔",
+        ],
+        "kinds": [
+            {
+                "label": "Present Indefinite Tense",
+                "url": "/tenses/present-tense/indefinite",
+            },
+            {
+                "label": "Present Continuous Tense",
+                "url": "/tenses/present-tense/continuous",
+            },
+            {
+                "label": "Present Perfect Tense",
+                "url": "/tenses/present-tense/perfect",
+            },
+            {
+                "label": "Present Perfect Continuous Tense",
+                "url": "/tenses/present-tense/perfect-continuous",
+            },
+        ],
+    },
+    "past-tense": {
+        "title": "Past Tense (فعلِ ماضی)",
+        "def_en": (
+            "Past Tense describes an action or event that already happened "
+            "in the past."
+        ),
+        "def_ur": (
+            "فعلِ ماضی وہ زمانہ ہے جو گزرے ہوئے وقت میں ہونے والے کام یا "
+            "واقعے کو ظاہر کرتا ہے۔"
+        ),
+        "examples": [
+            "They played cricket yesterday. — انہوں نے کل کرکٹ کھیلی۔",
+            "Sara went to school. — سارہ اسکول گئی۔",
+            "He had finished his work. — وہ اپنا کام مکمل کر چکا تھا۔",
+        ],
+        "kinds": [
+            {
+                "label": "Past Indefinite Tense",
+                "url": "/tenses/past-tense/indefinite",
+            },
+            {
+                "label": "Past Continuous Tense",
+                "url": "/tenses/past-tense/continuous",
+            },
+            {
+                "label": "Past Perfect Tense",
+                "url": "/tenses/past-tense/perfect",
+            },
+            {
+                "label": "Past Perfect Continuous Tense",
+                "url": "/tenses/past-tense/perfect-continuous",
+            },
+        ],
+    },
+    "future-tense": {
+        "title": "Future Tense (فعلِ مستقبل)",
+        "def_en": (
+            "Future Tense describes an action or event that will happen in "
+            "the time to come."
+        ),
+        "def_ur": (
+            "فعلِ مستقبل وہ زمانہ ہے جو آنے والے وقت میں ہونے والے کام یا "
+            "فیصلے کو ظاہر کرتا ہے۔"
+        ),
+        "examples": [
+            "I will visit Lahore tomorrow. — میں کل لاہور جاؤں گا۔",
+            "We shall win the match. — ہم میچ جیت لیں گے۔",
+            "She will be studying at 6 PM. — وہ شام 6 بجے پڑھ رہی ہوگی۔",
+        ],
+        "kinds": [
+            {
+                "label": "Future Indefinite Tense",
+                "url": "/tenses/future-tense/indefinite",
+            },
+            {
+                "label": "Future Continuous Tense",
+                "url": "/tenses/future-tense/continuous",
+            },
+            {
+                "label": "Future Perfect Tense",
+                "url": "/tenses/future-tense/perfect",
+            },
+            {
+                "label": "Future Perfect Continuous Tense",
+                "url": "/tenses/future-tense/perfect-continuous",
+            },
+        ],
+    },
+}
+
+TENSE_KINDS_DATA = {
+    ("present-tense", "indefinite"): {
+        "title": "Present Indefinite Tense (فعلِ حال مطلق)",
+        "def_en": "Used for daily habits, routines, and universal facts.",
+        "def_ur": "اردو فقرے کے آخر میں تا ہے، تی ہے، تے ہیں، تا ہوں آتا ہے۔",
+        "helping_verb": "Do / Does (in Negative & Interrogative)",
+        "verb_form": "1st Form of Verb (+ s/es with He, She, It, Singular)",
+        "pattern_aff": "Subject + V1 (s/es) + Object",
+        "pattern_neg": "Subject + do/does + not + V1 + Object",
+        "pattern_int": "Do/Does + Subject + V1 + Object ?",
+        "examples": [
+            "He plays football. — وہ فٹ بال کھیلتا ہے۔",
+            "They do not make noise. — وہ شور نہیں مچاتے ہیں۔",
+            "Does she cook food? — کیا وہ کھانا پکاتی ہے؟",
+        ],
+    },
+    ("present-tense", "continuous"): {
+        "title": "Present Continuous Tense (فعلِ حال جاری)",
+        "def_en": "Used for an action continuing right now at the time of speaking.",
+        "def_ur": "اردو فقرے کے آخر میں رہا ہے، رہی ہے، رہے ہیں، رہا ہوں آتا ہے۔",
+        "helping_verb": "Is, Am, Are",
+        "verb_form": "1st Form + ing (Present Participle)",
+        "pattern_aff": "Subject + is/am/are + V1+ing + Object",
+        "pattern_neg": "Subject + is/am/are + not + V1+ing + Object",
+        "pattern_int": "Is/Am/Are + Subject + V1+ing + Object ?",
+        "examples": [
+            "I am reading a story. — میں کہانی پڑھ رہا ہوں۔",
+            "The boys are running. — لڑکے دوڑ رہے ہیں۔",
+            "Is he sleeping? — کیا وہ سو رہا ہے؟",
+        ],
+    },
+    ("present-tense", "perfect"): {
+        "title": "Present Perfect Tense (فعلِ حال مکمل)",
+        "def_en": (
+            "Used for an action completed recently with its effect present now."
+        ),
+        "def_ur": (
+            "اردو فقرے کے آخر میں چکا ہے، چکی ہے، چکے ہیں یا لیا ہے، "
+            "دیا ہے آتا ہے۔"
+        ),
+        "helping_verb": "Has, Have",
+        "verb_form": "3rd Form of Verb (Past Participle)",
+        "pattern_aff": "Subject + has/have + V3 + Object",
+        "pattern_neg": "Subject + has/have + not + V3 + Object",
+        "pattern_int": "Has/Have + Subject + V3 + Object ?",
+        "examples": [
+            "She has done her homework. — وہ اپنا ہوم ورک کر چکی ہے۔",
+            "We have bought a new car. — ہم نے نئی کار خرید لی ہے۔",
+            "Have you eaten lunch? — کیا آپ کھانا کھا چکے ہیں؟",
+        ],
+    },
+    ("present-tense", "perfect-continuous"): {
+        "title": "Present Perfect Continuous Tense (فعلِ حال مکمل جاری)",
+        "def_en": (
+            "Used for an action started in the past and still continuing "
+            "with time."
+        ),
+        "def_ur": (
+            "اردو فقرے میں وقت کے ساتھ رہا ہے، رہی ہے، رہے ہیں آتا ہے "
+            "(Since / For کا استعمال)۔"
+        ),
+        "helping_verb": "Has been, Have been (with Since / For)",
+        "verb_form": "1st Form + ing",
+        "pattern_aff": (
+            "Subject + has/have + been + V1+ing + Object + since/for + time"
+        ),
+        "pattern_neg": (
+            "Subject + has/have + not + been + V1+ing + Object + since/for + time"
+        ),
+        "pattern_int": (
+            "Has/Have + Subject + been + V1+ing + Object + since/for + time ?"
+        ),
+        "examples": [
+            "It has been raining since morning. — صبح سے بارش ہو رہی ہے۔",
+            "I have been studying for two hours. — میں دو گھنٹے سے پڑھ رہا ہوں۔",
+            "Has he been waiting for you? — کیا وہ آپ کا انتظار کر رہا ہے؟",
+        ],
+    },
+    ("past-tense", "indefinite"): {
+        "title": "Past Indefinite Tense (فعلِ ماضی مطلق)",
+        "def_en": (
+            "Used for a completed action in the past at a definite or "
+            "implied time."
+        ),
+        "def_ur": (
+            "اردو فقرے کے آخر میں الف، چھوٹی یہ، بڑی یہ یا تا تھا، تی تھی، "
+            "تے تھے آتا ہے۔"
+        ),
+        "helping_verb": "Did (in Negative & Interrogative)",
+        "verb_form": "2nd Form in Affirmative; 1st Form with Did",
+        "pattern_aff": "Subject + V2 + Object",
+        "pattern_neg": "Subject + did + not + V1 + Object",
+        "pattern_int": "Did + Subject + V1 + Object ?",
+        "examples": [
+            "He wrote a letter. — اس نے خط لکھا۔",
+            "She did not go to market. — وہ بازار نہیں گئی۔",
+            "Did they win the race? — کیا وہ دوڑ جیت گئے؟",
+        ],
+    },
+    ("past-tense", "continuous"): {
+        "title": "Past Continuous Tense (فعلِ ماضی جاری)",
+        "def_en": (
+            "Used for an action that was going on at some point in the past."
+        ),
+        "def_ur": "اردو فقرے کے آخر میں رہا تھا، رہی تھی، رہے تھے آتا ہے۔",
+        "helping_verb": "Was, Were",
+        "verb_form": "1st Form + ing",
+        "pattern_aff": "Subject + was/were + V1+ing + Object",
+        "pattern_neg": "Subject + was/were + not + V1+ing + Object",
+        "pattern_int": "Was/Were + Subject + V1+ing + Object ?",
+        "examples": [
+            "We were watching TV. — ہم ٹی وی دیکھ رہے تھے۔",
+            "He was not driving fast. — وہ تیز گاڑی نہیں چلا رہا تھا۔",
+            "Were you sleeping? — کیا آپ سو رہے تھے؟",
+        ],
+    },
+    ("past-tense", "perfect"): {
+        "title": "Past Perfect Tense (فعلِ ماضی مکمل)",
+        "def_en": (
+            "Used for an action completed before another past action took place."
+        ),
+        "def_ur": "اردو فقرے کے آخر میں چکا تھا، چکی تھی، چکے تھے آتا ہے۔",
+        "helping_verb": "Had",
+        "verb_form": "3rd Form of Verb",
+        "pattern_aff": "Subject + had + V3 + Object",
+        "pattern_neg": "Subject + had + not + V3 + Object",
+        "pattern_int": "Had + Subject + V3 + Object ?",
+        "examples": [
+            "The train had left the station. — ٹرین اسٹیشن سے جا چکی تھی۔",
+            "They had not finished dinner. — وہ رات کا کھانا نہیں کھا چکے تھے۔",
+            "Had she arrived on time? — کیا وہ وقت پر پہنچ چکی تھی؟",
+        ],
+    },
+    ("past-tense", "perfect-continuous"): {
+        "title": "Past Perfect Continuous Tense (فعلِ ماضی مکمل جاری)",
+        "def_en": (
+            "Used for an action continuing up to a point in the past with "
+            "duration."
+        ),
+        "def_ur": (
+            "اردو فقرے میں وقت کے ساتھ رہا تھا، رہی تھی، رہے تھے آتا ہے۔"
+        ),
+        "helping_verb": "Had been (with Since / For)",
+        "verb_form": "1st Form + ing",
+        "pattern_aff": (
+            "Subject + had + been + V1+ing + Object + since/for + time"
+        ),
+        "pattern_neg": (
+            "Subject + had + not + been + V1+ing + Object + since/for + time"
+        ),
+        "pattern_int": (
+            "Had + Subject + been + V1+ing + Object + since/for + time ?"
+        ),
+        "examples": [
+            (
+                "He had been working there for five years. — "
+                "وہ وہاں پانچ سال سے کام کر رہا تھا۔"
+            ),
+            (
+                "It had been snowing since noon. — "
+                "دوپہر سے برف باری ہو رہی تھی۔"
+            ),
+            (
+                "Had they been practicing long? — "
+                "کیا وہ کافی دیر سے مشق کر رہے تھے؟"
+            ),
+        ],
+    },
+    ("future-tense", "indefinite"): {
+        "title": "Future Indefinite Tense (فعلِ مستقبل مطلق)",
+        "def_en": (
+            "Used for an action or decision that will take place in the future."
+        ),
+        "def_ur": "اردو فقرے کے آخر میں گا، گی، گے آتا ہے۔",
+        "helping_verb": "Will, Shall",
+        "verb_form": "1st Form of Verb",
+        "pattern_aff": "Subject + will/shall + V1 + Object",
+        "pattern_neg": "Subject + will/shall + not + V1 + Object",
+        "pattern_int": "Will/Shall + Subject + V1 + Object ?",
+        "examples": [
+            "I will help you. — میں آپ کی مدد کروں گا۔",
+            "She will not come today. — وہ آج نہیں آئے گی۔",
+            "Will they attend the class? — کیا وہ کلاس میں آئیں گے؟",
+        ],
+    },
+    ("future-tense", "continuous"): {
+        "title": "Future Continuous Tense (فعلِ مستقبل جاری)",
+        "def_en": (
+            "Used for an action that will be in progress at a future time."
+        ),
+        "def_ur": "اردو فقرے کے آخر میں رہا ہوگا، رہی ہوگی، رہے ہوں گے آتا ہے۔",
+        "helping_verb": "Will be, Shall be",
+        "verb_form": "1st Form + ing",
+        "pattern_aff": "Subject + will/shall + be + V1+ing + Object",
+        "pattern_neg": "Subject + will/shall + not + be + V1+ing + Object",
+        "pattern_int": "Will/Shall + Subject + be + V1+ing + Object ?",
+        "examples": [
+            (
+                "They will be playing in the evening. — "
+                "وہ شام کو کھیل رہے ہوں گے۔"
+            ),
+            (
+                "I shall not be sleeping then. — "
+                "میں اس وقت سو نہیں رہا ہوں گا۔"
+            ),
+            "Will she be singing a song? — کیا وہ گانا گا رہی ہوگی؟",
+        ],
+    },
+    ("future-tense", "perfect"): {
+        "title": "Future Perfect Tense (فعلِ مستقبل مکمل)",
+        "def_en": (
+            "Used for an action that will be completed before a specific "
+            "future time."
+        ),
+        "def_ur": "اردو فقرے کے آخر میں چکا ہوگا، چکی ہوگی، چکے ہوں گے آتا ہے۔",
+        "helping_verb": "Will have, Shall have",
+        "verb_form": "3rd Form of Verb",
+        "pattern_aff": "Subject + will/shall + have + V3 + Object",
+        "pattern_neg": "Subject + will/shall + not + have + V3 + Object",
+        "pattern_int": "Will/Shall + Subject + have + V3 + Object ?",
+        "examples": [
+            (
+                "He will have completed the task. — "
+                "وہ کام مکمل کر چکا ہوگا۔"
+            ),
+            "We shall have reached home. — ہم گھر پہنچ چکے ہوں گے۔",
+            "Will they have left by noon? — کیا وہ دوپہر تک جا چکے ہوں گے؟",
+        ],
+    },
+    ("future-tense", "perfect-continuous"): {
+        "title": "Future Perfect Continuous Tense (فعلِ مستقبل مکمل جاری)",
+        "def_en": (
+            "Used for an action continuing up to a future moment with "
+            "duration."
+        ),
+        "def_ur": (
+            "اردو فقرے میں وقت کے ساتھ رہا ہوگا، رہی ہوگی، رہے ہوں گے آتا ہے۔"
+        ),
+        "helping_verb": "Will have been, Shall have been (with Since / For)",
+        "verb_form": "1st Form + ing",
+        "pattern_aff": (
+            "Subject + will/shall + have + been + V1+ing + Object + "
+            "since/for + time"
+        ),
+        "pattern_neg": (
+            "Subject + will/shall + not + have + been + V1+ing + Object + "
+            "since/for + time"
+        ),
+        "pattern_int": (
+            "Will/Shall + Subject + have + been + V1+ing + Object + "
+            "since/for + time ?"
+        ),
+        "examples": [
+            (
+                "She will have been teaching here for ten years. — "
+                "وہ یہاں دس سال سے پڑھا رہی ہوں گی۔"
+            ),
+            (
+                "They will have been living here since 2022. — "
+                "وہ 2022 سے یہاں رہ رہے ہوں گے۔"
+            ),
+            (
+                "Will he have been studying all night? — "
+                "کیا وہ ساری رات پڑھتا رہا ہوگا؟"
+            ),
+        ],
+    },
+}
+
+GRAMMAR_TOPICS_DATA = {
+    "active-voice": {
+        "title": "Active Voice (معروف)",
+        "pehchan": (
+            "جب فقرے میں Subject (فاعل) خود کام کر رہا ہو تو وہ Active Voice "
+            "کہلاتا ہے۔"
+        ),
+        "helping_verb": (
+            "Tense کے مطابق (do/does, is/am/are, has/have, did, was/were, "
+            "had, will/shall)"
+        ),
+        "verb_form": "Tense کے مطابق 1st, 2nd یا ing فارم استعمال ہوتی ہے۔",
+        "examples": [
+            "Ali eats an apple. (علی سیب کھاتا ہے)",
+            "Sara writes a letter. (سارہ خط لکھتی ہے)",
+            "They play hockey. (وہ ہاکی کھیلتے ہیں)",
+            "I read a book. (میں کتاب پڑھتا ہوں)",
+        ],
+    },
+    "passive-voice": {
+        "title": "Passive Voice (مجہول)",
+        "pehchan": (
+            "جب فقرے میں Object (مفعول) پر زور ہو یا کام کرنے والا اہم نہ ہو "
+            "تو وہ Passive Voice کہلاتا ہے۔"
+        ),
+        "helping_verb": (
+            "is/am/are + being, has/have + been, was/were, was/were + being, "
+            "had + been, will/shall + be"
+        ),
+        "verb_form": (
+            "ہمیشہ 3rd Form of Verb (Past Participle) اور Object سے پہلے "
+            "by آتا ہے۔"
+        ),
+        "examples": [
+            "An apple is eaten by Ali.",
+            "A letter is written by Sara.",
+            "Hockey is played by them.",
+            "A book is read by me.",
+        ],
+    },
+    "direct-speech": {
+        "title": "Direct Speech (براہِ راست کلام)",
+        "pehchan": (
+            "جب بولنے والے کے اصل الفاظ بغیر تبدیلی کے Quotation Marks "
+            "(\" \") میں بیان کیے جائیں۔"
+        ),
+        "helping_verb": (
+            "Reporting Verb (says, said, tells, asked) کے بعد عام طور پر "
+            "comma (,) آتا ہے۔"
+        ),
+        "verb_form": (
+            "Reported Speech کے اندر اصل جملے کی verb form برقرار رہتی ہے۔"
+        ),
+        "examples": [
+            'He said, "I am busy."',
+            'Ali said to me, "Where do you live?"',
+            'She said, "I have finished my work."',
+            'Teacher said, "Open your books."',
+        ],
+    },
+    "indirect-speech": {
+        "title": "Indirect Speech (بالواسطہ کلام)",
+        "pehchan": (
+            "جب کسی کی بات کا مفہوم اپنے الفاظ میں بیان کیا جائے اور "
+            "Quotation Marks ہٹا دیے جائیں۔"
+        ),
+        "helping_verb": (
+            "that / if / whether اور Reporting Verb past میں ہو تو tense "
+            "بھی past میں بدلتا ہے۔"
+        ),
+        "verb_form": (
+            "Pronoun, Tense اور Time/Place words قاعدے کے مطابق تبدیل "
+            "ہوتے ہیں۔"
+        ),
+        "examples": [
+            "He said that he was busy.",
+            "Ali asked me where I lived.",
+            "She said that she had finished her work.",
+            "Teacher ordered to open the books.",
+        ],
+    },
+}
+
+ALGEBRA_FORMULAS_DATA = [
+    {
+        "num": 1,
+        "title": "Square of a Sum",
+        "formula": "(a + b)² = a² + 2ab + b²",
+        "proof": [
+            "LHS = (a + b)²",
+            "= (a + b)(a + b)",
+            "= a(a + b) + b(a + b)",
+            "= a² + ab + ba + b²",
+            "= a² + 2ab + b² = RHS (Proved)",
+        ],
+    },
+    {
+        "num": 2,
+        "title": "Square of a Difference",
+        "formula": "(a - b)² = a² - 2ab + b²",
+        "proof": [
+            "LHS = (a - b)²",
+            "= (a - b)(a - b)",
+            "= a(a - b) - b(a - b)",
+            "= a² - ab - ba + b²",
+            "= a² - 2ab + b² = RHS (Proved)",
+        ],
+    },
+    {
+        "num": 3,
+        "title": "Difference of Two Squares",
+        "formula": "a² - b² = (a + b)(a - b)",
+        "proof": [
+            "RHS = (a + b)(a - b)",
+            "= a(a - b) + b(a - b)",
+            "= a² - ab + ba - b²",
+            "= a² - b² = LHS (Proved)",
+        ],
+    },
+    {
+        "num": 4,
+        "title": "Sum of Two Squares (Form 1)",
+        "formula": "a² + b² = (a + b)² - 2ab",
+        "proof": [
+            "We know: (a + b)² = a² + 2ab + b²",
+            "Subtract 2ab from both sides:",
+            "(a + b)² - 2ab = a² + b²",
+            "Therefore, a² + b² = (a + b)² - 2ab (Proved)",
+        ],
+    },
+    {
+        "num": 5,
+        "title": "Sum of Two Squares (Form 2)",
+        "formula": "a² + b² = (a - b)² + 2ab",
+        "proof": [
+            "We know: (a - b)² = a² - 2ab + b²",
+            "Add 2ab to both sides:",
+            "(a - b)² + 2ab = a² + b²",
+            "Therefore, a² + b² = (a - b)² + 2ab (Proved)",
+        ],
+    },
+    {
+        "num": 6,
+        "title": "Addition of Squares of Sum & Difference",
+        "formula": "(a + b)² + (a - b)² = 2(a² + b²)",
+        "proof": [
+            "LHS = (a² + 2ab + b²) + (a² - 2ab + b²)",
+            "= a² + a² + 2ab - 2ab + b² + b²",
+            "= 2a² + 2b²",
+            "= 2(a² + b²) = RHS (Proved)",
+        ],
+    },
+    {
+        "num": 7,
+        "title": "Subtraction of Squares of Sum & Difference",
+        "formula": "(a + b)² - (a - b)² = 4ab",
+        "proof": [
+            "LHS = (a² + 2ab + b²) - (a² - 2ab + b²)",
+            "= a² + 2ab + b² - a² + 2ab - b²",
+            "= 2ab + 2ab",
+            "= 4ab = RHS (Proved)",
+        ],
+    },
+    {
+        "num": 8,
+        "title": "Cube of a Sum",
+        "formula": "(a + b)³ = a³ + 3a²b + 3ab² + b³",
+        "proof": [
+            "LHS = (a + b)³ = (a + b)(a + b)²",
+            "= (a + b)(a² + 2ab + b²)",
+            "= a(a² + 2ab + b²) + b(a² + 2ab + b²)",
+            "= a³ + 2a²b + ab² + a²b + 2ab² + b³",
+            "= a³ + 3a²b + 3ab² + b³ = RHS (Proved)",
+        ],
+    },
+    {
+        "num": 9,
+        "title": "Cube of a Difference",
+        "formula": "(a - b)³ = a³ - 3a²b + 3ab² - b³",
+        "proof": [
+            "LHS = (a - b)³ = (a - b)(a - b)²",
+            "= (a - b)(a² - 2ab + b²)",
+            "= a(a² - 2ab + b²) - b(a² - 2ab + b²)",
+            "= a³ - 2a²b + ab² - a²b + 2ab² - b³",
+            "= a³ - 3a²b + 3ab² - b³ = RHS (Proved)",
+        ],
+    },
+    {
+        "num": 10,
+        "title": "Sum of Two Cubes",
+        "formula": "a³ + b³ = (a + b)(a² - ab + b²)",
+        "proof": [
+            "RHS = (a + b)(a² - ab + b²)",
+            "= a(a² - ab + b²) + b(a² - ab + b²)",
+            "= a³ - a²b + ab² + a²b - ab² + b³",
+            "= a³ + b³ = LHS (Proved)",
+        ],
+    },
+    {
+        "num": 11,
+        "title": "Difference of Two Cubes",
+        "formula": "a³ - b³ = (a - b)(a² + ab + b²)",
+        "proof": [
+            "RHS = (a - b)(a² + ab + b²)",
+            "= a(a² + ab + b²) - b(a² + ab + b²)",
+            "= a³ + a²b + ab² - a²b - ab² - b³",
+            "= a³ - b³ = LHS (Proved)",
+        ],
+    },
+    {
+        "num": 12,
+        "title": "Square of a Trinomial",
+        "formula": "(a + b + c)² = a² + b² + c² + 2ab + 2bc + 2ca",
+        "proof": [
+            "Let x = (a + b), then LHS = (x + c)²",
+            "= x² + 2xc + c²",
+            "= (a + b)² + 2(a + b)c + c²",
+            "= a² + 2ab + b² + 2ac + 2bc + c²",
+            "= a² + b² + c² + 2ab + 2bc + 2ca = RHS (Proved)",
+        ],
+    },
+]
+
+GEOMETRY_ANGLES_DATA = [
+    {
+        "name": "Zero Angle",
+        "urdu_name": "صفر زاویہ",
+        "degree": "0°",
+        "shape": "zero",
+        "definition_en": (
+            "An angle measuring exactly 0° where both rays lie on top of each "
+            "other."
+        ),
+        "definition_ur": (
+            "ایسا زاویہ جو بالکل 0 درجے کا ہو اور دونوں شعاعیں ایک ہی سمت "
+            "میں ہوں۔"
+        ),
+    },
+    {
+        "name": "Acute Angle",
+        "urdu_name": "حادہ زاویہ",
+        "degree": "Less than 90°",
+        "shape": "acute",
+        "definition_en": (
+            "An angle measuring greater than 0° and less than 90°."
+        ),
+        "definition_ur": (
+            "ایسا زاویہ جو 0 درجے سے بڑا اور 90 درجے سے کم ہو۔"
+        ),
+    },
+    {
+        "name": "Right Angle",
+        "urdu_name": "قائمہ زاویہ",
+        "degree": "Exactly 90°",
+        "shape": "right",
+        "definition_en": (
+            "An angle measuring exactly 90°, forming a square corner."
+        ),
+        "definition_ur": "ایسا زاویہ جو بالکل 90 درجے کا ہو۔",
+    },
+    {
+        "name": "Obtuse Angle",
+        "urdu_name": "منفرجہ زاویہ",
+        "degree": "90° to 180°",
+        "shape": "obtuse",
+        "definition_en": (
+            "An angle measuring greater than 90° and less than 180°."
+        ),
+        "definition_ur": (
+            "ایسا زاویہ جو 90 درجے سے بڑا اور 180 درجے سے کم ہو۔"
+        ),
+    },
+    {
+        "name": "Straight Angle",
+        "urdu_name": "مستقیم زاویہ",
+        "degree": "Exactly 180°",
+        "shape": "straight",
+        "definition_en": (
+            "An angle measuring exactly 180°, forming a straight line."
+        ),
+        "definition_ur": (
+            "ایسا زاویہ جو بالکل 180 درجے کا ہو اور ایک سیدھی لکیر بنائے۔"
+        ),
+    },
+    {
+        "name": "Reflex Angle",
+        "urdu_name": "منعکس زاویہ",
+        "degree": "180° to 360°",
+        "shape": "reflex",
+        "definition_en": (
+            "An angle measuring greater than 180° and less than 360°."
+        ),
+        "definition_ur": (
+            "ایسا زاویہ جو 180 درجے سے بڑا اور 360 درجے سے کم ہو۔"
+        ),
+    },
+    {
+        "name": "Complete Angle",
+        "urdu_name": "مکمل زاویہ",
+        "degree": "Exactly 360°",
+        "shape": "complete",
+        "definition_en": (
+            "An angle formed by one full rotation measuring 360°."
+        ),
+        "definition_ur": (
+            "ایک مکمل چکر سے بننے والا زاویہ جو 360 درجے کا ہوتا ہے۔"
+        ),
+    },
+    {
+        "name": "Complementary Angles",
+        "urdu_name": "متمم زاوئیے",
+        "degree": "Sum = 90°",
+        "shape": "complementary",
+        "definition_en": "Two angles whose sum is equal to 90°.",
+        "definition_ur": "ایسے دو زاویے جن کا مجموعہ 90 درجے کے برابر ہو۔",
+    },
+    {
+        "name": "Supplementary Angles",
+        "urdu_name": "تکمیلی زاوئیے",
+        "degree": "Sum = 180°",
+        "shape": "supplementary",
+        "definition_en": "Two angles whose sum is equal to 180°.",
+        "definition_ur": "ایسے دو زاویے جن کا مجموعہ 180 درجے کے برابر ہو۔",
+    },
+]
+
+GEOM_SHAPES = [
+    {"slug": "square", "name": "Square"},
+    {"slug": "rectangle", "name": "Rectangle"},
+    {"slug": "triangle", "name": "Triangle"},
+    {"slug": "circle", "name": "Circle"},
+    {"slug": "parallelogram", "name": "Parallelogram"},
+    {"slug": "trapezium", "name": "Trapezium"},
+]
+
+GRAPH_CHARTS_DATA = {
+    "single-chart": {
+        "slug": "single-chart",
+        "name": "Single Chart",
+        "guide": "Enter numbers or label:value pairs separated by commas to calculate total, average, min, max, and bars.",
+        "placeholder": "e.g. Math:85, English:78, Science:92, Urdu:80",
+    },
+    "graph-chart": {
+        "slug": "graph-chart",
+        "name": "Graph Chart",
+        "guide": "Enter data points separated by commas to inspect values, total, average, and visual bars.",
+        "placeholder": "e.g. Mon:15, Tue:25, Wed:20, Thu:35, Fri:30",
+    },
+    "double-graph-chart": {
+        "slug": "double-graph-chart",
+        "name": "Double Graph Chart",
+        "guide": "Enter two or more values to compare total, average, and difference between highest and lowest values.",
+        "placeholder": "e.g. TeamA:45, TeamB:30, TeamC:55, TeamD:25",
+    },
+    "circle-chart": {
+        "slug": "circle-chart",
+        "name": "Circle Chart",
+        "guide": "Enter category values separated by commas to see percentage shares.",
+        "placeholder": "e.g. Food:40, Books:25, Travel:20, Savings:15",
+    },
+    "pie-chart": {
+        "slug": "pie-chart",
+        "name": "Pie Chart",
+        "guide": "Enter slice values separated by commas to calculate percentage share of each slice.",
+        "placeholder": "e.g. Apples:30, Mangoes:50, Bananas:20",
+    },
+    "bar-chart": {
+        "slug": "bar-chart",
+        "name": "Bar Chart",
+        "guide": "Enter bar values separated by commas to compare bar lengths, total, and average.",
+        "placeholder": "e.g. Class5:35, Class6:42, Class7:38, Class8:40",
+    },
+}
+
+SHAPE_SOLVER_CONFIG = {
+    ("area", "square"): {
+        "name": "Square",
+        "formula": "Area = side × side (s²)",
+        "pattern": (
+            "Square کی ایک side کی لمبائی کو اسی سے ضرب دیں: "
+            "Area = side × side."
+        ),
+        "fields": [{"key": "side", "label": "Side"}],
+    },
+    ("area", "rectangle"): {
+        "name": "Rectangle",
+        "formula": "Area = length × width",
+        "pattern": (
+            "Rectangle کی length اور width کو آپس میں ضرب دیں: "
+            "Area = length × width."
+        ),
+        "fields": [
+            {"key": "length", "label": "Length"},
+            {"key": "width", "label": "Width"},
+        ],
+    },
+    ("area", "triangle"): {
+        "name": "Triangle",
+        "formula": "Area = ½ × base × height",
+        "pattern": (
+            "Base اور height کو ضرب دے کر 2 پر تقسیم کریں: "
+            "Area = 0.5 × base × height."
+        ),
+        "fields": [
+            {"key": "base", "label": "Base"},
+            {"key": "height", "label": "Height"},
+        ],
+    },
+    ("area", "circle"): {
+        "name": "Circle",
+        "formula": "Area = π × r²",
+        "pattern": (
+            "Radius (r) کا مربع لے کر π (≈ 3.1416) سے ضرب دیں: "
+            "Area = π × r²."
+        ),
+        "fields": [{"key": "radius", "label": "Radius (r)"}],
+    },
+    ("area", "parallelogram"): {
+        "name": "Parallelogram",
+        "formula": "Area = base × height",
+        "pattern": (
+            "Base اور perpendicular height کو ضرب دیں: "
+            "Area = base × height."
+        ),
+        "fields": [
+            {"key": "base", "label": "Base"},
+            {"key": "height", "label": "Height"},
+        ],
+    },
+    ("area", "trapezium"): {
+        "name": "Trapezium",
+        "formula": "Area = ½ × (a + b) × h",
+        "pattern": (
+            "دونوں متوازی اضلاع (a + b) کو جمع کریں، height (h) سے ضرب دیں "
+            "اور 2 پر تقسیم کریں۔"
+        ),
+        "fields": [
+            {"key": "a", "label": "Side a"},
+            {"key": "b", "label": "Side b"},
+            {"key": "height", "label": "Height (h)"},
+        ],
+    },
+    ("perimeter", "square"): {
+        "name": "Square",
+        "formula": "Perimeter = 4 × side",
+        "pattern": (
+            "Square کی چاروں سائیڈز برابر ہوتی ہیں، اس لیے ایک سائیڈ کو 4 سے "
+            "ضرب دیں۔"
+        ),
+        "fields": [{"key": "side", "label": "Side"}],
+    },
+    ("perimeter", "rectangle"): {
+        "name": "Rectangle",
+        "formula": "Perimeter = 2 × (length + width)",
+        "pattern": (
+            "Length اور width کو جمع کر کے حاصل شدہ رقم کو 2 سے ضرب دیں۔"
+        ),
+        "fields": [
+            {"key": "length", "label": "Length"},
+            {"key": "width", "label": "Width"},
+        ],
+    },
+    ("perimeter", "triangle"): {
+        "name": "Triangle",
+        "formula": "Perimeter = a + b + c",
+        "pattern": "Triangle کی تینوں سائیڈز کی لمبائی کو جمع کریں: a + b + c.",
+        "fields": [
+            {"key": "side1", "label": "Side a"},
+            {"key": "side2", "label": "Side b"},
+            {"key": "side3", "label": "Side c"},
+        ],
+    },
+    ("perimeter", "circle"): {
+        "name": "Circle",
+        "formula": "Circumference = 2 × π × r",
+        "pattern": "Radius (r) کو 2 اور π (≈ 3.1416) سے ضرب دیں۔",
+        "fields": [{"key": "radius", "label": "Radius (r)"}],
+    },
+    ("perimeter", "parallelogram"): {
+        "name": "Parallelogram",
+        "formula": "Perimeter = 2 × (a + b)",
+        "pattern": "دو ساتھ والی سائیڈز (a + b) کو جمع کر کے 2 سے ضرب دیں۔",
+        "fields": [
+            {"key": "sideA", "label": "Side a"},
+            {"key": "sideB", "label": "Side b"},
+        ],
+    },
+    ("perimeter", "trapezium"): {
+        "name": "Trapezium",
+        "formula": "Perimeter = a + b + c + d",
+        "pattern": "Trapezium کی چاروں سائیڈز کو جمع کریں: a + b + c + d.",
+        "fields": [
+            {"key": "s1", "label": "Side a"},
+            {"key": "s2", "label": "Side b"},
+            {"key": "s3", "label": "Side c"},
+            {"key": "s4", "label": "Side d"},
+        ],
+    },
+}
+
+WORD_RELATIONS_BANK = {
+    "happy": {
+        "en": "Feeling or showing pleasure or contentment.",
+        "ur": "خوش / مسرور",
+        "syn": ["joyful", "cheerful", "delighted", "glad", "content"],
+        "ant": ["sad", "unhappy", "sorrowful", "gloomy", "miserable"],
+    },
+    "sad": {
+        "en": "Feeling or showing sorrow or unhappiness.",
+        "ur": "اداس / غمگین",
+        "syn": ["unhappy", "sorrowful", "gloomy", "melancholy", "downcast"],
+        "ant": ["happy", "joyful", "cheerful", "glad", "delighted"],
+    },
+    "big": {
+        "en": "Of considerable size, extent, or intensity.",
+        "ur": "بڑا / جسیم",
+        "syn": ["large", "huge", "enormous", "giant", "massive"],
+        "ant": ["small", "little", "tiny", "mini", "petite"],
+    },
+    "large": {
+        "en": "Greater than average in size or quantity.",
+        "ur": "بڑا / وسیع",
+        "syn": ["big", "huge", "enormous", "vast", "massive"],
+        "ant": ["small", "little", "tiny", "compact", "minute"],
+    },
+    "small": {
+        "en": "Of a size that is less than normal or usual.",
+        "ur": "چھوٹا / ننھا",
+        "syn": ["little", "tiny", "mini", "compact", "petite"],
+        "ant": ["big", "large", "huge", "enormous", "giant"],
+    },
+    "little": {
+        "en": "Small in size, amount, or degree.",
+        "ur": "تھوڑا / چھوٹا",
+        "syn": ["small", "tiny", "mini", "petite", "minute"],
+        "ant": ["big", "large", "huge", "giant", "enormous"],
+    },
+    "tiny": {
+        "en": "Very small in size.",
+        "ur": "ننھا سا / بہت چھوٹا",
+        "syn": ["little", "small", "minute", "mini", "microscopic"],
+        "ant": ["huge", "giant", "enormous", "massive", "big"],
+    },
+    "fast": {
+        "en": "Moving or capable of moving at high speed.",
+        "ur": "تیز / تیز رفتار",
+        "syn": ["quick", "swift", "rapid", "speedy", "brisk"],
+        "ant": ["slow", "sluggish", "gradual", "unhurried", "leisurely"],
+    },
+    "quick": {
+        "en": "Moving fast or done with speed.",
+        "ur": "تیز / فوری",
+        "syn": ["fast", "swift", "rapid", "speedy", "prompt"],
+        "ant": ["slow", "sluggish", "delayed", "gradual", "unhurried"],
+    },
+    "slow": {
+        "en": "Moving or operating at a low speed.",
+        "ur": "آہستہ / سست",
+        "syn": ["unhurried", "gradual", "leisurely", "sluggish", "crawling"],
+        "ant": ["fast", "quick", "swift", "rapid", "speedy"],
+    },
+    "smart": {
+        "en": "Having or showing quick intelligence and good judgment.",
+        "ur": "ذہین / سمجھدار",
+        "syn": ["clever", "bright", "intelligent", "sharp", "wise"],
+        "ant": ["dull", "foolish", "unwise", "ignorant", "silly"],
+    },
+    "intelligent": {
+        "en": "Having or showing the ability to learn and understand easily.",
+        "ur": "ذہین / عقلمند",
+        "syn": ["smart", "clever", "bright", "brilliant", "wise"],
+        "ant": ["foolish", "dull", "ignorant", "unwise", "dense"],
+    },
+    "good": {
+        "en": "To be desired or approved of; of high quality.",
+        "ur": "اچھا / بہترین",
+        "syn": ["great", "fine", "nice", "excellent", "wonderful"],
+        "ant": ["bad", "poor", "awful", "terrible", "inferior"],
+    },
+    "bad": {
+        "en": "Of poor quality or low standard; unpleasant.",
+        "ur": "برا / خراب",
+        "syn": ["poor", "awful", "terrible", "harmful", "dreadful"],
+        "ant": ["good", "great", "excellent", "wonderful", "fine"],
+    },
+    "strong": {
+        "en": "Having great physical power or strength.",
+        "ur": "مضبوط / طاقتور",
+        "syn": ["powerful", "sturdy", "mighty", "tough", "solid"],
+        "ant": ["weak", "frail", "feeble", "fragile", "delicate"],
+    },
+    "weak": {
+        "en": "Lacking the power to perform physically demanding tasks.",
+        "ur": "کمزور",
+        "syn": ["frail", "feeble", "fragile", "delicate", "faint"],
+        "ant": ["strong", "powerful", "sturdy", "mighty", "tough"],
+    },
+    "hot": {
+        "en": "Having a high degree of heat or a high temperature.",
+        "ur": "گرم",
+        "syn": ["warm", "fiery", "scorching", "boiling", "heated"],
+        "ant": ["cold", "chilly", "icy", "freezing", "cool"],
+    },
+    "cold": {
+        "en": "Of or at a low temperature.",
+        "ur": "ٹھنڈا / سرد",
+        "syn": ["chilly", "icy", "freezing", "cool", "frigid"],
+        "ant": ["hot", "warm", "heated", "boiling", "scorching"],
+    },
+    "start": {
+        "en": "Begin or be reckoned from a particular point in time.",
+        "ur": "شروع کرنا / آغاز",
+        "syn": ["begin", "commence", "launch", "open", "initiate"],
+        "ant": ["end", "finish", "stop", "conclude", "close"],
+    },
+    "begin": {
+        "en": "Start; perform or undergo the first part of an action.",
+        "ur": "شروع کرنا",
+        "syn": ["start", "commence", "initiate", "launch", "open"],
+        "ant": ["end", "finish", "conclude", "stop", "terminate"],
+    },
+    "end": {
+        "en": "A final part of something, especially a period of time or an activity.",
+        "ur": "ختم کرنا / انجام",
+        "syn": ["finish", "stop", "conclude", "close", "complete"],
+        "ant": ["start", "begin", "commence", "open", "launch"],
+    },
+    "love": {
+        "en": "An intense feeling of deep affection.",
+        "ur": "محبت / پیار",
+        "syn": ["adore", "cherish", "treasure", "care for", "admire"],
+        "ant": ["hate", "dislike", "detest", "loathe", "abhor"],
+    },
+    "hate": {
+        "en": "Feel intense or passionate dislike for someone or something.",
+        "ur": "نفرت کرنا",
+        "syn": ["dislike", "detest", "loathe", "abhor", "despise"],
+        "ant": ["love", "adore", "cherish", "like", "admire"],
+    },
+    "rich": {
+        "en": "Having wealth or great resources.",
+        "ur": "امیر / دولت مند",
+        "syn": ["wealthy", "affluent", "prosperous", "well-off", "opulent"],
+        "ant": ["poor", "needy", "impoverished", "destitute", "penniless"],
+    },
+    "poor": {
+        "en": "Lacking sufficient money to live at a standard considered comfortable.",
+        "ur": "غریب / نادار",
+        "syn": ["needy", "impoverished", "destitute", "penniless", "underprivileged"],
+        "ant": ["rich", "wealthy", "affluent", "prosperous", "well-off"],
+    },
+    "clean": {
+        "en": "Free from dirt, marks, or unwanted matter.",
+        "ur": "صاف / ستھرا",
+        "syn": ["neat", "tidy", "spotless", "pure", "fresh"],
+        "ant": ["dirty", "messy", "filthy", "soiled", "unclean"],
+    },
+    "dirty": {
+        "en": "Covered or marked with an unclean substance.",
+        "ur": "گندا / میلا",
+        "syn": ["messy", "filthy", "soiled", "grimy", "unclean"],
+        "ant": ["clean", "neat", "tidy", "spotless", "pure"],
+    },
+    "easy": {
+        "en": "Achieved without great effort; presenting few difficulties.",
+        "ur": "آسان",
+        "syn": ["simple", "effortless", "plain", "clear", "smooth"],
+        "ant": ["hard", "difficult", "tough", "challenging", "complex"],
+    },
+    "hard": {
+        "en": "Solid, firm, and rigid; requiring a great deal of endurance or effort.",
+        "ur": "سخت / محنت",
+        "syn": ["difficult", "tough", "challenging", "firm", "solid"],
+        "ant": ["easy", "simple", "soft", "effortless", "gentle"],
+    },
+    "difficult": {
+        "en": "Needing much effort or skill to accomplish or understand.",
+        "ur": "مشکل",
+        "syn": ["hard", "tough", "challenging", "complex", "demanding"],
+        "ant": ["easy", "simple", "effortless", "clear", "smooth"],
+    },
+}
+
+EN_EXACT_PHRASES = {
+    "what is your name": "آپ کا نام کیا ہے؟",
+    "what is your name?": "آپ کا نام کیا ہے؟",
+    "what's your name": "آپ کا نام کیا ہے؟",
+    "what's your name?": "آپ کا نام کیا ہے؟",
+    "how are you": "آپ کیسے ہیں؟",
+    "how are you?": "آپ کیسے ہیں؟",
+    "where do you live": "آپ کہاں رہتے ہیں؟",
+    "where do you live?": "آپ کہاں رہتے ہیں؟",
+    "what is this": "یہ کیا ہے؟",
+    "what is this?": "یہ کیا ہے؟",
+    "what is that": "وہ کیا ہے؟",
+    "what is that?": "وہ کیا ہے؟",
+    "who are you": "آپ کون ہیں؟",
+    "who are you?": "آپ کون ہیں؟",
+    "good morning": "صبح بخیر",
+    "good afternoon": "سہ پہر بخیر",
+    "good evening": "شام بخیر",
+    "good night": "شب بخیر",
+    "thank you": "شکریہ",
+    "i love pakistan": "مجھے پاکستان سے پیار ہے",
+    "i am a student": "میں ایک طالب علم ہوں",
+    "i am a girl": "میں ایک لڑکی ہوں",
+    "i am a boy": "میں ایک لڑکا ہوں",
+}
+
+EN_TO_UR_WORDS = {
+    "what": "کیا",
+    "is": "ہے",
+    "are": "ہیں",
+    "am": "ہوں",
+    "was": "تھا",
+    "were": "تھے",
+    "your": "آپ کا",
+    "my": "میرا",
+    "his": "اس کا",
+    "her": "اس کا",
+    "our": "ہمارا",
+    "their": "ان کا",
+    "name": "نام",
+    "i": "میں",
+    "we": "ہم",
+    "you": "آپ",
+    "he": "وہ",
+    "she": "وہ",
+    "it": "یہ",
+    "this": "یہ",
+    "that": "وہ",
+    "how": "کیسے",
+    "where": "کہاں",
+    "when": "کب",
+    "why": "کیوں",
+    "who": "کون",
+    "hello": "السلام علیکم",
+    "hi": "ہیلو",
+    "good": "اچھا",
+    "morning": "صبح",
+    "evening": "شام",
+    "night": "رات",
+    "book": "کتاب",
+    "books": "کتابیں",
+    "school": "اسکول",
+    "college": "کالج",
+    "teacher": "استاد",
+    "student": "طالب علم",
+    "students": "طلباء",
+    "water": "پانی",
+    "food": "کھانا",
+    "mother": "ماں",
+    "father": "باپ",
+    "brother": "بھائی",
+    "sister": "بہن",
+    "friend": "دوست",
+    "friends": "دوست",
+    "sun": "سورج",
+    "moon": "چاند",
+    "star": "ستارہ",
+    "stars": "ستارے",
+    "tree": "درخت",
+    "trees": "درخت",
+    "garden": "باغ",
+    "house": "گھر",
+    "home": "گھر",
+    "city": "شہر",
+    "country": "ملک",
+    "pakistan": "پاکستان",
+    "islamabad": "اسلام آباد",
+    "lahore": "لاہور",
+    "karachi": "کراچی",
+    "pen": "قلم",
+    "paper": "کاغذ",
+    "class": "جماعت",
+    "grade": "درجہ",
+    "read": "پڑھنا",
+    "write": "لکھنا",
+    "play": "کھیلنا",
+    "eat": "کھانا",
+    "drink": "پینا",
+    "go": "جانا",
+    "come": "آنا",
+    "sleep": "سونا",
+    "run": "دوڑنا",
+    "walk": "چلنا",
+    "learn": "سیکھنا",
+    "teach": "پڑھانا",
+    "listen": "سننا",
+    "speak": "بولنا",
+    "happy": "خوش",
+    "sad": "اداس",
+    "big": "بڑا",
+    "small": "چھوٹا",
+    "hot": "گرم",
+    "cold": "ٹھنڈا",
+    "new": "نیا",
+    "old": "پرانا",
+    "today": "آج",
+    "tomorrow": "کل",
+    "yesterday": "گزشتہ کل",
+    "love": "محبت",
+    "like": "پسند",
+    "peace": "امن",
+    "truth": "سچ",
+    "honesty": "ایمانداری",
+    "hardwork": "محنت",
+    "hard": "محنت",
+    "work": "کام",
+    "time": "وقت",
+    "day": "دن",
+    "week": "ہفتہ",
+    "month": "مہینہ",
+    "year": "سال",
+    "boy": "لڑکا",
+    "boys": "لڑکے",
+    "girl": "لڑکی",
+    "girls": "لڑکیاں",
+    "man": "آدمی",
+    "woman": "عورت",
+    "child": "بچہ",
+    "children": "بچے",
+    "bird": "پرندہ",
+    "birds": "پرندے",
+    "cat": "بلی",
+    "dog": "کتا",
+    "apple": "سیب",
+    "mango": "آم",
+    "flower": "پھول",
+    "flowers": "پھول",
+    "river": "دریا",
+    "mountain": "پہاڑ",
+    "sky": "آسمان",
+    "earth": "زمین",
+    "light": "روشنی",
+    "dark": "اندھیرا",
+    "fine": "ٹھیک",
+    "nice": "اچھا",
+    "sweet": "میٹھا",
+    "live": "رہنا",
+    "do": "کرتے",
+}
+
+UR_TO_EN_WORDS = {v: k.capitalize() for k, v in EN_TO_UR_WORDS.items()}
+UR_TO_EN_WORDS.update(
+    {
+        "میرا": "My",
+        "میرے": "My",
+        "میری": "My",
+        "میں": "I",
+        "ہم": "We",
+        "تم": "You",
+        "تمہارا": "Your",
+        "آپ": "You",
+        "آپ کا": "Your",
+        "وہ": "He / She / They",
+        "یہ": "This",
+        "کیا": "What",
+        "کون": "Who",
+        "کہاں": "Where",
+        "کب": "When",
+        "کیوں": "Why",
+        "کیسے": "How",
+        "ہے": "is",
+        "ہیں": "are",
+        "ہوں": "am",
+        "تھا": "was",
+        "تھی": "was",
+        "تھے": "were",
+        "گا": "will",
+        "گی": "will",
+        "گے": "will",
+        "اور": "and",
+        "یا": "or",
+        "لیکن": "but",
+        "نہیں": "no / not",
+        "ہاں": "yes",
+        "شکریہ": "Thank you",
+        "مہربانی": "Please",
+        "پڑھتا": "reads",
+        "پڑھتی": "reads",
+        "پڑھتے": "read",
+        "لکھتا": "writes",
+        "لکھتی": "writes",
+        "لکھتے": "write",
+        "کھیلتا": "plays",
+        "کھیلتی": "plays",
+        "کھیلتے": "play",
+        "جاتا": "goes",
+        "جاتی": "goes",
+        "جاتے": "go",
+        "آتا": "comes",
+        "آتی": "comes",
+        "آتے": "come",
+        "کھاتا": "eats",
+        "کھاتی": "eats",
+        "کھاتے": "eat",
+        "پیتا": "drinks",
+        "پیتی": "drinks",
+        "پیتے": "drink",
+        "سوتا": "sleeps",
+        "سوتی": "sleeps",
+        "سوتے": "sleep",
+        "خوبصورت": "beautiful",
+        "ذہین": "intelligent / smart",
+        "محنتی": "hardworking",
+        "سبز": "green",
+        "لال": "red",
+        "نیلا": "blue",
+        "سفید": "white",
+        "کالا": "black",
+        "پیلا": "yellow",
+        "دنیا": "world",
+        "علم": "knowledge",
+        "تعلیم": "education",
+        "سبق": "lesson",
+        "امتحان": "exam",
+        "سوال": "question",
+        "جواب": "answer",
+        "نام": "name",
+    }
+)
+
+GK_FACTS_BANK = {
+    "pakistan": (
+        "Pakistan:\n"
+        "• Capital: Islamabad\n"
+        "• National Language: Urdu\n"
+        "• Independence Day: 14 August 1947"
+    ),
+    "islamabad": (
+        "Islamabad:\n"
+        "• Capital city of Pakistan, located near the Margalla Hills."
+    ),
+    "lahore": (
+        "Lahore:\n"
+        "• Major cultural and historical city of Punjab, Pakistan."
+    ),
+    "karachi": (
+        "Karachi:\n"
+        "• Largest city and economic hub of Pakistan on the Arabian Sea."
+    ),
+}
+
+
+def get_uploaded_files():
+    if not os.path.isdir(UPLOAD_FOLDER):
+        return []
+    return [
+        f
+        for f in sorted(os.listdir(UPLOAD_FOLDER))
+        if os.path.isfile(os.path.join(UPLOAD_FOLDER, f))
+    ]
+
+
+def pop_current_session_uploads():
+    current_files = session.pop("just_uploaded", [])
+    if not isinstance(current_files, list):
+        return []
+    return [
+        f
+        for f in current_files
+        if os.path.isfile(os.path.join(UPLOAD_FOLDER, f))
+    ]
+
+
+def get_active_upload_file(uploaded_files):
+    active = session.get("active_upload_file")
+    if active and os.path.isfile(os.path.join(UPLOAD_FOLDER, active)):
+        return active
+    if uploaded_files:
+        return uploaded_files[-1]
+    return None
+
+
+def is_clean_readable_text(text):
+    if not text:
+        return False
+    printable = sum(1 for ch in text if ch.isprintable())
+    return (printable / max(len(text), 1)) > 0.85
+
+
+def extract_pdf_text(file_path):
+    try:
+        from pypdf import PdfReader
+
+        reader = PdfReader(file_path)
+        pages = [(page.extract_text() or "").strip() for page in reader.pages]
+        joined = "\n".join(p for p in pages if p)
+        return joined if is_clean_readable_text(joined) else ""
+    except Exception:
+        return ""
+
+
+def get_listening_source_text(uploaded_files):
+    active_file = get_active_upload_file(uploaded_files)
+    if active_file and active_file.lower().endswith(".pdf"):
+        extracted = extract_pdf_text(os.path.join(UPLOAD_FOLDER, active_file))
+        if extracted:
+            return extracted[:1500]
+    return LISTENING_PROMPT["passage"]
+
+
+def answer_from_context_text(query, context_text):
+    clean_ctx = re.sub(r"\s+", " ", context_text or "").strip()
+    if not clean_ctx:
+        return ""
+    sents = [
+        s.strip()
+        for s in re.split(r"(?<=[.!?।])\s+", clean_ctx)
+        if len(s.strip()) >= 10
+    ]
+    if not sents:
+        return clean_ctx[:400]
+    summary_lines = sents[:4]
+    return "Uploaded File Summary:\n• " + "\n• ".join(summary_lines)
+
+
+def summarize_uploaded_file(uploaded_files):
+    active_file = get_active_upload_file(uploaded_files)
+    if not active_file:
+        return "Abhi koi file upload nahi hui."
+    latest_path = os.path.join(UPLOAD_FOLDER, active_file)
+    if active_file.lower().endswith(".pdf"):
+        extracted = extract_pdf_text(latest_path)
+        if extracted:
+            ans = answer_from_context_text("summary", extracted)
+            if ans:
+                return ans
+        return (
+            f"'{active_file}' se plain text nahi parha ja saka. "
+            "Terminal mein `pip install pypdf` chala kar server restart karein."
+        )
+    return "Yeh ek image file hai."
+
+
+def build_listening_mistake_feedback(
+    student_answer, spoken_transcript, uploaded_files
+):
+    combined = " ".join(
+        x.strip() for x in [spoken_transcript, student_answer] if x and x.strip()
+    ).strip()
+    source_text = get_listening_source_text(uploaded_files)
+    reference_lines = [
+        re.sub(r"\s+", " ", s).strip(" -•*")
+        for s in re.split(r"(?<=[.!?।])\s+|\n+", source_text)
+        if len(s.strip()) >= 8 and is_clean_readable_text(s.strip())
+    ][:2]
+
+    if not combined:
+        base_msg = (
+            "Error / Mistake Report:\n"
+            "• Mic sunane ke dauran koi awaaz ya alfaaz darj nahi huay.\n"
+            "• Mic dabane ke baad saaf aur thori tez awaaz mein bolen ya "
+            "parhein, phir Stop dabayein."
+        )
+    else:
+        issues = []
+        if len(combined.split()) < 3:
+            issues.append(
+                "Bolne ya sunane ke dauran alfaaz bohat kam darj huay—poora "
+                "jumla wazeh bol kar dobara koshish karein."
+            )
+        if re.search(r"\b(um+|uh+|er+|ah+)\b", combined.lower()):
+            issues.append(
+                "Bolne ke dauran 'um/uh' jaisay rukawat wale alfaaz aaye—bina "
+                "rukawat saaf bolne ki mashq karein."
+            )
+        if reference_lines:
+            ref_tokens = {
+                re.sub(r"[^\w]+", "", w.lower())
+                for w in " ".join(reference_lines).split()
+                if len(w) >= 4
+            }
+            user_tokens = {
+                re.sub(r"[^\w]+", "", w.lower())
+                for w in combined.split()
+                if len(w) >= 3
+            }
+            if ref_tokens and not (user_tokens & ref_tokens):
+                issues.append(
+                    "Sunaye gaye text ke alfaaz aur aap ke bolay gaye alfaaz "
+                    "mein farq aaya hai—pronunciation aur alfaaz check karein."
+                )
+        if not issues:
+            issues.append(
+                "Koi bara error nahi mila; aakhri alfaaz ki pronunciation aur "
+                "stress ko thora aur wazeh kar ke dobara mashq karein."
+            )
+        base_msg = "Error / Mistake Report:\n• " + "\n• ".join(issues)
+
+    if reference_lines:
+        base_msg += "\n\nReference Text:\n• " + " ".join(reference_lines)
+    return base_msg
+
+
+def generate_study_material_text(
+    mode, quantity, topic, source_label, uploaded_files
+):
+    try:
+        qty = max(1, min(20, int(quantity)))
+    except Exception:
+        qty = 5
+    clean_topic = (topic or "").strip() or (source_label or "").strip() or "General Study"
+    active_file = get_active_upload_file(uploaded_files)
+    src_note = f" (Source: {active_file})" if active_file else ""
+    clean_mode = (mode or "short").strip().lower()
+
+    if clean_mode in {"mcq", "mcqs"}:
+        items = [
+            f"Q{i}. Key concept related to {clean_topic} (#{i}){src_note}?\n"
+            f"   A) Core principle of {clean_topic}\n"
+            f"   B) Unrelated detail\n"
+            f"   C) Opposite rule\n"
+            f"   D) Random guess\n"
+            f"   Answer: A"
+            for i in range(1, qty + 1)
+        ]
+        return "\n\n".join(items)
+
+    if clean_mode in {"true_false", "truefalse"}:
+        items = [
+            f"{i}. {clean_topic} is an important concept in study{src_note}. — True"
+            if i % 2 == 1
+            else f"{i}. {clean_topic} has no practical application{src_note}. — False"
+            for i in range(1, qty + 1)
+        ]
+        return "\n".join(items)
+
+    if clean_mode == "long":
+        items = [
+            f"Long Note {i} on {clean_topic}{src_note}:\n"
+            f"• Definition & Scope: Understand the core meaning of {clean_topic}.\n"
+            f"• Key Rule / Example: Practice with clear examples and review daily."
+            for i in range(1, qty + 1)
+        ]
+        return "\n\n".join(items)
+
+    items = [
+        f"{i}. {clean_topic}: Key point #{i} for quick revision{src_note}."
+        for i in range(1, qty + 1)
+    ]
+    return "\n".join(items)
+
+
+def _fetch_datamuse_words(word, is_opposite=False):
+    try:
+        rel = "ant" if is_opposite else "ml"
+        url = f"https://api.datamuse.com/words?rel_{rel}={urllib.parse.quote(word)}&max=10"
+        req = urllib.request.Request(url, headers={"User-Agent": "AnzishTutorApp/1.0"})
+        with urllib.request.urlopen(req, timeout=2.5) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        return [
+            (item.get("word") or "").strip()
+            for item in data
+            if isinstance(item, dict) and (item.get("word") or "").strip()
+        ]
+    except Exception:
+        return []
+
+
+def _fetch_nltk_wordnet_words(word, is_opposite=False):
+    try:
+        from nltk.corpus import wordnet as wn
+
+        found = []
+        for syn in wn.synsets(word):
+            for lemma in syn.lemmas():
+                if is_opposite:
+                    for ant in lemma.antonyms():
+                        name = ant.name().replace("_", " ").strip()
+                        if name and name not in found:
+                            found.append(name)
+                else:
+                    name = lemma.name().replace("_", " ").strip()
+                    if name and name not in found:
+                        found.append(name)
+        return found
+    except Exception:
+        return []
+
+
+def get_five_word_matches(word, mode):
+    w = (word or "").strip().lower()
+    if not w:
+        return ["", "", "", "", ""]
+    is_opposite = mode in {"antonymous", "opposite", "antonym"}
+    results = []
+
+    entry = WORD_RELATIONS_BANK.get(w)
+    if entry:
+        source_list = entry["ant"] if is_opposite else entry["syn"]
+        for item in source_list:
+            if item.lower() != w and item not in results:
+                results.append(item)
+
+    if len(results) < 5:
+        for item in _fetch_datamuse_words(w, is_opposite=is_opposite):
+            if item.lower() != w and item not in results:
+                results.append(item)
+            if len(results) >= 5:
+                break
+
+    if len(results) < 5:
+        for item in _fetch_nltk_wordnet_words(w, is_opposite=is_opposite):
+            if item.lower() != w and item not in results:
+                results.append(item)
+            if len(results) >= 5:
+                break
+
+    while len(results) < 5:
+        results.append("")
+    return results[:5]
+
+
+def generate_five_level_sentences(word):
+    w = (word or "").strip()
+    if not w:
+        return ["", "", "", "", ""]
+    return [
+        f"This is a {w}.",
+        f"The {w} is clear today.",
+        f"Students use the word {w} in daily class.",
+        f"A clear example with {w} makes the meaning easy to grasp.",
+        f"Applying {w} accurately in context strengthens clear and precise communication.",
+    ]
+
+
+def build_word_meaning_payload(word):
+    clean = (word or "").strip()
+    low = clean.lower()
+    if not clean:
+        return {
+            "word": "",
+            "meaning_en": "",
+            "meaning_ur": "",
+            "similar": ["", "", "", "", ""],
+            "opposite": ["", "", "", "", ""],
+            "sentences": ["", "", "", "", ""],
+        }
+
+    bank_entry = WORD_RELATIONS_BANK.get(low)
+    meaning_en = (
+        bank_entry["en"]
+        if bank_entry and bank_entry.get("en")
+        else f"A word or concept referring to '{clean}'."
+    )
+    meaning_ur = (
+        bank_entry["ur"]
+        if bank_entry and bank_entry.get("ur")
+        else EN_TO_UR_WORDS.get(low, f"'{clean}' کا مطلب")
+    )
+
+    sim_list = get_five_word_matches(low, "synonymous")
+    opp_list = get_five_word_matches(low, "antonymous")
+
+    for i in range(5):
+        if not sim_list[i]:
+            sim_list[i] = f"{low} ({['like', 'similar', 'close', 'akin', 'match'][i]})"
+        if not opp_list[i]:
+            opp_list[i] = f"not {low} ({['opp', 'unlike', 'contrary', 'reverse', 'alt'][i]})"
+
+    return {
+        "word": clean,
+        "meaning_en": meaning_en,
+        "meaning_ur": meaning_ur,
+        "similar": sim_list[:5],
+        "opposite": opp_list[:5],
+        "sentences": generate_five_level_sentences(clean),
+    }
+
+
+def _translate_via_mymemory(text, langpair):
+    try:
+        q = urllib.parse.quote(text)
+        url = (
+            f"https://api.mymemory.translated.net/get?q={q}&langpair={langpair}"
+        )
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=3.0) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        translated = (
+            (data.get("responseData") or {}).get("translatedText") or ""
+        ).strip()
+        if translated and "MYMEMORY WARNING" not in translated.upper():
+            return translated
+    except Exception:
+        pass
+    return ""
+
+
+def _en_to_ur_rule_sentence(raw):
+    clean = re.sub(r"\s+", " ", (raw or "").strip())
+    low = clean.lower().strip()
+    has_q = clean.endswith("?")
+    low_no_q = low.rstrip("?.!").strip()
+
+    if low_no_q in EN_EXACT_PHRASES:
+        return EN_EXACT_PHRASES[low_no_q]
+
+    words = re.findall(r"[a-zA-Z']+", low_no_q)
+    if words:
+        mapped = [EN_TO_UR_WORDS.get(tok, tok) for tok in words]
+        out = " ".join(mapped)
+        if has_q and not out.endswith("؟"):
+            out += "؟"
+        return out
+    return clean
+
+
+def _ur_to_en_rule_sentence(raw):
+    clean = re.sub(r"\s+", " ", (raw or "").strip())
+    if not clean:
+        return ""
+    if clean in UR_TO_EN_WORDS:
+        return UR_TO_EN_WORDS[clean]
+
+    tokens = clean.split()
+    mapped = []
+    i = 0
+    while i < len(tokens):
+        if i + 1 < len(tokens):
+            pair = f"{tokens[i]} {tokens[i + 1]}"
+            if pair in UR_TO_EN_WORDS:
+                mapped.append(UR_TO_EN_WORDS[pair])
+                i += 2
+                continue
+        tok = tokens[i]
+        mapped.append(UR_TO_EN_WORDS.get(tok, tok))
+        i += 1
+    return " ".join(mapped)
+
+
+def translate_text_live(text, direction):
+    clean = (text or "").strip()
+    if not clean:
+        return ""
+    d = (direction or "en-to-ur").strip().lower()
+    if d == "ur-to-en":
+        rule_out = _ur_to_en_rule_sentence(clean)
+        if rule_out and rule_out != clean:
+            return rule_out
+        api_out = _translate_via_mymemory(clean, "ur|en")
+        return api_out or rule_out
+
+    rule_out = _en_to_ur_rule_sentence(clean)
+    if rule_out and rule_out != clean:
+        return rule_out
+    api_out = _translate_via_mymemory(clean, "en|ur")
+    return api_out or rule_out
+
+
+def explain_future_indefinite():
+    return (
+        "Future Indefinite Tense (Simple Future):\n"
+        "• Kab istemal hota hai: Aane wale waqt mein kisi aam kaam, waade, ya "
+        "irade ke liye.\n"
+        "• Positive Formula: Subject + will/shall + 1st form of verb + Object\n"
+        "  - I will help you tomorrow. (Main kal aapki madad karunga.)\n"
+        "• Negative Formula: Subject + will/shall + not + 1st form of verb + "
+        "Object\n"
+        "  - He will not come today. (Wo aaj nahi aayega.)\n"
+        "• Interrogative Formula: Will/Shall + Subject + 1st form of verb + "
+        "Object + ?\n"
+        "  - Will they play the match? (Kya wo match khelenge?)"
+    )
+
+
+def explain_future_tense():
+    return (
+        "Future Tense (Aane Wala Waqt):\n"
+        "• Kab istemal hota hai: Jo kaam aage hoga ya karne ka irada/waada "
+        "ho.\n"
+        "• Formula (Simple): Subject + will/shall + Verb (1st form) + Object\n"
+        "• Misaal: I will study for the test tonight. (Main aaj raat test ke "
+        "liye parhunga.)\n"
+        "• Misaal: It will rain tomorrow. (Kal barish hogi.)"
+    )
+
+
+def explain_past_tense():
+    return (
+        "Past Tense (Guzra Hua Waqt):\n"
+        "• Kab istemal hota hai: Jo kaam pehle ho chuka ho ya kal/kuch waqt "
+        "pehle hua ho.\n"
+        "• Formula (Simple): Subject + Verb (2nd form) + Object\n"
+        "• Misaal: He finished his homework. (Us ne apna homework mukammal "
+        "kar liya.)\n"
+        "• Misaal: We visited the zoo yesterday. (Hum kal zoo gaye thay.)"
+    )
+
+
+def explain_present_tense():
+    return (
+        "Present Tense (Maujooda Waqt):\n"
+        "• Kab istemal hota hai: Jo kaam abhi hota hai, rozana ki aadat ho, ya "
+        "haqeeqat ho.\n"
+        "• Formula (Simple): Subject + Verb (1st form + s/es for he/she/it) + "
+        "Object\n"
+        "• Misaal: She writes neatly. (Wo saaf likhti hai.)\n"
+        "• Misaal: They play football every evening. (Wo har shaam football "
+        "khelte hain.)"
+    )
+
+
+def explain_tenses():
+    return (
+        "English mein Tenses ka matlab hai waqt (time)—ke kaam kab hua:\n"
+        "1. Present Tense: Jo kaam abhi hota hai ya aadat ho (I read daily).\n"
+        "2. Past Tense: Jo kaam pehle ho chuka ho (I read yesterday).\n"
+        "3. Future Tense: Jo kaam aage hoga (I will read tomorrow)."
+    )
+
+
+def provinces_culture_guide():
+    return (
+        "Pakistan ke Soobay aur Saqafat:\n"
+        "• Punjab: Bhangra, Dhamal, Basant/mela culture, Punjabi & Saraiki.\n"
+        "• Sindh: Ajrak, Sindhi Topi, Sufi traditions, Sindhi.\n"
+        "• Khyber Pakhtunkhwa (KPK): Khattak dance, hospitality, Pashto & "
+        "Hindko.\n"
+        "• Balochistan: Balochi/Brahvi traditions, handicrafts, rich "
+        "landscapes."
+    )
+
+
+def reply_by_topic(topic_key, uploaded_files):
+    if topic_key == "future_indefinite":
+        return explain_future_indefinite()
+    if topic_key == "future_tense":
+        return explain_future_tense()
+    if topic_key == "past_tense":
+        return explain_past_tense()
+    if topic_key == "present_tense":
+        return explain_present_tense()
+    if topic_key == "tenses":
+        return explain_tenses()
+    if topic_key == "summary":
+        return summarize_uploaded_file(uploaded_files)
+    if topic_key == "urdu":
+        return (
+            "Urdu Grammar:\n"
+            "• Ism (Noun): Kisi shakhs, jagah ya cheez ka naam (kitab, Lahore, "
+            "Ali).\n"
+            "• Fail (Verb): Kisi kaam ka hona ya karna (parhna, likhna, "
+            "khelna).\n"
+            "• Harf: Jo ism aur fail ya do jumlon ko milaye (mein, par, se, "
+            "aur)."
+        )
+    if topic_key == "english":
+        return (
+            "English Grammar Basics:\n"
+            "• Noun: Name of a person, place, or thing (book, school, bird).\n"
+            "• Verb: An action or state word (run, write, listen).\n"
+            "• Adjective: Describes a noun (tall jar, smart student)."
+        )
+    if topic_key == "maths":
+        return (
+            "Maths Solving Steps:\n"
+            "• Pehle sawal ko chhote hisson mein baantein.\n"
+            "• Multiply/divide pehle aur add/subtract baad mein hal karein.\n"
+            "• Aakhir mein calculation dobara check karein."
+        )
+    return None
+
+
+def _fetch_wikipedia_summary(query):
+    try:
+        search_q = urllib.parse.quote(query)
+        search_url = (
+            f"https://en.wikipedia.org/w/api.php?action=opensearch&search="
+            f"{search_q}&limit=1&namespace=0&format=json"
+        )
+        req = urllib.request.Request(
+            search_url, headers={"User-Agent": "AnzishTutorApp/1.0"}
+        )
+        with urllib.request.urlopen(req, timeout=3.0) as resp:
+            arr = json.loads(resp.read().decode("utf-8"))
+        titles = arr[1] if len(arr) > 1 else []
+        if not titles:
+            return ""
+        best_title = urllib.parse.quote(titles[0])
+        sum_url = (
+            f"https://en.wikipedia.org/api/rest_v1/page/summary/{best_title}"
+        )
+        req2 = urllib.request.Request(
+            sum_url, headers={"User-Agent": "AnzishTutorApp/1.0"}
+        )
+        with urllib.request.urlopen(req2, timeout=3.0) as resp2:
+            data2 = json.loads(resp2.read().decode("utf-8"))
+        extract = (data2.get("extract") or "").strip()
+        title = (data2.get("title") or titles[0]).strip()
+        if extract:
+            sents = [
+                s.strip()
+                for s in re.split(r"(?<=[.!?])\s+", extract)
+                if s.strip()
+            ][:3]
+            short_ext = " ".join(sents)
+            return f"{title}:\n• {short_ext}"
+    except Exception:
+        pass
+    return ""
+
+
+def generate_ai_teacher_reply(question, uploaded_files):
+    q = (question or "").strip()
+    q_lower = re.sub(r"\s+", " ", q.lower()).strip()
+    last_topic = session.get("last_topic", "")
+
+    short_confirmations = {
+        "do",
+        "haan",
+        "han",
+        "yes",
+        "ok",
+        "okay",
+        "btao",
+        "batao",
+        "summary do",
+    }
+    if q_lower in short_confirmations:
+        if last_topic:
+            specific = reply_by_topic(last_topic, uploaded_files)
+            if specific:
+                return specific
+        return summarize_uploaded_file(uploaded_files)
+
+    if any(
+        w in q_lower
+        for w in [
+            "province",
+            "provinces",
+            "culture",
+            "sooba",
+            "soobon",
+            "punjab",
+            "sindh",
+            "balochistan",
+            "kpk",
+        ]
+    ):
+        return provinces_culture_guide()
+
+    if "future" in q_lower and (
+        "indefinite" in q_lower or "indifinite" in q_lower or "simple" in q_lower
+    ):
+        session["last_topic"] = "future_indefinite"
+        return explain_future_indefinite()
+    if "future" in q_lower and "tense" in q_lower:
+        session["last_topic"] = "future_tense"
+        return explain_future_tense()
+    if "past" in q_lower and "tense" in q_lower:
+        session["last_topic"] = "past_tense"
+        return explain_past_tense()
+    if "present" in q_lower and "tense" in q_lower:
+        session["last_topic"] = "present_tense"
+        return explain_present_tense()
+
+    summary_keywords = [
+        "summary",
+        "summarize",
+        "sumary",
+        "khulasa",
+        "chapter",
+        "file",
+        "book",
+        "pdf",
+        "jo upload",
+        "upload kia",
+        "upload ki",
+    ]
+    if any(k in q_lower for k in summary_keywords):
+        session["last_topic"] = "summary"
+        return summarize_uploaded_file(uploaded_files)
+
+    if "tense" in q_lower or "tenses" in q_lower:
+        session["last_topic"] = "tenses"
+        return explain_tenses()
+
+    for key, ans in GK_FACTS_BANK.items():
+        if re.search(r"\b" + re.escape(key) + r"\b", q_lower):
+            return ans
+
+    if any(
+        k in q_lower
+        for k in [
+            "urdu",
+            "lafz",
+            "maayne",
+            "mani",
+            "meaning",
+            "ism",
+            "fail",
+            "harf",
+        ]
+    ):
+        session["last_topic"] = "urdu"
+        return reply_by_topic("urdu", uploaded_files)
+
+    if any(
+        k in q_lower
+        for k in [
+            "english",
+            "grammar",
+            "noun",
+            "verb",
+            "adjective",
+            "adverb",
+            "preposition",
+            "spell",
+            "spelling",
+        ]
+    ):
+        session["last_topic"] = "english"
+        return reply_by_topic("english", uploaded_files)
+
+    if any(
+        k in q_lower
+        for k in [
+            "math",
+            "maths",
+            "plus",
+            "minus",
+            "multiply",
+            "divide",
+            "table",
+            "jamah",
+            "taqseem",
+            "zarb",
+        ]
+    ):
+        session["last_topic"] = "maths"
+        return reply_by_topic("maths", uploaded_files)
+
+    cleaned_topic = re.sub(
+        r"\b(who is|who was|what is|what are|tell me about|batao|btao|kya hai|"
+        r"kon hai|kaun hai|about|the|a|an|of|in)\b",
+        " ",
+        q_lower,
+    )
+    cleaned_topic = re.sub(r"\s+", " ", cleaned_topic).strip()
+    if cleaned_topic:
+        wiki_ans = _fetch_wikipedia_summary(cleaned_topic)
+        if wiki_ans:
+            return wiki_ans
+
+    return (
+        f"'{q}' ke mutaliq buniyadi maloomat yeh hai ke yeh aik ahem topic hai. "
+        "Mazeed tafseel ke liye iska poora naam ya khas sawal likhein."
+    )
+
+
+def generate_voice_chat_reply(spoken_text):
+    q = (spoken_text or "").strip()
+    if not q:
+        return "I did not hear anything clearly. Please tap the Mic button, speak in English, and then tap Stop."
+
+    q_lower = re.sub(r"[^\w\s']", "", q.lower()).strip()
+
+    if any(w in q_lower.split() for w in ["hello", "hi", "hey", "salam", "assalam"]):
+        return "Hello Anzish! I am your AI English speaking partner. How are you doing today?"
+    if "how are you" in q_lower:
+        return "I am doing great, thank you for asking! What would you like to talk about today?"
+    if "your name" in q_lower or "who are you" in q_lower:
+        return "I am your Anzish Tutor AI assistant. I am here to help you practice speaking English."
+    if "my name" in q_lower:
+        return "Your name is Anzish, and you are a bright student of Grade 5!"
+    if "thank" in q_lower:
+        return "You are very welcome! Keep practicing your English every day."
+    if "weather" in q_lower:
+        return "The weather sounds lovely! Do you prefer sunny days or rainy days?"
+    if "school" in q_lower or "study" in q_lower or "class" in q_lower:
+        return "School is a wonderful place to learn new things! Which subject do you enjoy the most?"
+    if "hobby" in q_lower or "hobbies" in q_lower or "play" in q_lower:
+        return "Reading books and learning science or computers are great hobbies! What do you like to do in your free time?"
+
+    # Fallback to general knowledge / topic answer in clean English
+    cleaned_topic = re.sub(
+        r"\b(who is|who was|what is|what are|tell me about|can you tell me about|explain|the|a|an|of|in)\b",
+        " ",
+        q_lower,
+    )
+    cleaned_topic = re.sub(r"\s+", " ", cleaned_topic).strip()
+    if cleaned_topic and len(cleaned_topic.split()) <= 4:
+        wiki_ans = _fetch_wikipedia_summary(cleaned_topic)
+        if wiki_ans:
+            clean_wiki = re.sub(r"^[^:]+:\s*•\s*", "", wiki_ans).strip()
+            return clean_wiki
+
+    return (
+        f"You said: {q}. That sounds very interesting! "
+        "Your pronunciation is clear. Can you tell me a little more about that?"
+    )
+
+
+def render_dashboard(
+    active_module=None,
+    math_op=None,
+    table_num=None,
+    table_rows_left=None,
+    table_rows_right=None,
+    table_theme=None,
+    main_tense_data=None,
+    kind_data=None,
+    grammar_info=None,
+    science_info=None,
+    computer_info=None,
+    word_mode=None,
+    geometry_angles=None,
+    geom_metric=None,
+    geom_shapes=None,
+    shape_detail=None,
+    graph_charts=None,
+    chart_detail=None,
+    algebra_formulas=None,
+    selected_formula=None,
+    translation_dir=None,
+    listening_source_text="",
+    listening_result=None,
+    submitted_answer="",
+    asked_question="",
+    ai_reply=None,
+):
+    return render_template(
+        "index.html",
+        active_module=active_module,
+        math_op=math_op,
+        table_num=table_num,
+        table_rows_left=table_rows_left or [],
+        table_rows_right=table_rows_right or [],
+        table_theme=table_theme,
+        main_tense_data=main_tense_data,
+        kind_data=kind_data,
+        grammar_info=grammar_info,
+        science_info=science_info,
+        computer_info=computer_info,
+        word_mode=word_mode,
+        geometry_angles=geometry_angles or GEOMETRY_ANGLES_DATA,
+        geom_metric=geom_metric,
+        geom_shapes=geom_shapes or GEOM_SHAPES,
+        shape_detail=shape_detail,
+        graph_charts=graph_charts or list(GRAPH_CHARTS_DATA.values()),
+        chart_detail=chart_detail,
+        algebra_formulas=algebra_formulas or ALGEBRA_FORMULAS_DATA,
+        selected_formula=selected_formula,
+        translation_dir=translation_dir,
+        children=children,
+        uploaded_files=pop_current_session_uploads(),
+        listening=LISTENING_PROMPT,
+        listening_source_text=listening_source_text,
+        listening_result=listening_result,
+        submitted_answer=submitted_answer,
+        asked_question=asked_question,
+        ai_reply=ai_reply,
+    )
+
+
+@app.route("/")
+def home():
+    return render_dashboard(active_module=None)
+
+
+@app.route("/science/<topic>")
+def science_topic_page(topic):
+    info = SCIENCE_TOPICS_DATA.get((topic or "").strip().lower())
+    if not info:
+        return redirect(url_for("home"))
+    return render_dashboard(active_module="science", science_info=info)
+
+
+@app.route("/computer/<topic>")
+def computer_topic_page(topic):
+    info = COMPUTER_TOPICS_DATA.get((topic or "").strip().lower())
+    if not info:
+        return redirect(url_for("home"))
+    return render_dashboard(active_module="computer", computer_info=info)
+
+
+@app.route("/speak-with-ai")
+def speak_with_ai_page():
+    return render_dashboard(active_module="speak-ai")
+
+
+@app.route("/api/speak-ai", methods=["POST"])
+def api_speak_ai():
+    payload = request.get_json(silent=True) or {}
+    spoken_text = (
+        request.form.get("spoken_text") or payload.get("spoken_text") or ""
+    ).strip()
+    reply = generate_voice_chat_reply(spoken_text)
+    return jsonify({"reply": reply})
+
+
+@app.route("/child-profile")
+def child_profile_page():
+    return render_dashboard(active_module="child")
+
+
+@app.route("/add-child", methods=["POST"])
+def add_child():
+    name = (request.form.get("child_name") or "").strip()
+    grade = (request.form.get("child_grade") or "").strip()
+    if name and grade:
+        children.append(
+            {"id": len(children) + 1, "name": name, "grade": grade}
+        )
+    return redirect(url_for("child_profile_page"))
+
+
+@app.route("/upload-book", methods=["GET", "POST"])
+def upload_book():
+    if request.method == "GET":
+        return render_dashboard(active_module="upload")
+
+    file = request.files.get("book_file")
+    if file and file.filename:
+        ext = os.path.splitext(file.filename)[1].lower()
+        if ext in ALLOWED_PDF_EXTENSIONS:
+            safe_name = secure_filename(file.filename)
+            if not safe_name:
+                safe_name = f"book_{int(time.time())}.pdf"
+            save_path = os.path.join(UPLOAD_FOLDER, safe_name)
+            if os.path.exists(save_path):
+                base, f_ext = os.path.splitext(safe_name)
+                safe_name = f"{base}_{int(time.time())}{f_ext}"
+                save_path = os.path.join(UPLOAD_FOLDER, safe_name)
+            file.save(save_path)
+            session["just_uploaded"] = [safe_name]
+            session["active_upload_file"] = safe_name
+    return redirect(url_for("upload_book"))
+
+
+@app.route("/upload-photo", methods=["POST"])
+def upload_photo():
+    file = request.files.get("photo_file")
+    if not file or not file.filename:
+        return redirect(url_for("upload_book"))
+
+    safe_name = secure_filename(file.filename)
+    if not safe_name:
+        safe_name = f"photo_{int(time.time())}.jpg"
+
+    name, ext = os.path.splitext(safe_name)
+    if not ext or ext.lower() not in ALLOWED_IMAGE_EXTENSIONS:
+        ext = ".jpg"
+        safe_name = f"{name}{ext}"
+
+    save_path = os.path.join(UPLOAD_FOLDER, safe_name)
+    if os.path.exists(save_path):
+        safe_name = f"{name}_{int(time.time())}{ext}"
+        save_path = os.path.join(UPLOAD_FOLDER, safe_name)
+
+    file.save(save_path)
+    session["just_uploaded"] = [safe_name]
+    session["active_upload_file"] = safe_name
+    return redirect(url_for("upload_book"))
+
+
+@app.route("/listening-test")
+def listening_test_page():
+    src_text = get_listening_source_text(get_uploaded_files())
+    return render_dashboard(
+        active_module="listening", listening_source_text=src_text
+    )
+
+
+@app.route("/listening-feedback", methods=["POST"])
+def listening_feedback():
+    payload = request.get_json(silent=True) or {}
+    student_answer = (
+        request.form.get("student_answer")
+        or payload.get("student_answer")
+        or ""
+    ).strip()
+    spoken_transcript = (
+        request.form.get("spoken_transcript")
+        or payload.get("spoken_transcript")
+        or ""
+    ).strip()
+    uploaded = get_uploaded_files()
+    feedback = build_listening_mistake_feedback(
+        student_answer, spoken_transcript, uploaded
+    )
+    return jsonify({"feedback": feedback, "reply": feedback})
+
+
+@app.route("/check-listening", methods=["POST"])
+def check_listening():
+    user_answer = (request.form.get("student_answer") or "").strip()
+    feedback = build_listening_mistake_feedback(
+        user_answer, "", get_uploaded_files()
+    )
+    return render_dashboard(
+        active_module="listening",
+        listening_source_text=get_listening_source_text(get_uploaded_files()),
+        listening_result=feedback,
+        submitted_answer=user_answer,
+    )
+
+
+@app.route("/generate-study-material", methods=["POST"])
+def generate_study_material():
+    payload = request.get_json(silent=True) or {}
+    mode = (request.form.get("mode") or payload.get("mode") or "short").strip()
+    quantity = (
+        request.form.get("quantity") or payload.get("quantity") or 5
+    )
+    topic = (request.form.get("topic") or payload.get("topic") or "").strip()
+    source_label = (
+        request.form.get("source") or payload.get("source") or ""
+    ).strip()
+    uploaded = get_uploaded_files()
+    result_text = generate_study_material_text(
+        mode, quantity, topic, source_label, uploaded
+    )
+    return jsonify({"result": result_text, "reply": result_text})
+
+
+@app.route("/ask-ai-teacher")
+@app.route("/general-knowledge")
+def ask_ai_teacher_page():
+    return render_dashboard(active_module="teacher")
+
+
+@app.route("/ask-teacher", methods=["POST"])
+def ask_teacher():
+    question = (
+        request.form.get("student_question")
+        or (request.get_json(silent=True) or {}).get("student_question")
+        or ""
+    ).strip()
+    uploaded = get_uploaded_files()
+    reply = generate_ai_teacher_reply(question, uploaded) if question else ""
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest" or request.is_json:
+        return jsonify({"reply": reply})
+    return render_dashboard(
+        active_module="teacher", asked_question=question, ai_reply=reply
+    )
+
+
+@app.route("/table/<int:num>")
+def table_page(num):
+    if num < 1 or num > 20:
+        return redirect(url_for("home"))
+    rows_left = [
+        {"multiplier": i, "product": f"{num * i:,}"} for i in range(1, 11)
+    ]
+    rows_right = [
+        {"multiplier": i, "product": f"{num * i:,}"} for i in range(11, 21)
+    ]
+    theme = TABLE_THEMES[(num - 1) % len(TABLE_THEMES)]
+    return render_dashboard(
+        active_module="table",
+        table_num=num,
+        table_rows_left=rows_left,
+        table_rows_right=rows_right,
+        table_theme=theme,
+    )
+
+
+@app.route("/math/puzzles")
+def math_puzzles_page():
+    return render_dashboard(active_module="puzzles")
+
+
+@app.route("/math/algebra/formulas")
+def algebra_formulas_page():
+    return render_dashboard(
+        active_module="algebra-formulas",
+        algebra_formulas=ALGEBRA_FORMULAS_DATA,
+    )
+
+
+@app.route("/math/algebra/proof/<int:num>")
+def algebra_proof_page(num):
+    formula = next(
+        (item for item in ALGEBRA_FORMULAS_DATA if item["num"] == num), None
+    )
+    if not formula:
+        return redirect(url_for("algebra_formulas_page"))
+    return render_dashboard(
+        active_module="algebra-proof", selected_formula=formula
+    )
+
+
+@app.route("/math/geometry/angle-definition")
+def geometry_angles_page():
+    return render_dashboard(
+        active_module="geometry-angles",
+        geometry_angles=GEOMETRY_ANGLES_DATA,
+    )
+
+
+@app.route("/math/geometry/graph")
+def geometry_graph_list_page():
+    return render_dashboard(
+        active_module="geometry-graph-list",
+        graph_charts=list(GRAPH_CHARTS_DATA.values()),
+    )
+
+
+@app.route("/math/geometry/graph/<chart_slug>")
+def geometry_graph_detail_page(chart_slug):
+    clean_slug = (chart_slug or "").strip().lower()
+    detail = GRAPH_CHARTS_DATA.get(clean_slug)
+    if not detail:
+        return redirect(url_for("geometry_graph_list_page"))
+    return render_dashboard(
+        active_module="geometry-graph-detail",
+        chart_detail=detail,
+    )
+
+
+@app.route("/math/geometry/<metric>")
+def geometry_shapes_list_page(metric):
+    clean_metric = (metric or "").strip().lower()
+    if clean_metric == "graph":
+        return redirect(url_for("geometry_graph_list_page"))
+    if clean_metric not in {"area", "perimeter"}:
+        return redirect(url_for("home"))
+    return render_dashboard(
+        active_module="geometry-shapes-list",
+        geom_metric=clean_metric,
+        geom_shapes=GEOM_SHAPES,
+    )
+
+
+@app.route("/math/geometry/<metric>/<shape>")
+def geometry_shape_detail_page(metric, shape):
+    clean_metric = (metric or "").strip().lower()
+    clean_shape = (shape or "").strip().lower()
+    if clean_metric == "graph":
+        return redirect(url_for("geometry_graph_detail_page", chart_slug=clean_shape))
+    cfg = SHAPE_SOLVER_CONFIG.get((clean_metric, clean_shape))
+    if not cfg:
+        return redirect(url_for("home"))
+    detail = {
+        "metric": clean_metric,
+        "slug": clean_shape,
+        "name": cfg["name"],
+        "formula": cfg["formula"],
+        "pattern": cfg["pattern"],
+        "fields": cfg["fields"],
+    }
+    return render_dashboard(
+        active_module="geometry-shape-detail", shape_detail=detail
+    )
+
+
+@app.route("/math/<op>")
+def math_function_page(op):
+    clean_op = (op or "").strip().lower()
+    if clean_op == "puzzles":
+        return redirect(url_for("math_puzzles_page"))
+    if clean_op == "geometry":
+        return render_dashboard(
+            active_module="geometry", geometry_angles=GEOMETRY_ANGLES_DATA
+        )
+    if clean_op == "algebra":
+        return render_dashboard(
+            active_module="algebra", algebra_formulas=ALGEBRA_FORMULAS_DATA
+        )
+    valid_ops = {
+        "addition",
+        "subtraction",
+        "minus",
+        "multiply",
+        "division",
+        "lcm",
+        "hcf",
+    }
+    if clean_op not in valid_ops:
+        return redirect(url_for("home"))
+    return render_dashboard(active_module="math", math_op=clean_op)
+
+
+@app.route("/tenses/<main_tense>")
+def main_tense_page(main_tense):
+    data = MAIN_TENSES.get((main_tense or "").strip().lower())
+    if not data:
+        return redirect(url_for("home"))
+    return render_dashboard(
+        active_module="main-tense", main_tense_data=data
+    )
+
+
+@app.route("/tenses/<main_tense>/<kind>")
+def tense_kind_page(main_tense, kind):
+    data = TENSE_KINDS_DATA.get(
+        ((main_tense or "").strip().lower(), (kind or "").strip().lower())
+    )
+    if not data:
+        return redirect(url_for("home"))
+    return render_dashboard(active_module="tense-kind", kind_data=data)
+
+
+@app.route("/words-meanings")
+def words_meanings_page():
+    return render_dashboard(active_module="words-meanings")
+
+
+@app.route("/api/words-meanings", methods=["POST"])
+def api_words_meanings():
+    payload = request.get_json(silent=True) or {}
+    word = (request.form.get("word") or payload.get("word") or "").strip()
+    return jsonify(build_word_meaning_payload(word))
+
+
+@app.route("/grammar/<slug>")
+def grammar_detail_page(slug):
+    clean_slug = (slug or "").strip().lower()
+    if clean_slug == "make-sentences":
+        return render_dashboard(active_module="make-sentences")
+    word_modes = {
+        "antonymous": "Antonymous Words",
+        "synonymous": "Synonymous Words",
+        "opposite": "Opposite Words",
+        "similar": "Similar Words",
+    }
+    if clean_slug in word_modes:
+        return render_dashboard(
+            active_module="word-relation",
+            word_mode={"slug": clean_slug, "label": word_modes[clean_slug]},
+        )
+    info = GRAMMAR_TOPICS_DATA.get(clean_slug)
+    if not info:
+        return redirect(url_for("home"))
+    return render_dashboard(active_module="grammar", grammar_info=info)
+
+
+@app.route("/api/make-sentences", methods=["POST"])
+def api_make_sentences():
+    payload = request.get_json(silent=True) or {}
+    word = (request.form.get("word") or payload.get("word") or "").strip()
+    return jsonify({"sentences": generate_five_level_sentences(word)})
+
+
+@app.route("/api/word-relation", methods=["POST"])
+def api_word_relation():
+    payload = request.get_json(silent=True) or {}
+    word = (request.form.get("word") or payload.get("word") or "").strip()
+    mode = (
+        request.form.get("mode") or payload.get("mode") or "similar"
+    ).strip().lower()
+    matches = get_five_word_matches(word, mode)
+    return jsonify({"answers": matches})
+
+
+@app.route("/translate/<direction>")
+def translation_page(direction):
+    clean_dir = (direction or "").strip().lower()
+    if clean_dir not in {"en-to-ur", "ur-to-en"}:
+        return redirect(url_for("home"))
+    return render_dashboard(
+        active_module="translate", translation_dir=clean_dir
+    )
+
+
+@app.route("/api/translate", methods=["POST"])
+def api_translate():
+    payload = request.get_json(silent=True) or {}
+    text = (request.form.get("text") or payload.get("text") or "").strip()
+    direction = (
+        request.form.get("direction") or payload.get("direction") or "en-to-ur"
+    ).strip()
+    translated = translate_text_live(text, direction)
+    return jsonify({"translation": translated})
+
+
+if __name__ == "__main__":
+    app.run(
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", "5000")),
+        debug=True,
+    )
