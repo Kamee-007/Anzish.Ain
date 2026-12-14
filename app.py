@@ -23,6 +23,7 @@ app.secret_key = os.environ.get(
 UPLOAD_FOLDER = os.path.join(app.root_path, "uploads")
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
+app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024  # 25 MB max upload
 
 ALLOWED_IMAGE_EXTENSIONS = {
     ".png",
@@ -46,6 +47,11 @@ LISTENING_PROMPT = {
     "answer": "",
 }
 
+TABLE_LIST = [
+    {"num": i, "title": f"Table of {i}", "url": f"/table/{i}"}
+    for i in range(1, 21)
+]
+
 TABLE_THEMES = [
     {"bg": "#1a237e", "fg": "#fff59d", "texture": "none", "tex_size": "auto"},
     {"bg": "#004d40", "fg": "#84ffff", "texture": "none", "tex_size": "auto"},
@@ -60,9 +66,18 @@ DEFAULT_TABLE_THEME = {
     "tex_size": "auto",
 }
 
+HEADING_COLOR_PALETTE = {
+    "addition_default": "#00e5ff",
+    "grammar_section": "#ffeb3b",
+    "present_tense_ref": "#69f0ae",
+}
+
 SCIENCE_TOPICS_DATA = {
     "living-things": {
+        "slug": "living-things",
         "title": "Living Things & Cells (جاندار اور خلیات)",
+        "heading_color": HEADING_COLOR_PALETTE["grammar_section"],
+        "image": "/static/images/science/living-things.png",
         "def_en": (
             "All living organisms—plants, animals, and humans—are made up of tiny building blocks called cells. "
             "Living things grow, breathe, need food and water, respond to their environment, and reproduce."
@@ -79,7 +94,10 @@ SCIENCE_TOPICS_DATA = {
         ],
     },
     "matter-energy": {
+        "slug": "matter-energy",
         "title": "Matter & Energy (مادہ اور توانائی)",
+        "heading_color": HEADING_COLOR_PALETTE["grammar_section"],
+        "image": "/static/images/science/matter-energy.png",
         "def_en": (
             "Anything that has mass and occupies space is called matter. Matter exists in three main states: "
             "Solid, Liquid, and Gas. Energy is the ability to do work and exists in forms like heat, light, sound, and electricity."
@@ -96,7 +114,10 @@ SCIENCE_TOPICS_DATA = {
         ],
     },
     "solar-system": {
+        "slug": "solar-system",
         "title": "Solar System & Earth (نظامِ شمسی اور زمین)",
+        "heading_color": HEADING_COLOR_PALETTE["grammar_section"],
+        "image": "/static/images/science/solar-system.png",
         "def_en": (
             "Our Solar System consists of the Sun at the center and eight planets revolving around it in fixed paths called orbits. "
             "Earth is the third planet from the Sun and the only known planet that supports life."
@@ -112,11 +133,127 @@ SCIENCE_TOPICS_DATA = {
             "The Moon is Earth's natural satellite and reflects sunlight at night.",
         ],
     },
+    "digestive-system": {
+        "slug": "digestive-system",
+        "title": "Digestive System (نظامِ ہضم)",
+        "heading_color": HEADING_COLOR_PALETTE["grammar_section"],
+        "image": "/static/images/science/digestive-system.png",
+        "def_en": (
+            "The digestive system breaks down the food we eat into smaller nutrients so the body can absorb "
+            "energy, grow, and repair tissues. Key organs include the mouth, food pipe (esophagus), stomach, small intestine, and large intestine."
+        ),
+        "def_ur": (
+            "نظامِ ہضم (Digestive System) ہماری کھائی ہوئی خوراک کو چھوٹے اجزاء میں توڑتا ہے تاکہ جسم توانائی حاصل کر سکے، "
+            "بڑھ سکے اور ٹشوز کی مرمت ہو سکے۔ اس کے اہم اعضاء منہ، خوراک کی نالی، معدہ، چھوٹی آنت اور بڑی آنت ہیں۔"
+        ),
+        "key_points": [
+            "Digestion starts in the mouth where teeth chew food and saliva begins breaking it down.",
+            "The stomach mixes food with digestive juices to form a semi-liquid mixture.",
+            "Most nutrient absorption takes place in the small intestine.",
+            "The large intestine absorbs remaining water and removes waste from the body.",
+        ],
+    },
+    "respiratory-system": {
+        "slug": "respiratory-system",
+        "title": "Respiratory System (نظامِ تنفس)",
+        "heading_color": HEADING_COLOR_PALETTE["grammar_section"],
+        "image": "/static/images/science/respiratory-system.png",
+        "def_en": (
+            "The respiratory system helps the body take in oxygen and breathe out carbon dioxide. "
+            "It includes the nose, windpipe (trachea), lungs, and diaphragm."
+        ),
+        "def_ur": (
+            "نظامِ تنفس (Respiratory System) جسم کو آکسیجن اندر لینے اور کاربن ڈائی آکسائیڈ باہر نکالنے میں مدد دیتا ہے۔ "
+            "اس میں ناک، سانس کی نالی، پھیپھڑے اور ڈایافرام شامل ہیں۔"
+        ),
+        "key_points": [
+            "Inhalation brings oxygen-rich air into the lungs.",
+            "Exhalation removes carbon dioxide waste gas from the body.",
+            "Inside the lungs, tiny air sacs pass oxygen into the blood.",
+            "Healthy breathing keeps cells supplied with oxygen for energy.",
+        ],
+    },
+    "circulatory-system": {
+        "slug": "circulatory-system",
+        "title": "Circulatory System (نظامِ گردشِ خون)",
+        "heading_color": HEADING_COLOR_PALETTE["grammar_section"],
+        "image": "/static/images/science/circulatory-system.png",
+        "def_en": (
+            "The circulatory system pumps blood throughout the body to carry oxygen, nutrients, and heat to cells "
+            "and remove waste products. Its main parts are the heart, blood, and blood vessels (arteries and veins)."
+        ),
+        "def_ur": (
+            "نظامِ گردشِ خون (Circulatory System) دل کے ذریعے پورے جسم میں خون پہنچاتا ہے جو خلیات کو آکسیجن، غذائیت اور حرارت دیتا ہے "
+            "اور فاضل مواد کو باہر نکالتا ہے۔ اس کے اہم حصے دل، خون اور خون کی نالیاں (شریانیں اور وریدیں) ہیں۔"
+        ),
+        "key_points": [
+            "The heart acts as a muscular pump beating continuously day and night.",
+            "Arteries mostly carry oxygenated blood away from the heart.",
+            "Veins mostly carry blood back toward the heart.",
+            "Blood delivers energy and helps protect the body against diseases.",
+        ],
+    },
+    "plants-and-ecosystem": {
+        "slug": "plants-and-ecosystem",
+        "title": "Plants & Ecosystem (پودے اور ماحولیاتی نظام)",
+        "heading_color": HEADING_COLOR_PALETTE["grammar_section"],
+        "image": "/static/images/science/plants-ecosystem.png",
+        "def_en": (
+            "An ecosystem is a community of living organisms (plants, animals, microorganisms) interacting with non-living elements "
+            "like sunlight, air, water, and soil. Plants form the base of most ecosystems as producers."
+        ),
+        "def_ur": (
+            "ماحولیاتی نظام (Ecosystem) جانداروں (پودے، جانور، خوردبینی جاندار) اور بے جان عناصر جیسے سورج کی روشنی، ہوا، پانی اور مٹی کے باہمی تعلق کو کہتے ہیں۔ "
+            "پودے زیادہ تر ماحولیاتی نظام کی بنیاد ہیں کیونکہ وہ خوراک تیار کرتے ہیں۔"
+        ),
+        "key_points": [
+            "Producers (like green plants) make food; consumers eat plants or other animals; decomposers recycle nutrients.",
+            "Roots absorb water and minerals from soil; stems support and transport; leaves make food.",
+            "Balanced ecosystems keep air, water, and food chains healthy.",
+            "Cutting trees or polluting water harms the ecosystem.",
+        ],
+    },
+    "photosynthesis-chemical-change": {
+        "slug": "photosynthesis-chemical-change",
+        "title": "Photosynthesis & Chemical Change (ضیائی تالیف اور کیمیائی تبدیلی)",
+        "heading_color": HEADING_COLOR_PALETTE["grammar_section"],
+        "image": "/static/images/science/photosynthesis-chemical-change.png",
+        "def_en": (
+            "Photosynthesis is the chemical process by which green plants use sunlight, water, and carbon dioxide to make glucose (food) "
+            "and release oxygen. A chemical change forms one or more new substances with new properties, whereas a physical change keeps "
+            "the same substance (such as melting ice or tearing paper)."
+        ),
+        "def_ur": (
+            "ضیائی تالیف (Photosynthesis) وہ کیمیائی عمل ہے جس میں سبز پودے سورج کی روشنی، پانی اور کاربن ڈائی آکسائیڈ استعمال کر کے خوراک (گلوکوز) بناتے ہیں "
+            "اور آکسیجن خارج کرتے ہیں۔ کیمیائی تبدیلی (Chemical Change) میں نئی چیز بنتی ہے، جبکہ طبعی تبدیلی (Physical Change) میں اصل مادہ وہی رہتا ہے جیسے برف کا پگھلنا۔"
+        ),
+        "key_points": [
+            "Photosynthesis Equation/Idea: Carbon Dioxide + Water + Sunlight (Chlorophyll) → Glucose + Oxygen.",
+            "Chemical Change examples: burning wood, rusting of iron, baking a cake, cooking food (new substance formed).",
+            "Physical Change examples: melting ice, boiling water, folding paper, dissolving sugar in water (reversible / same substance).",
+            "Chemical changes usually create new properties such as heat, gas, color change, or ash.",
+        ],
+    },
 }
+
+SCIENCE_EXTRA_HEADINGS = [
+    {"slug": "digestive-system", "title": "Digestive System (نظامِ ہضم)", "url": "/science/digestive-system"},
+    {"slug": "respiratory-system", "title": "Respiratory System (نظامِ تنفس)", "url": "/science/respiratory-system"},
+    {"slug": "circulatory-system", "title": "Circulatory System (نظامِ گردشِ خون)", "url": "/science/circulatory-system"},
+    {"slug": "plants-and-ecosystem", "title": "Plants & Ecosystem (پودے اور ماحولیاتی نظام)", "url": "/science/plants-and-ecosystem"},
+    {
+        "slug": "photosynthesis-chemical-change",
+        "title": "Photosynthesis & Chemical Change (ضیائی تالیف اور کیمیائی تبدیلی)",
+        "url": "/science/photosynthesis-chemical-change",
+    },
+]
 
 COMPUTER_TOPICS_DATA = {
     "history": {
+        "slug": "history",
         "title": "History of Computer (کمپیوٹر کی تاریخ)",
+        "heading_color": HEADING_COLOR_PALETTE["addition_default"],
+        "image": "/static/images/computer/history-abacus.png",
         "def_en": (
             "Computers evolved from simple counting tools like the Abacus to powerful modern electronic machines. "
             "Charles Babbage is known as the 'Father of the Computer' for designing the Analytical Engine."
@@ -133,7 +270,10 @@ COMPUTER_TOPICS_DATA = {
         ],
     },
     "hardware": {
+        "slug": "hardware",
         "title": "Computer Hardware (کمپیوٹر ہارڈویئر)",
+        "heading_color": HEADING_COLOR_PALETTE["addition_default"],
+        "image": "/static/images/computer/hardware.png",
         "def_en": (
             "Hardware refers to all the physical, tangible parts of a computer that you can see and touch, "
             "including input devices, processing unit, storage, and output devices."
@@ -150,7 +290,10 @@ COMPUTER_TOPICS_DATA = {
         ],
     },
     "software": {
+        "slug": "software",
         "title": "Computer Software (کمپیوٹر سافٹ ویئر)",
+        "heading_color": HEADING_COLOR_PALETTE["addition_default"],
+        "image": "/static/images/computer/software.png",
         "def_en": (
             "Software is a set of instructions or programs that tells computer hardware what to do and how to perform tasks. "
             "Without software, hardware cannot work."
@@ -166,11 +309,73 @@ COMPUTER_TOPICS_DATA = {
             "Hardware and Software work together like body and mind.",
         ],
     },
+    "input-devices": {
+        "slug": "input-devices",
+        "title": "Input Devices (ان پٹ ڈیوائسز)",
+        "heading_color": HEADING_COLOR_PALETTE["addition_default"],
+        "image": "/static/images/computer/input-devices.png",
+        "def_en": (
+            "Input devices are hardware tools used to send data, text, clicks, voice, or images into a computer "
+            "for processing. Examples include Keyboard, Mouse, Scanner, Microphone, and Webcam."
+        ),
+        "def_ur": (
+            "ان پٹ ڈیوائسز (Input Devices) وہ ہارڈویئر آلات ہیں جن کے ذریعے ہم ڈیٹا، تحریر، کلکس، آواز یا تصاویر "
+            "کمپیوٹر میں داخل کرتے ہیں۔ مثلاً کی بورڈ، ماؤس، سکینر، مائیکروفون اور ویب کیم۔"
+        ),
+        "key_points": [
+            "Keyboard: Used for typing letters, numbers, and commands.",
+            "Mouse: Pointing device used to select, click, drag, and open items.",
+            "Scanner & Webcam: Convert physical documents or live video into digital data.",
+            "Microphone: Captures voice and sound for recording or voice commands.",
+        ],
+    },
+    "output-devices": {
+        "slug": "output-devices",
+        "title": "Output Devices (آؤٹ پٹ ڈیوائسز)",
+        "heading_color": HEADING_COLOR_PALETTE["addition_default"],
+        "image": "/static/images/computer/output-devices.png",
+        "def_en": (
+            "Output devices are hardware components that display, print, or play the processed results from a computer "
+            "to the user. Common examples are Monitor, Printer, Speakers, and Headphones."
+        ),
+        "def_ur": (
+            "آؤٹ پٹ ڈیوائسز (Output Devices) وہ ہارڈویئر حصے ہیں جو کمپیوٹر کے پروسیس شدہ نتائج صارف کو "
+            "دکھاتے، پرنٹ کرتے یا سناتے ہیں۔ عام مثالیں مانیٹر، پرنٹر، سپیکرز اور ہیڈ فونز ہیں۔"
+        ),
+        "key_points": [
+            "Monitor: Displays text, images, and videos as soft copy on screen.",
+            "Printer: Produces text and pictures on paper as hard copy.",
+            "Speakers & Headphones: Play audio, music, and system sounds.",
+            "Projector: Enlarges screen output onto a wall or big display for groups.",
+        ],
+    },
 }
+
+INPUT_DEVICES_LIST = [
+    {"slug": "input-devices", "name": "Keyboard (کی بورڈ)", "url": "/computer/input-devices"},
+    {"slug": "input-devices", "name": "Mouse (ماؤس)", "url": "/computer/input-devices"},
+    {"slug": "input-devices", "name": "Scanner (سکینر)", "url": "/computer/input-devices"},
+    {"slug": "input-devices", "name": "Microphone (مائیکروفون)", "url": "/computer/input-devices"},
+    {"slug": "input-devices", "name": "Webcam (ویب کیم)", "url": "/computer/input-devices"},
+]
+
+OUTPUT_DEVICES_LIST = [
+    {"slug": "output-devices", "name": "Monitor (مانیٹر)", "url": "/computer/output-devices"},
+    {"slug": "output-devices", "name": "Printer (پرنٹر)", "url": "/computer/output-devices"},
+    {"slug": "output-devices", "name": "Speakers (سپیکرز)", "url": "/computer/output-devices"},
+    {"slug": "output-devices", "name": "Headphones (ہیڈ فونز)", "url": "/computer/output-devices"},
+    {"slug": "output-devices", "name": "Projector (پروجیکٹر)", "url": "/computer/output-devices"},
+]
+
+COMPUTER_EXTRA_SECTIONS = [
+    {"slug": "hardware", "title": "Computer Hardware (کمپیوٹر ہارڈویئر)", "url": "/computer/hardware"},
+    {"slug": "software", "title": "Computer Software (کمپیوٹر سافٹ ویئر)", "url": "/computer/software"},
+]
 
 MAIN_TENSES = {
     "present-tense": {
         "title": "Present Tense (فعلِ حال)",
+        "heading_color": HEADING_COLOR_PALETTE["present_tense_ref"],
         "def_en": (
             "Present Tense describes an action happening now, a habit, "
             "or a general truth."
@@ -205,6 +410,7 @@ MAIN_TENSES = {
     },
     "past-tense": {
         "title": "Past Tense (فعلِ ماضی)",
+        "heading_color": HEADING_COLOR_PALETTE["addition_default"],
         "def_en": (
             "Past Tense describes an action or event that already happened "
             "in the past."
@@ -239,6 +445,7 @@ MAIN_TENSES = {
     },
     "future-tense": {
         "title": "Future Tense (فعلِ مستقبل)",
+        "heading_color": HEADING_COLOR_PALETTE["addition_default"],
         "def_en": (
             "Future Tense describes an action or event that will happen in "
             "the time to come."
@@ -545,6 +752,7 @@ TENSE_KINDS_DATA = {
 GRAMMAR_TOPICS_DATA = {
     "active-voice": {
         "title": "Active Voice (معروف)",
+        "heading_color": HEADING_COLOR_PALETTE["present_tense_ref"],
         "pehchan": (
             "جب فقرے میں Subject (فاعل) خود کام کر رہا ہو تو وہ Active Voice "
             "کہلاتا ہے۔"
@@ -563,6 +771,7 @@ GRAMMAR_TOPICS_DATA = {
     },
     "passive-voice": {
         "title": "Passive Voice (مجہول)",
+        "heading_color": HEADING_COLOR_PALETTE["present_tense_ref"],
         "pehchan": (
             "جب فقرے میں Object (مفعول) پر زور ہو یا کام کرنے والا اہم نہ ہو "
             "تو وہ Passive Voice کہلاتا ہے۔"
@@ -584,9 +793,10 @@ GRAMMAR_TOPICS_DATA = {
     },
     "direct-speech": {
         "title": "Direct Speech (براہِ راست کلام)",
+        "heading_color": HEADING_COLOR_PALETTE["present_tense_ref"],
         "pehchan": (
             "جب بولنے والے کے اصل الفاظ بغیر تبدیلی کے Quotation Marks "
-            "(\" \") میں بیان کیے جائیں۔"
+            '(" ") میں بیان کیے جائیں۔'
         ),
         "helping_verb": (
             "Reporting Verb (says, said, tells, asked) کے بعد عام طور پر "
@@ -604,6 +814,7 @@ GRAMMAR_TOPICS_DATA = {
     },
     "indirect-speech": {
         "title": "Indirect Speech (بالواسطہ کلام)",
+        "heading_color": HEADING_COLOR_PALETTE["present_tense_ref"],
         "pehchan": (
             "جب کسی کی بات کا مفہوم اپنے الفاظ میں بیان کیا جائے اور "
             "Quotation Marks ہٹا دیے جائیں۔"
@@ -624,6 +835,16 @@ GRAMMAR_TOPICS_DATA = {
         ],
     },
 }
+
+ALGEBRA_SUBTOPICS = [
+    {"slug": "formulas", "title": "Formulas", "url": "/math/algebra/formulas"},
+    {"slug": "hcf", "title": "HCF", "url": "/math/algebra/hcf"},
+    {
+        "slug": "factorization",
+        "title": "Factorization",
+        "url": "/math/algebra/factorization",
+    },
+]
 
 ALGEBRA_FORMULAS_DATA = [
     {
@@ -1465,53 +1686,150 @@ UR_TO_EN_WORDS.update(
     }
 )
 
-GK_FACTS_BANK = {
+GK_ESSAYS_BANK = {
+    "quaid": (
+        "Quaid-e-Azam Muhammad Ali Jinnah (قائدِ اعظم محمد علی جناح)\n\n"
+        "1. Introduction (تعارف):\n"
+        "Quaid-e-Azam Muhammad Ali Jinnah was the founder of Pakistan and a great statesman. "
+        "He was born on 25 December 1876 in Karachi.\n\n"
+        "2. Education & Early Career (تعلیم اور ابتدائی زندگی):\n"
+        "He received his early education in Karachi and Bombay, and later studied law at Lincoln's Inn in London. "
+        "He became a brilliant barrister known for his honesty, discipline, and sharp legal mind.\n\n"
+        "3. Struggle for Pakistan (تحریکِ پاکستان):\n"
+        "He led the All-India Muslim League and united the Muslims of South Asia under the motto "
+        "'Unity, Faith, and Discipline' (اتحاد، یقین، تنظیم). His tireless leadership made the creation of Pakistan possible on 14 August 1947.\n\n"
+        "4. Conclusion (نتیجہ):\n"
+        "Quaid-e-Azam became the first Governor-General of Pakistan and passed away on 11 September 1948. "
+        "We should follow his principles of hard work, integrity, and unity to build a strong Pakistan."
+    ),
     "pakistan": (
-        "Pakistan:\n"
+        "Pakistan (پاکستان)\n\n"
+        "1. Introduction:\n"
+        "Pakistan is an independent country in South Asia, founded on 14 August 1947 under the leadership of Quaid-e-Azam Muhammad Ali Jinnah.\n\n"
+        "2. Key Facts:\n"
         "• Capital: Islamabad\n"
         "• National Language: Urdu\n"
-        "• Independence Day: 14 August 1947"
+        "• Provinces: Punjab, Sindh, Khyber Pakhtunkhwa, and Balochistan (plus Gilgit-Baltistan and Azad Kashmir)\n\n"
+        "3. Geography & Culture:\n"
+        "Pakistan has snow-capped mountains in the north, fertile plains along the Indus River, deserts, and a coastline along the Arabian Sea."
     ),
     "islamabad": (
-        "Islamabad:\n"
-        "• Capital city of Pakistan, located near the Margalla Hills."
+        "Islamabad (اسلام آباد)\n\n"
+        "1. Introduction:\n"
+        "Islamabad is the capital city of Pakistan, situated near the scenic Margalla Hills.\n\n"
+        "2. Key Details:\n"
+        "It is known as a clean, green, and well-planned city with landmarks like Faisal Mosque, Pakistan Monument, and Daman-e-Koh."
     ),
     "lahore": (
-        "Lahore:\n"
-        "• Major cultural and historical city of Punjab, Pakistan."
+        "Lahore (لاہور)\n\n"
+        "1. Introduction:\n"
+        "Lahore is the provincial capital of Punjab and a historic cultural hub of Pakistan.\n\n"
+        "2. Key Details:\n"
+        "Famous for Badshahi Mosque, Lahore Fort, Minar-e-Pakistan, gardens, and rich food and literature."
     ),
     "karachi": (
-        "Karachi:\n"
-        "• Largest city and economic hub of Pakistan on the Arabian Sea."
+        "Karachi (کراچی)\n\n"
+        "1. Introduction:\n"
+        "Karachi is the largest city and main economic and port hub of Pakistan along the Arabian Sea.\n\n"
+        "2. Key Details:\n"
+        "It is also the birthplace of Quaid-e-Azam Muhammad Ali Jinnah and home to his mausoleum (Mazar-e-Quaid)."
     ),
 }
+
+
+def _call_optional_openai_chat(system_prompt, user_prompt, max_tokens=600):
+    """Use OpenAI Chat Completions API if OPENAI_API_KEY is set; otherwise return empty string."""
+    api_key = (os.environ.get("OPENAI_API_KEY") or "").strip()
+    if not api_key:
+        return ""
+    model_name = (os.environ.get("OPENAI_MODEL") or "gpt-4o-mini").strip()
+    try:
+        body = json.dumps(
+            {
+                "model": model_name,
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt},
+                ],
+                "max_tokens": max_tokens,
+                "temperature": 0.6,
+            }
+        ).encode("utf-8")
+        req = urllib.request.Request(
+            "https://api.openai.com/v1/chat/completions",
+            data=body,
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {api_key}",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=8.0) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        choices = data.get("choices") or []
+        if choices:
+            content = ((choices[0].get("message") or {}).get("content") or "").strip()
+            return content
+    except Exception:
+        pass
+    return ""
+
+
+def _safe_file_path(filename):
+    """Ensure resolved path stays strictly inside UPLOAD_FOLDER."""
+    if not filename or not isinstance(filename, str):
+        return None
+    clean_name = os.path.basename(filename)
+    if clean_name != filename or clean_name in {"", ".", ".."}:
+        return None
+    full_path = os.path.abspath(os.path.join(UPLOAD_FOLDER, clean_name))
+    base_path = os.path.abspath(UPLOAD_FOLDER)
+    if os.path.commonpath([base_path, full_path]) != base_path:
+        return None
+    return full_path
+
+
+def _extract_input_value(field_name, payload=None):
+    """Safely read string input from form data or JSON payload."""
+    form_val = request.form.get(field_name)
+    if isinstance(form_val, str) and form_val.strip():
+        return form_val.strip()
+    if isinstance(payload, dict):
+        json_val = payload.get(field_name)
+        if isinstance(json_val, str) and json_val.strip():
+            return json_val.strip()
+        if isinstance(json_val, (int, float)):
+            return str(json_val)
+    return ""
 
 
 def get_uploaded_files():
     if not os.path.isdir(UPLOAD_FOLDER):
         return []
-    return [
-        f
-        for f in sorted(os.listdir(UPLOAD_FOLDER))
-        if os.path.isfile(os.path.join(UPLOAD_FOLDER, f))
-    ]
+    files = []
+    for f in sorted(os.listdir(UPLOAD_FOLDER)):
+        path = _safe_file_path(f)
+        if path and os.path.isfile(path):
+            files.append(f)
+    return files
 
 
 def pop_current_session_uploads():
     current_files = session.pop("just_uploaded", [])
     if not isinstance(current_files, list):
         return []
-    return [
-        f
-        for f in current_files
-        if os.path.isfile(os.path.join(UPLOAD_FOLDER, f))
-    ]
+    valid_files = []
+    for f in current_files:
+        path = _safe_file_path(f)
+        if path and os.path.isfile(path):
+            valid_files.append(os.path.basename(f))
+    return valid_files
 
 
 def get_active_upload_file(uploaded_files):
     active = session.get("active_upload_file")
-    if active and os.path.isfile(os.path.join(UPLOAD_FOLDER, active)):
-        return active
+    path = _safe_file_path(active)
+    if path and os.path.isfile(path):
+        return os.path.basename(active)
     if uploaded_files:
         return uploaded_files[-1]
     return None
@@ -1539,9 +1857,11 @@ def extract_pdf_text(file_path):
 def get_listening_source_text(uploaded_files):
     active_file = get_active_upload_file(uploaded_files)
     if active_file and active_file.lower().endswith(".pdf"):
-        extracted = extract_pdf_text(os.path.join(UPLOAD_FOLDER, active_file))
-        if extracted:
-            return extracted[:1500]
+        safe_path = _safe_file_path(active_file)
+        if safe_path:
+            extracted = extract_pdf_text(safe_path)
+            if extracted:
+                return extracted[:1500]
     return LISTENING_PROMPT["passage"]
 
 
@@ -1564,7 +1884,9 @@ def summarize_uploaded_file(uploaded_files):
     active_file = get_active_upload_file(uploaded_files)
     if not active_file:
         return "Abhi koi file upload nahi hui."
-    latest_path = os.path.join(UPLOAD_FOLDER, active_file)
+    latest_path = _safe_file_path(active_file)
+    if not latest_path:
+        return "Uploaded file ka path invalid hai."
     if active_file.lower().endswith(".pdf"):
         extracted = extract_pdf_text(latest_path)
         if extracted:
@@ -1645,10 +1967,20 @@ def generate_study_material_text(
         qty = max(1, min(20, int(quantity)))
     except Exception:
         qty = 5
-    clean_topic = (topic or "").strip() or (source_label or "").strip() or "General Study"
+    clean_topic = (
+        (topic or "").strip() or (source_label or "").strip() or "General Study"
+    )
     active_file = get_active_upload_file(uploaded_files)
     src_note = f" (Source: {active_file})" if active_file else ""
     clean_mode = (mode or "short").strip().lower()
+
+    ai_text = _call_optional_openai_chat(
+        "You are a helpful school tutor creating clear study material.",
+        f"Create {qty} items in mode '{clean_mode}' for topic '{clean_topic}'{src_note}.",
+        max_tokens=700,
+    )
+    if ai_text:
+        return ai_text
 
     if clean_mode in {"mcq", "mcqs"}:
         items = [
@@ -1690,8 +2022,13 @@ def generate_study_material_text(
 def _fetch_datamuse_words(word, is_opposite=False):
     try:
         rel = "ant" if is_opposite else "ml"
-        url = f"https://api.datamuse.com/words?rel_{rel}={urllib.parse.quote(word)}&max=10"
-        req = urllib.request.Request(url, headers={"User-Agent": "AnzishTutorApp/1.0"})
+        url = (
+            f"https://api.datamuse.com/words?rel_{rel}="
+            f"{urllib.parse.quote(word)}&max=10"
+        )
+        req = urllib.request.Request(
+            url, headers={"User-Agent": "AnzishTutorApp/1.0"}
+        )
         with urllib.request.urlopen(req, timeout=2.5) as resp:
             data = json.loads(resp.read().decode("utf-8"))
         return [
@@ -1761,12 +2098,37 @@ def generate_five_level_sentences(word):
     w = (word or "").strip()
     if not w:
         return ["", "", "", "", ""]
+
+    ai_out = _call_optional_openai_chat(
+        "You are an English grammar teacher. Return strictly 5 natural English sentences using the given word or topic, one per line, graded from simple to advanced.",
+        f"Write 5 sentences using: {w}",
+        max_tokens=220,
+    )
+    if ai_out:
+        lines = [
+            re.sub(r"^\s*[\d\-\*\•\)\.]+\s*", "", ln).strip()
+            for ln in ai_out.splitlines()
+            if ln.strip()
+        ]
+        if len(lines) >= 5:
+            return lines[:5]
+
+    low = w.lower()
+    if low in {"sun", "moon", "sky", "rain", "tree", "water", "book", "school"}:
+        return [
+            f"I see the {low} today.",
+            f"The {low} looks bright in the morning.",
+            f"Every student learns about the {low} in class.",
+            f"When the {low} appears, the whole scene changes.",
+            f"Observing the {low} carefully helps us understand nature better.",
+        ]
+
     return [
-        f"This is a {w}.",
-        f"The {w} is clear today.",
-        f"Students use the word {w} in daily class.",
-        f"A clear example with {w} makes the meaning easy to grasp.",
-        f"Applying {w} accurately in context strengthens clear and precise communication.",
+        f"I like {w}.",
+        f"She shared a new idea about {w} today.",
+        f"We practiced using {w} during our English lesson.",
+        f"Choosing the right moment for {w} makes your message clearer.",
+        f"Using {w} naturally in daily speech improves both confidence and fluency.",
     ]
 
 
@@ -1787,22 +2149,40 @@ def build_word_meaning_payload(word):
     meaning_en = (
         bank_entry["en"]
         if bank_entry and bank_entry.get("en")
-        else f"A word or concept referring to '{clean}'."
+        else ""
     )
     meaning_ur = (
         bank_entry["ur"]
         if bank_entry and bank_entry.get("ur")
-        else EN_TO_UR_WORDS.get(low, f"'{clean}' کا مطلب")
+        else EN_TO_UR_WORDS.get(low, "")
     )
+
+    if not meaning_ur and clean:
+        translated_ur = translate_text_live(clean, "en-to-ur")
+        if translated_ur and translated_ur.lower() != low:
+            meaning_ur = translated_ur
+
+    if not meaning_en:
+        wiki_short = _fetch_wikipedia_summary(clean)
+        if wiki_short:
+            first_line = wiki_short.splitlines()[-1].lstrip("• ").strip()
+            meaning_en = first_line[:220]
+        else:
+            meaning_en = f"A word or expression with the sense of '{clean}'."
+
+    if not meaning_ur:
+        meaning_ur = f"'{clean}' کا مفہوم"
 
     sim_list = get_five_word_matches(low, "synonymous")
     opp_list = get_five_word_matches(low, "antonymous")
 
+    sim_fallbacks = ["alike", "comparable", "equivalent", "related", "matching"]
+    opp_fallbacks = ["contrary", "opposite sense", "reverse", "unlike", "antonym"]
     for i in range(5):
         if not sim_list[i]:
-            sim_list[i] = f"{low} ({['like', 'similar', 'close', 'akin', 'match'][i]})"
+            sim_list[i] = f"{sim_fallbacks[i]} to {low}"
         if not opp_list[i]:
-            opp_list[i] = f"not {low} ({['opp', 'unlike', 'contrary', 'reverse', 'alt'][i]})"
+            opp_list[i] = f"{opp_fallbacks[i]} of {low}"
 
     return {
         "word": clean,
@@ -2047,6 +2427,32 @@ def _fetch_wikipedia_summary(query):
     return ""
 
 
+def _build_structured_gk_response(topic_query, wiki_raw):
+    clean_title = topic_query.title()
+    body_text = re.sub(r"^[^:]+:\s*•\s*", "", wiki_raw or "").strip()
+    sentences = [
+        s.strip()
+        for s in re.split(r"(?<=[.!?])\s+", body_text)
+        if len(s.strip()) > 8
+    ]
+    intro = " ".join(sentences[:2]) if sentences else (
+        f"{clean_title} is an important general knowledge topic."
+    )
+    extra_point = sentences[2] if len(sentences) > 2 else (
+        f"Studying {clean_title} builds strong awareness of history, science, and world affairs."
+    )
+    return (
+        f"{clean_title} — Detailed Overview\n\n"
+        f"1. Introduction:\n"
+        f"{intro}\n\n"
+        f"2. Key Details:\n"
+        f"• {extra_point}\n"
+        f"• Topic Focus: {clean_title}\n\n"
+        f"3. Summary:\n"
+        f"{clean_title} plays an important role in general knowledge and learning."
+    )
+
+
 def generate_ai_teacher_reply(question, uploaded_files):
     q = (question or "").strip()
     q_lower = re.sub(r"\s+", " ", q.lower()).strip()
@@ -2122,9 +2528,9 @@ def generate_ai_teacher_reply(question, uploaded_files):
         session["last_topic"] = "tenses"
         return explain_tenses()
 
-    for key, ans in GK_FACTS_BANK.items():
+    for key, essay in GK_ESSAYS_BANK.items():
         if re.search(r"\b" + re.escape(key) + r"\b", q_lower):
-            return ans
+            return essay
 
     if any(
         k in q_lower
@@ -2179,20 +2585,26 @@ def generate_ai_teacher_reply(question, uploaded_files):
 
     cleaned_topic = re.sub(
         r"\b(who is|who was|what is|what are|tell me about|batao|btao|kya hai|"
-        r"kon hai|kaun hai|about|the|a|an|of|in)\b",
+        r"kon hai|kaun hai|ke mutaliq|ke bare mein|about|the|a|an|of|in|essay|on)\b",
         " ",
         q_lower,
     )
     cleaned_topic = re.sub(r"\s+", " ", cleaned_topic).strip()
-    if cleaned_topic:
-        wiki_ans = _fetch_wikipedia_summary(cleaned_topic)
-        if wiki_ans:
-            return wiki_ans
+    search_target = cleaned_topic or q
 
-    return (
-        f"'{q}' ke mutaliq buniyadi maloomat yeh hai ke yeh aik ahem topic hai. "
-        "Mazeed tafseel ke liye iska poora naam ya khas sawal likhein."
+    wiki_ans = _fetch_wikipedia_summary(search_target)
+    if wiki_ans:
+        return _build_structured_gk_response(search_target, wiki_ans)
+
+    ai_reply = _call_optional_openai_chat(
+        "You are a clear general knowledge and study assistant. Write a well-structured response with clear headings and bullet points.",
+        q,
+        max_tokens=550,
     )
+    if ai_reply:
+        return ai_reply
+
+    return _build_structured_gk_response(search_target, "")
 
 
 def generate_voice_chat_reply(spoken_text):
@@ -2203,38 +2615,45 @@ def generate_voice_chat_reply(spoken_text):
     q_lower = re.sub(r"[^\w\s']", "", q.lower()).strip()
 
     if any(w in q_lower.split() for w in ["hello", "hi", "hey", "salam", "assalam"]):
-        return "Hello Anzish! I am your AI English speaking partner. How are you doing today?"
+        return "Hello! I am your Speak in English with AI partner. How are you doing today, and what would you like to talk about?"
     if "how are you" in q_lower:
-        return "I am doing great, thank you for asking! What would you like to talk about today?"
+        return "I am doing great, thank you for asking! How is your day going so far?"
     if "your name" in q_lower or "who are you" in q_lower:
-        return "I am your Anzish Tutor AI assistant. I am here to help you practice speaking English."
+        return "I am your Speak in English with AI tutor. I help you practice speaking English smoothly and naturally."
     if "my name" in q_lower:
-        return "Your name is Anzish, and you are a bright student of Grade 5!"
+        return "It is great chatting with you! Would you like to practice a conversation about school, hobbies, or travel?"
     if "thank" in q_lower:
-        return "You are very welcome! Keep practicing your English every day."
+        return "You are very welcome! Keep practicing speaking English every day, and ask me anything anytime."
     if "weather" in q_lower:
-        return "The weather sounds lovely! Do you prefer sunny days or rainy days?"
-    if "school" in q_lower or "study" in q_lower or "class" in q_lower:
-        return "School is a wonderful place to learn new things! Which subject do you enjoy the most?"
-    if "hobby" in q_lower or "hobbies" in q_lower or "play" in q_lower:
-        return "Reading books and learning science or computers are great hobbies! What do you like to do in your free time?"
+        return "The weather can really set the mood for the day! Do you prefer sunny mornings or cool rainy evenings?"
+    if "school" in q_lower or "study" in q_lower or "class" in q_lower or "subject" in q_lower:
+        return "School is a great place to explore new ideas! Which subject do you enjoy most, and why?"
+    if "hobby" in q_lower or "hobbies" in q_lower or "play" in q_lower or "game" in q_lower:
+        return "Having hobbies makes learning and free time much more fun! What do you enjoy doing when you have free time?"
 
-    # Fallback to general knowledge / topic answer in clean English
+    ai_reply = _call_optional_openai_chat(
+        "You are a friendly English conversation partner for students. Reply naturally in 2-3 clear English sentences and ask an engaging follow-up question.",
+        q,
+        max_tokens=180,
+    )
+    if ai_reply:
+        return ai_reply
+
     cleaned_topic = re.sub(
         r"\b(who is|who was|what is|what are|tell me about|can you tell me about|explain|the|a|an|of|in)\b",
         " ",
         q_lower,
     )
     cleaned_topic = re.sub(r"\s+", " ", cleaned_topic).strip()
-    if cleaned_topic and len(cleaned_topic.split()) <= 4:
+    if cleaned_topic:
         wiki_ans = _fetch_wikipedia_summary(cleaned_topic)
         if wiki_ans:
             clean_wiki = re.sub(r"^[^:]+:\s*•\s*", "", wiki_ans).strip()
-            return clean_wiki
+            return f"{clean_wiki} What do you find most interesting about {cleaned_topic}?"
 
     return (
-        f"You said: {q}. That sounds very interesting! "
-        "Your pronunciation is clear. Can you tell me a little more about that?"
+        f"You said: \"{q}\". That is a great point to talk about! "
+        "Could you share one example or tell me a bit more about it in English?"
     )
 
 
@@ -2257,6 +2676,7 @@ def render_dashboard(
     shape_detail=None,
     graph_charts=None,
     chart_detail=None,
+    algebra_subtopics=None,
     algebra_formulas=None,
     selected_formula=None,
     translation_dir=None,
@@ -2270,15 +2690,21 @@ def render_dashboard(
         "index.html",
         active_module=active_module,
         math_op=math_op,
+        table_list=TABLE_LIST,
         table_num=table_num,
         table_rows_left=table_rows_left or [],
         table_rows_right=table_rows_right or [],
         table_theme=table_theme,
+        heading_colors=HEADING_COLOR_PALETTE,
         main_tense_data=main_tense_data,
         kind_data=kind_data,
         grammar_info=grammar_info,
         science_info=science_info,
+        science_extra_headings=SCIENCE_EXTRA_HEADINGS,
         computer_info=computer_info,
+        input_devices_list=INPUT_DEVICES_LIST,
+        output_devices_list=OUTPUT_DEVICES_LIST,
+        computer_extra_sections=COMPUTER_EXTRA_SECTIONS,
         word_mode=word_mode,
         geometry_angles=geometry_angles or GEOMETRY_ANGLES_DATA,
         geom_metric=geom_metric,
@@ -2286,6 +2712,7 @@ def render_dashboard(
         shape_detail=shape_detail,
         graph_charts=graph_charts or list(GRAPH_CHARTS_DATA.values()),
         chart_detail=chart_detail,
+        algebra_subtopics=algebra_subtopics or ALGEBRA_SUBTOPICS,
         algebra_formulas=algebra_formulas or ALGEBRA_FORMULAS_DATA,
         selected_formula=selected_formula,
         translation_dir=translation_dir,
@@ -2298,6 +2725,11 @@ def render_dashboard(
         asked_question=asked_question,
         ai_reply=ai_reply,
     )
+
+
+@app.route("/health")
+def health_check():
+    return jsonify({"status": "ok"}), 200
 
 
 @app.route("/")
@@ -2322,6 +2754,7 @@ def computer_topic_page(topic):
 
 
 @app.route("/speak-with-ai")
+@app.route("/speak-in-english-with-ai")
 def speak_with_ai_page():
     return render_dashboard(active_module="speak-ai")
 
@@ -2329,9 +2762,7 @@ def speak_with_ai_page():
 @app.route("/api/speak-ai", methods=["POST"])
 def api_speak_ai():
     payload = request.get_json(silent=True) or {}
-    spoken_text = (
-        request.form.get("spoken_text") or payload.get("spoken_text") or ""
-    ).strip()
+    spoken_text = _extract_input_value("spoken_text", payload)
     reply = generate_voice_chat_reply(spoken_text)
     return jsonify({"reply": reply})
 
@@ -2364,14 +2795,15 @@ def upload_book():
             safe_name = secure_filename(file.filename)
             if not safe_name:
                 safe_name = f"book_{int(time.time())}.pdf"
-            save_path = os.path.join(UPLOAD_FOLDER, safe_name)
-            if os.path.exists(save_path):
+            save_path = _safe_file_path(safe_name)
+            if save_path and os.path.exists(save_path):
                 base, f_ext = os.path.splitext(safe_name)
                 safe_name = f"{base}_{int(time.time())}{f_ext}"
-                save_path = os.path.join(UPLOAD_FOLDER, safe_name)
-            file.save(save_path)
-            session["just_uploaded"] = [safe_name]
-            session["active_upload_file"] = safe_name
+                save_path = _safe_file_path(safe_name)
+            if save_path:
+                file.save(save_path)
+                session["just_uploaded"] = [safe_name]
+                session["active_upload_file"] = safe_name
     return redirect(url_for("upload_book"))
 
 
@@ -2390,14 +2822,15 @@ def upload_photo():
         ext = ".jpg"
         safe_name = f"{name}{ext}"
 
-    save_path = os.path.join(UPLOAD_FOLDER, safe_name)
-    if os.path.exists(save_path):
+    save_path = _safe_file_path(safe_name)
+    if save_path and os.path.exists(save_path):
         safe_name = f"{name}_{int(time.time())}{ext}"
-        save_path = os.path.join(UPLOAD_FOLDER, safe_name)
+        save_path = _safe_file_path(safe_name)
 
-    file.save(save_path)
-    session["just_uploaded"] = [safe_name]
-    session["active_upload_file"] = safe_name
+    if save_path:
+        file.save(save_path)
+        session["just_uploaded"] = [safe_name]
+        session["active_upload_file"] = safe_name
     return redirect(url_for("upload_book"))
 
 
@@ -2412,16 +2845,8 @@ def listening_test_page():
 @app.route("/listening-feedback", methods=["POST"])
 def listening_feedback():
     payload = request.get_json(silent=True) or {}
-    student_answer = (
-        request.form.get("student_answer")
-        or payload.get("student_answer")
-        or ""
-    ).strip()
-    spoken_transcript = (
-        request.form.get("spoken_transcript")
-        or payload.get("spoken_transcript")
-        or ""
-    ).strip()
+    student_answer = _extract_input_value("student_answer", payload)
+    spoken_transcript = _extract_input_value("spoken_transcript", payload)
     uploaded = get_uploaded_files()
     feedback = build_listening_mistake_feedback(
         student_answer, spoken_transcript, uploaded
@@ -2446,17 +2871,13 @@ def check_listening():
 @app.route("/generate-study-material", methods=["POST"])
 def generate_study_material():
     payload = request.get_json(silent=True) or {}
-    mode = (request.form.get("mode") or payload.get("mode") or "short").strip()
-    quantity = (
-        request.form.get("quantity") or payload.get("quantity") or 5
-    )
-    topic = (request.form.get("topic") or payload.get("topic") or "").strip()
-    source_label = (
-        request.form.get("source") or payload.get("source") or ""
-    ).strip()
+    mode = _extract_input_value("mode", payload) or "short"
+    quantity_raw = _extract_input_value("quantity", payload) or "5"
+    topic = _extract_input_value("topic", payload)
+    source_label = _extract_input_value("source", payload)
     uploaded = get_uploaded_files()
     result_text = generate_study_material_text(
-        mode, quantity, topic, source_label, uploaded
+        mode, quantity_raw, topic, source_label, uploaded
     )
     return jsonify({"result": result_text, "reply": result_text})
 
@@ -2469,11 +2890,8 @@ def ask_ai_teacher_page():
 
 @app.route("/ask-teacher", methods=["POST"])
 def ask_teacher():
-    question = (
-        request.form.get("student_question")
-        or (request.get_json(silent=True) or {}).get("student_question")
-        or ""
-    ).strip()
+    payload = request.get_json(silent=True) or {}
+    question = _extract_input_value("student_question", payload)
     uploaded = get_uploaded_files()
     reply = generate_ai_teacher_reply(question, uploaded) if question else ""
     if request.headers.get("X-Requested-With") == "XMLHttpRequest" or request.is_json:
@@ -2483,10 +2901,15 @@ def ask_teacher():
     )
 
 
+@app.route("/tables")
+def tables_list_page():
+    return render_dashboard(active_module="tables-list")
+
+
 @app.route("/table/<int:num>")
 def table_page(num):
     if num < 1 or num > 20:
-        return redirect(url_for("home"))
+        return redirect(url_for("tables_list_page"))
     rows_left = [
         {"multiplier": i, "product": f"{num * i:,}"} for i in range(1, 11)
     ]
@@ -2514,6 +2937,16 @@ def algebra_formulas_page():
         active_module="algebra-formulas",
         algebra_formulas=ALGEBRA_FORMULAS_DATA,
     )
+
+
+@app.route("/math/algebra/hcf")
+def algebra_hcf_page():
+    return render_dashboard(active_module="algebra-hcf")
+
+
+@app.route("/math/algebra/factorization")
+def algebra_factorization_page():
+    return render_dashboard(active_module="algebra-factorization")
 
 
 @app.route("/math/algebra/proof/<int:num>")
@@ -2595,6 +3028,8 @@ def geometry_shape_detail_page(metric, shape):
 @app.route("/math/<op>")
 def math_function_page(op):
     clean_op = (op or "").strip().lower()
+    if clean_op == "tables":
+        return redirect(url_for("tables_list_page"))
     if clean_op == "puzzles":
         return redirect(url_for("math_puzzles_page"))
     if clean_op == "geometry":
@@ -2647,7 +3082,7 @@ def words_meanings_page():
 @app.route("/api/words-meanings", methods=["POST"])
 def api_words_meanings():
     payload = request.get_json(silent=True) or {}
-    word = (request.form.get("word") or payload.get("word") or "").strip()
+    word = _extract_input_value("word", payload)
     return jsonify(build_word_meaning_payload(word))
 
 
@@ -2676,17 +3111,15 @@ def grammar_detail_page(slug):
 @app.route("/api/make-sentences", methods=["POST"])
 def api_make_sentences():
     payload = request.get_json(silent=True) or {}
-    word = (request.form.get("word") or payload.get("word") or "").strip()
+    word = _extract_input_value("word", payload)
     return jsonify({"sentences": generate_five_level_sentences(word)})
 
 
 @app.route("/api/word-relation", methods=["POST"])
 def api_word_relation():
     payload = request.get_json(silent=True) or {}
-    word = (request.form.get("word") or payload.get("word") or "").strip()
-    mode = (
-        request.form.get("mode") or payload.get("mode") or "similar"
-    ).strip().lower()
+    word = _extract_input_value("word", payload)
+    mode = (_extract_input_value("mode", payload) or "similar").lower()
     matches = get_five_word_matches(word, mode)
     return jsonify({"answers": matches})
 
@@ -2704,17 +3137,22 @@ def translation_page(direction):
 @app.route("/api/translate", methods=["POST"])
 def api_translate():
     payload = request.get_json(silent=True) or {}
-    text = (request.form.get("text") or payload.get("text") or "").strip()
-    direction = (
-        request.form.get("direction") or payload.get("direction") or "en-to-ur"
-    ).strip()
+    text = _extract_input_value("text", payload)
+    direction = _extract_input_value("direction", payload) or "en-to-ur"
     translated = translate_text_live(text, direction)
     return jsonify({"translation": translated})
+
+
+@app.errorhandler(413)
+def file_too_large(_err):
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest" or request.is_json:
+        return jsonify({"error": "File size 25 MB se zyada nahi honi chahiye."}), 413
+    return redirect(url_for("upload_book"))
 
 
 if __name__ == "__main__":
     app.run(
         host="0.0.0.0",
         port=int(os.environ.get("PORT", "5000")),
-        debug=True,
+        debug=os.environ.get("FLASK_DEBUG", "false").lower() == "true",
     )
