@@ -229,7 +229,7 @@
             padding: 0 18px 50px;
         }
 
-        /* 5 Boxes in 1 Single Row on Desktop (35% Compact Sizing) */
+        /* 5 Boxes in 1 Single Row on Desktop */
         .dashboard-five-col {
             display: grid;
             grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -240,7 +240,7 @@
 
         .section-equal-box {
             min-width: 0;
-            min-height: 440px;
+            min-height: 460px;
             padding: 14px 14px;
             border-radius: 16px;
             display: flex;
@@ -255,67 +255,61 @@
         }
 
         .box-math {
-            background: linear-gradient(155deg, #f3e5f5 0%, #e1bee7 55%, #d1c4e9 100%);
-            border: 2px solid #ffffff;
-            color: #311b92;
+            background: linear-gradient(155deg, rgba(74, 20, 140, 0.84) 0%, rgba(106, 27, 154, 0.72) 100%);
+            border: 2px solid #ea80fc;
+            color: #ffffff;
             text-align: left;
         }
         .box-math .main-cap-heading,
         .box-math .section-top-heading {
-            color: #4a148c;
-            text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
+            color: #fff59d;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
         }
-        .box-math .math-main-heading {
-            color: #0d47a1;
-            text-shadow: 0 1px 1px rgba(255, 255, 255, 0.85);
-        }
-        .box-math .math-sub-heading {
-            color: #880e4f;
-            font-size: 13.5px;
-            font-weight: 900;
-            text-shadow: none;
-        }
-        .box-math .math-sub-heading:hover {
-            color: #4a148c;
-        }
+
         .box-math .math-link {
-            color: #311b92;
-            font-size: 13.5px;
-            text-shadow: none;
+            color: #ccff90;
+            font-size: 14px;
+            font-weight: 900;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
         }
         .box-math .math-link:hover {
-            color: #880e4f;
+            color: #fff59d;
         }
+        .box-math .math-sub-heading {
+            color: #ccff90;
+            font-size: 13.5px;
+            font-weight: 900;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+        }
+        .box-math .math-sub-heading:hover {
+            color: #fff59d;
+        }
+        .box-math .math-sub-link {
+            color: #ccff90;
+            font-size: 13.5px;
+            font-weight: 900;
+            padding-left: 10px;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+        }
+        .box-math .math-sub-link:hover {
+            color: #fff59d;
+        }
+
         .box-math .math-extra-topic-link {
-            color: #880e4f;
+            color: #80d8ff;
             font-size: 14px;
             font-weight: 900;
             text-transform: uppercase;
-            text-shadow: none;
-        }
-        .box-math .math-sub-link {
-            color: #880e4f;
-            font-size: 13px;
-            font-weight: 800;
-            padding-left: 8px;
-            text-shadow: none;
-        }
-        .box-math .math-sub-link:hover {
-            color: #4a148c;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
         }
         .box-math .puzzles-under-perimeter {
             margin-left: 0 !important;
-            padding-left: 8px !important;
+            padding-left: 10px !important;
             margin-top: 2px !important;
             align-self: flex-start !important;
             text-align: left !important;
-        }
-        .box-math .table-row-link {
-            color: #2c0735;
-            text-shadow: none;
-        }
-        .box-math .table-row-link:hover {
-            color: #880e4f;
         }
 
         .box-english {
@@ -374,35 +368,12 @@
             text-underline-offset: 3px;
             text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
         }
-        .tables-centered-heading {
-            text-align: center;
-        }
 
         .inner-two-col {
             display: flex;
             align-items: flex-start;
             gap: 8px;
             flex-wrap: nowrap;
-        }
-        .math-func-subcol {
-            flex: 0 0 47%;
-            min-width: 0;
-        }
-        .math-tables-subcol {
-            flex: 1 1 53%;
-            min-width: 0;
-        }
-        .tables-two-col-grid {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 4px;
-            flex-wrap: nowrap;
-        }
-        .tables-half-col {
-            display: flex;
-            flex-direction: column;
-            gap: 1px;
         }
 
         .english-tenses-subcol {
@@ -426,13 +397,13 @@
             border: none;
             padding: 1px 0;
             margin: 0;
-            font-size: 14.5px;
+            font-size: 14px;
             font-weight: 800;
             cursor: pointer;
             text-decoration: underline;
             text-underline-offset: 3px;
             text-align: left;
-            line-height: 1.3;
+            line-height: 1.28;
             transition: transform 0.18s ease, opacity 0.18s ease, color 0.18s ease;
         }
         .module-link-heading:hover {
@@ -454,37 +425,45 @@
             color: #c8e6c9;
             text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
         }
+
         .link-science {
-            color: #ccff90;
-            font-size: 15.5px;
+            color: #80d8ff;
+            font-size: 14px;
+            font-weight: 900;
             text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
         }
         .link-science:hover {
             color: #fff59d;
         }
+
         .link-computer {
             color: #84ffff;
-            font-size: 15.5px;
+            font-size: 14.5px;
+            font-weight: 900;
             text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
         }
         .link-computer:hover {
             color: #ffe082;
         }
-
-        .table-row-link {
-            color: #ffffff;
-            font-size: 12px;
-            font-weight: 800;
+        .comp-sub-group-title {
+            margin: 6px 0 2px 0;
+            font-size: 13.5px;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: #fff59d;
             text-decoration: underline;
             text-underline-offset: 2px;
-            padding: 0;
-            line-height: 1.32;
-            display: inline-block;
-            transition: transform 0.15s ease, color 0.15s ease;
         }
-        .table-row-link:hover {
-            color: #880e4f;
-            transform: translateX(2px);
+        .comp-sub-device-link {
+            color: #ccff90;
+            font-size: 13px;
+            font-weight: 800;
+            padding-left: 10px;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+        .comp-sub-device-link:hover {
+            color: #fff59d;
         }
 
         .main-tense-links {
@@ -513,16 +492,16 @@
             margin-top: 2px;
         }
         .extra-grammar-link {
-            color: #ffe082;
+            color: #ccff90;
             font-size: 13.5px;
-            font-weight: 800;
+            font-weight: 900;
             line-height: 1.3;
             text-decoration: underline;
             text-underline-offset: 3px;
-            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
         }
         .extra-grammar-link:hover {
-            color: #ffffff;
+            color: #fff59d;
             transform: translateX(2px);
         }
 
@@ -559,35 +538,147 @@
         .translation-link:hover {
             color: #fff59d;
         }
+
         .words-meanings-link {
-            color: #ccff90;
+            color: #80d8ff;
             font-size: 14px;
             font-weight: 900;
             text-transform: uppercase;
             text-decoration: underline;
             text-underline-offset: 3px;
             display: inline-block;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
         }
         .words-meanings-link:hover {
             color: #fff59d;
         }
         .speak-ai-link {
-            color: #ffe082;
-            font-size: 14.5px;
+            color: #80d8ff;
+            font-size: 14px;
             font-weight: 900;
             text-transform: uppercase;
             text-decoration: underline;
             text-underline-offset: 3px;
             display: inline-block;
-            background: rgba(255, 224, 130, 0.16);
+            background: rgba(128, 216, 255, 0.14);
             padding: 5px 10px;
             border-radius: 8px;
-            border: 1.5px solid #ffe082;
+            border: 1.5px solid #80d8ff;
             margin-top: 2px;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
         }
         .speak-ai-link:hover {
-            background: rgba(255, 224, 130, 0.3);
+            background: rgba(128, 216, 255, 0.28);
             color: #ffffff;
+        }
+
+        /* Dedicated Tables Grid Page (1 to 20) */
+        .tables-all-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 14px;
+            width: 820px;
+            max-width: 95vw;
+            margin-top: 14px;
+        }
+        .table-card-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px 14px;
+            border-radius: 12px;
+            background: rgba(20, 12, 48, 0.72);
+            border: 2px solid #ccff90;
+            color: #ccff90;
+            font-size: 19px;
+            font-weight: 900;
+            text-decoration: none;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+            transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+        }
+        .table-card-btn:hover {
+            background: rgba(204, 255, 144, 0.22);
+            color: #fff59d;
+            transform: translateY(-2px);
+        }
+
+        /* Visual Picture Cards Grid for Computer & Science Topics */
+        .visual-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+            margin-top: 12px;
+        }
+        .visual-topic-card {
+            background: rgba(255, 255, 255, 0.09);
+            border: 1.5px solid rgba(132, 255, 255, 0.55);
+            border-radius: 14px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+        .visual-topic-card:hover {
+            transform: translateY(-2px);
+            border-color: #ffe082;
+        }
+        .visual-pic-frame {
+            width: 100%;
+            height: 150px;
+            border-radius: 10px;
+            background: rgba(10, 14, 38, 0.68);
+            border: 1.5px solid rgba(255, 245, 157, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+        .visual-card-title {
+            font-size: 18px;
+            font-weight: 900;
+            color: #fff59d;
+            margin-bottom: 4px;
+        }
+        .visual-card-desc-en {
+            font-size: 15px;
+            line-height: 1.45;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+        .visual-card-desc-ur {
+            font-family: 'Jameel Noori Nastaleeq', 'Noori Nastaleeq', 'Noto Nastaliq Urdu', serif !important;
+            font-size: 20px;
+            line-height: 1.95;
+            color: #ffe082;
+            direction: rtl;
+            text-align: center;
+        }
+        .device-pill-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 8px;
+        }
+        .device-pill-btn {
+            background: rgba(132, 255, 255, 0.16);
+            border: 1.5px solid #84ffff;
+            color: #fff59d;
+            font-size: 15px;
+            font-weight: 800;
+            padding: 8px 14px;
+            border-radius: 10px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.15s ease, transform 0.15s ease;
+        }
+        .device-pill-btn:hover {
+            background: rgba(255, 224, 130, 0.28);
+            color: #ffffff;
+            transform: translateY(-1px);
         }
 
         .back-main-btn {
@@ -601,20 +692,21 @@
             padding: 10px 22px;
             border-radius: 10px;
             border: 2px solid #ffffff;
+            cursor: pointer;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
         }
         .back-main-btn:hover {
             background: #ffd54f;
         }
 
-        /* Speak with AI Box */
+        /* Speak in English with AI Box */
         .speak-ai-card {
-            width: 680px;
+            width: 740px;
             max-width: 95vw;
             margin-top: 14px;
             padding: 26px 24px;
             border-radius: 18px;
-            background: rgba(16, 28, 56, 0.82);
+            background: rgba(16, 28, 56, 0.86);
             border: 2px solid #84ffff;
             box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
             text-align: center;
@@ -1461,17 +1553,18 @@
             max-width: 340px;
             padding: 20px 24px;
             border-radius: 16px;
-            background: rgba(0, 0, 0, 0.24);
-            border: 2px solid currentColor;
+            background: rgba(16, 12, 42, 0.65);
+            border: 2px solid #ccff90;
             box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
         }
         .table-lines-list {
             display: flex;
             flex-direction: column;
             gap: 8px;
-            font-size: 20px;
-            font-weight: 800;
+            font-size: 21px;
+            font-weight: 900;
             line-height: 1.45;
+            color: #ffffff;
         }
 
         .word-main-input {
@@ -1525,19 +1618,19 @@
         }
 
         .tense-detail-card {
-            width: 920px;
+            width: 980px;
             max-width: 95vw;
             margin-top: 12px;
             padding: 24px;
             border-radius: 16px;
-            background: rgba(20, 12, 42, 0.56);
-            border: 2px solid rgba(255, 255, 255, 0.6);
+            background: rgba(20, 12, 42, 0.62);
+            border: 2px solid rgba(255, 255, 255, 0.65);
             box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
         }
         .tense-detail-card h2 {
             margin-top: 0;
             color: #fff59d;
-            font-size: 26px;
+            font-size: 27px;
             text-align: center;
         }
         .tense-block {
@@ -1776,12 +1869,13 @@
         }
         .feedback-box {
             margin-top: 16px;
-            padding: 14px 18px;
-            border-radius: 8px;
-            background: rgba(255, 255, 255, 0.18);
-            border: 1px solid #ffe082;
+            padding: 16px 20px;
+            border-radius: 12px;
+            background: rgba(16, 18, 42, 0.72);
+            border: 1.5px solid #ffe082;
             font-weight: 600;
-            line-height: 1.55;
+            line-height: 1.65;
+            font-size: 17px;
         }
 
         /* Tablet & Mobile Responsive Rules */
@@ -1849,10 +1943,7 @@
             .module-link-heading,
             .link-science,
             .link-computer {
-                font-size: 16px;
-            }
-            .table-row-link {
-                font-size: 14px;
+                font-size: 15.5px;
             }
             .main-tense-link,
             .extra-grammar-link,
@@ -1911,7 +2002,7 @@
 
     <div class="container">
         {% if not active_module %}
-        <div class="dashboard-five-col">
+        <div id="mainFiveColDashboard" class="dashboard-five-col">
             <!-- Box 1: SELECT A MODULE -->
             <div class="section-equal-box box-modules">
                 <h2 class="main-cap-heading module-main-heading">SELECT A MODULE</h2>
@@ -1926,44 +2017,26 @@
             <!-- Box 2: MATHEMATIC -->
             <div class="section-equal-box box-math">
                 <h2 class="main-cap-heading section-top-heading">MATHEMATIC</h2>
-                <div class="inner-two-col">
-                    <div class="math-func-subcol">
-                        <h3 class="sub-col-heading math-main-heading">FUNCTIONS</h3>
-                        <div class="module-links-row">
-                            <a href="/math/addition" class="module-link-heading math-link">Addition</a>
-                            <a href="/math/subtraction" class="module-link-heading math-link">Subtraction</a>
-                            <a href="/math/multiply" class="module-link-heading math-link">Multiply</a>
-                            <a href="/math/division" class="module-link-heading math-link">Division</a>
-                            <a href="/math/lcm" class="module-link-heading math-link">LCM</a>
-                            <a href="/math/hcf" class="module-link-heading math-link">HCF</a>
+                <div class="module-links-row">
+                    <a href="/math/tables" onclick="return openClientTablesList(event)" class="module-link-heading math-link">Tables</a>
+                    <a href="/math/addition" class="module-link-heading math-link">Addition</a>
+                    <a href="/math/subtraction" class="module-link-heading math-link">Subtraction</a>
+                    <a href="/math/multiply" class="module-link-heading math-link">Multiply</a>
+                    <a href="/math/division" class="module-link-heading math-link">Division</a>
+                    <a href="/math/lcm" class="module-link-heading math-link">LCM</a>
+                    <a href="/math/hcf" class="module-link-heading math-link">HCF</a>
 
-                            <div class="module-link-heading math-extra-topic-link" style="text-decoration:none;cursor:default;margin-top:3px;">ALGEBRA</div>
-                            <a href="/math/algebra/formulas" class="module-link-heading math-sub-link math-sub-heading">Formulas</a>
+                    <div class="module-link-heading math-extra-topic-link" style="cursor:default;margin-top:4px;">ALGEBRA</div>
+                    <a href="/math/algebra/formulas" class="module-link-heading math-sub-link math-sub-heading">Formulas</a>
+                    <a href="/math/algebra/hcf" class="module-link-heading math-sub-link math-sub-heading">HCF</a>
+                    <a href="/math/algebra/factorization" class="module-link-heading math-sub-link math-sub-heading">Factorization</a>
 
-                            <div class="module-link-heading math-extra-topic-link" style="text-decoration:none;cursor:default;margin-top:3px;">GEOMETRY</div>
-                            <a href="/math/geometry/angle-definition" class="module-link-heading math-sub-link math-sub-heading">Angles</a>
-                            <a href="/math/geometry/area" class="module-link-heading math-sub-link math-sub-heading">Area</a>
-                            <a href="/math/geometry/perimeter" class="module-link-heading math-sub-link math-sub-heading">Perimeter</a>
-                            <a href="/math/geometry/graph" class="module-link-heading math-sub-link math-sub-heading">Graph</a>
-                            <a href="/math/puzzles" class="module-link-heading math-sub-link math-sub-heading puzzles-under-perimeter">Puzzles</a>
-                        </div>
-                    </div>
-
-                    <div class="math-tables-subcol">
-                        <h3 class="sub-col-heading tables-centered-heading math-main-heading">TABLES</h3>
-                        <div class="tables-two-col-grid">
-                            <div class="tables-half-col">
-                                {% for n in range(1, 11) %}
-                                    <a href="/table/{{ n }}" class="table-row-link">Table {{ n }}</a>
-                                {% endfor %}
-                            </div>
-                            <div class="tables-half-col">
-                                {% for n in range(11, 21) %}
-                                    <a href="/table/{{ n }}" class="table-row-link">Table {{ n }}</a>
-                                {% endfor %}
-                            </div>
-                        </div>
-                    </div>
+                    <div class="module-link-heading math-extra-topic-link" style="cursor:default;margin-top:4px;">GEOMETRY</div>
+                    <a href="/math/geometry/angle-definition" class="module-link-heading math-sub-link math-sub-heading">Angles</a>
+                    <a href="/math/geometry/area" class="module-link-heading math-sub-link math-sub-heading">Area</a>
+                    <a href="/math/geometry/perimeter" class="module-link-heading math-sub-link math-sub-heading">Perimeter</a>
+                    <a href="/math/geometry/graph" class="module-link-heading math-sub-link math-sub-heading">Graph</a>
+                    <a href="/math/puzzles" class="module-link-heading math-sub-link math-sub-heading puzzles-under-perimeter">Puzzles</a>
                 </div>
             </div>
 
@@ -2005,7 +2078,7 @@
                     </div>
 
                     <div>
-                        <a href="/speak-with-ai" class="module-link-heading speak-ai-link">🎤 Speak with AI</a>
+                        <a href="/speak-with-ai" class="module-link-heading speak-ai-link">🎤 Speak in English with AI</a>
                     </div>
                 </div>
             </div>
@@ -2014,9 +2087,15 @@
             <div class="section-equal-box box-science">
                 <h2 class="main-cap-heading section-top-heading">SCIENCE</h2>
                 <div class="module-links-row">
-                    <a href="/science/living-things" class="module-link-heading link-science">1. Living Things &amp; Cells</a>
-                    <a href="/science/matter-energy" class="module-link-heading link-science">2. Matter &amp; Energy</a>
-                    <a href="/science/solar-system" class="module-link-heading link-science">3. Solar System &amp; Earth</a>
+                    <a href="/science/living-things" onclick="return openClientTopic(event, 'science', 'living-things')" class="module-link-heading link-science">1. Living Things &amp; Cells</a>
+                    <a href="/science/matter-energy" onclick="return openClientTopic(event, 'science', 'matter-energy')" class="module-link-heading link-science">2. Matter &amp; Energy</a>
+                    <a href="/science/solar-system" onclick="return openClientTopic(event, 'science', 'solar-system')" class="module-link-heading link-science">3. Solar System &amp; Earth</a>
+                    <a href="/science/digestive-system" onclick="return openClientTopic(event, 'science', 'digestive-system')" class="module-link-heading link-science">4. Digestive System</a>
+                    <a href="/science/respiratory-system" onclick="return openClientTopic(event, 'science', 'respiratory-system')" class="module-link-heading link-science">5. Respiratory System</a>
+                    <a href="/science/circulatory-system" onclick="return openClientTopic(event, 'science', 'circulatory-system')" class="module-link-heading link-science">6. Circulatory System</a>
+                    <a href="/science/plants-ecosystem" onclick="return openClientTopic(event, 'science', 'plants-ecosystem')" class="module-link-heading link-science">7. Plants &amp; Ecosystem</a>
+                    <a href="/science/photosynthesis" onclick="return openClientTopic(event, 'science', 'photosynthesis')" class="module-link-heading link-science">8. Photosynthesis</a>
+                    <a href="/science/chemical-physical-change" onclick="return openClientTopic(event, 'science', 'chemical-physical-change')" class="module-link-heading link-science">9. Chemical &amp; Physical Change</a>
                 </div>
             </div>
 
@@ -2024,27 +2103,96 @@
             <div class="section-equal-box box-computer">
                 <h2 class="main-cap-heading section-top-heading">COMPUTER</h2>
                 <div class="module-links-row">
-                    <a href="/computer/history" class="module-link-heading link-computer">1. History of Computer</a>
-                    <a href="/computer/hardware" class="module-link-heading link-computer">2. Computer Hardware</a>
-                    <a href="/computer/software" class="module-link-heading link-computer">3. Computer Software</a>
+                    <a href="/computer/history" onclick="return openClientTopic(event, 'computer', 'history')" class="module-link-heading link-computer">1. History of Computer</a>
+
+                    <div class="comp-sub-group-title">Input Devices</div>
+                    <a href="/computer/device/keyboard" onclick="return openClientTopic(event, 'device', 'keyboard')" class="module-link-heading comp-sub-device-link">• Keyboard</a>
+                    <a href="/computer/device/mouse" onclick="return openClientTopic(event, 'device', 'mouse')" class="module-link-heading comp-sub-device-link">• Mouse</a>
+                    <a href="/computer/device/scanner" onclick="return openClientTopic(event, 'device', 'scanner')" class="module-link-heading comp-sub-device-link">• Scanner</a>
+                    <a href="/computer/device/microphone" onclick="return openClientTopic(event, 'device', 'microphone')" class="module-link-heading comp-sub-device-link">• Microphone</a>
+
+                    <div class="comp-sub-group-title">Output Devices</div>
+                    <a href="/computer/device/monitor" onclick="return openClientTopic(event, 'device', 'monitor')" class="module-link-heading comp-sub-device-link">• Monitor</a>
+                    <a href="/computer/device/printer" onclick="return openClientTopic(event, 'device', 'printer')" class="module-link-heading comp-sub-device-link">• Printer</a>
+                    <a href="/computer/device/speakers" onclick="return openClientTopic(event, 'device', 'speakers')" class="module-link-heading comp-sub-device-link">• Speakers</a>
+                    <a href="/computer/device/projector" onclick="return openClientTopic(event, 'device', 'projector')" class="module-link-heading comp-sub-device-link">• Projector</a>
+
+                    <a href="/computer/hardware" onclick="return openClientTopic(event, 'computer', 'hardware')" class="module-link-heading link-computer" style="margin-top:4px;">2. Computer Hardware</a>
+                    <a href="/computer/software" onclick="return openClientTopic(event, 'computer', 'software')" class="module-link-heading link-computer">3. Computer Software</a>
                 </div>
             </div>
         </div>
         {% endif %}
 
-        <!-- Centered Sub-Pages -->
-        {% if active_module %}
-        <div class="center-subpage-shell">
+        <!-- Dynamic Client-Side View Container (Tables 1-20, Computer & Science Rich Visual Pages) -->
+        <div id="clientDynamicSubpage" class="center-subpage-shell" style="display:none;"></div>
 
-            <!-- Science Detail Page -->
+        <!-- Centered Server Sub-Pages -->
+        {% if active_module %}
+        <div class="center-subpage-shell" id="serverSubpageShell">
+
+            <!-- Tables List Page (1 to 20) -->
+            {% if active_module == 'tables' %}
+            <h2 class="table-top-center-heading" style="color:#fff59d;">MATHEMATIC — MULTIPLICATION TABLES (1 TO 20)</h2>
+            <div class="tables-all-grid">
+                {% for n in range(1, 21) %}
+                    <a href="/table/{{ n }}" onclick="return openClientSingleTable(event, {{ n }})" class="table-card-btn">Table of {{ n }}</a>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Algebra: HCF Page -->
+            {% if active_module == 'algebra-hcf' %}
+            <h2 class="table-top-center-heading" style="color:#fff59d;">ALGEBRA — HCF (HIGHEST COMMON FACTOR)</h2>
+            <div class="algebra-card">
+                <div class="algebra-card-header">Algebraic HCF Method &amp; Examples</div>
+                <div class="algebra-formula-banner">
+                    HCF = Product of Common Factors with Lowest Powers
+                </div>
+                <div class="algebra-proof-title">Step-by-Step Examples:</div>
+                <div class="algebra-proof-steps">
+                    <div><strong>Example 1:</strong> Find HCF of <code>12x³y²</code> and <code>18x²y⁴</code></div>
+                    <div>• Numerical HCF of 12 and 18 = <strong>6</strong></div>
+                    <div>• Common variable powers: <code>x²</code> and <code>y²</code></div>
+                    <div>• <strong>Answer:</strong> <code>6x²y²</code></div>
+                    <hr style="border-color:rgba(255,255,255,0.2); margin:10px 0;">
+                    <div><strong>Example 2:</strong> Find HCF of <code>(x² - 9)</code> and <code>(x² + 6x + 9)</code></div>
+                    <div>• <code>x² - 9 = (x - 3)(x + 3)</code></div>
+                    <div>• <code>x² + 6x + 9 = (x + 3)(x + 3)</code></div>
+                    <div>• Common Factor = <strong><code>(x + 3)</code></strong></div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Algebra: Factorization Page -->
+            {% if active_module == 'algebra-factorization' %}
+            <h2 class="table-top-center-heading" style="color:#fff59d;">ALGEBRA — FACTORIZATION</h2>
+            <div class="algebra-card">
+                <div class="algebra-card-header">Algebraic Factorization Rules &amp; Solved Examples</div>
+                <div class="algebra-formula-banner">
+                    1. Common Factor &nbsp;|&nbsp; 2. a² - b² = (a - b)(a + b) &nbsp;|&nbsp; 3. Mid-Term Break
+                </div>
+                <div class="algebra-proof-title">Step-by-Step Examples:</div>
+                <div class="algebra-proof-steps">
+                    <div><strong>Type 1 (Taking Common):</strong> <code>6x² + 9x = 3x(2x + 3)</code></div>
+                    <div style="margin-top:8px;"><strong>Type 2 (Difference of Two Squares):</strong> <code>x² - 25 = (x)² - (5)² = (x - 5)(x + 5)</code></div>
+                    <div style="margin-top:8px;"><strong>Type 3 (Mid-Term Break):</strong> <code>x² + 7x + 12</code></div>
+                    <div>• Split 7x into 4x + 3x: <code>x² + 4x + 3x + 12</code></div>
+                    <div>• Group terms: <code>x(x + 4) + 3(x + 4) = (x + 4)(x + 3)</code></div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Science Detail Page (Enhanced with Urdu + Pictures) -->
             {% if active_module == 'science' and science_info %}
-            <div class="tense-detail-card">
+            <div class="tense-detail-card" id="serverScienceDetailCard" data-slug="{{ science_info.slug or '' }}">
                 <h2>{{ science_info.title }}</h2>
                 <div class="tense-block">
-                    <span class="tense-block-label">Introduction (English &amp; Urdu):</span>
+                    <span class="tense-block-label">Definition (English &amp; Urdu):</span>
                     <div>{{ science_info.def_en }}</div>
                     <div class="urdu-text-line urdu-nastaliq-text" lang="ur">{{ science_info.def_ur }}</div>
                 </div>
+                <div id="serverScienceVisualInject"></div>
                 <div class="tense-block">
                     <span class="tense-block-label">Key Concepts &amp; Facts:</span>
                     <ul class="tense-examples-list">
@@ -2056,15 +2204,16 @@
             </div>
             {% endif %}
 
-            <!-- Computer Detail Page -->
+            <!-- Computer Detail Page (Enhanced with Urdu + Pictures + Input/Output Lists) -->
             {% if active_module == 'computer' and computer_info %}
-            <div class="tense-detail-card">
+            <div class="tense-detail-card" id="serverComputerDetailCard" data-slug="{{ computer_info.slug or '' }}">
                 <h2>{{ computer_info.title }}</h2>
                 <div class="tense-block">
-                    <span class="tense-block-label">Introduction (English &amp; Urdu):</span>
+                    <span class="tense-block-label">Definition (English &amp; Urdu):</span>
                     <div>{{ computer_info.def_en }}</div>
                     <div class="urdu-text-line urdu-nastaliq-text" lang="ur">{{ computer_info.def_ur }}</div>
                 </div>
+                <div id="serverComputerVisualInject"></div>
                 <div class="tense-block">
                     <span class="tense-block-label">Important Details:</span>
                     <ul class="tense-examples-list">
@@ -2076,12 +2225,12 @@
             </div>
             {% endif %}
 
-            <!-- Speak with AI Page -->
+            <!-- Speak in English with AI Page -->
             {% if active_module == 'speak-ai' %}
             <div class="speak-ai-card">
-                <h2 style="margin:0 0 8px 0; font-size:28px; color:#fff59d;">🎤 SPEAK WITH AI</h2>
+                <h2 style="margin:0 0 8px 0; font-size:28px; color:#fff59d;">🎤 SPEAK IN ENGLISH WITH AI</h2>
                 <p style="margin:0 0 12px 0; font-size:16px; color:#e0f7fa;">
-                    <strong>Mic</strong> button par click karein, apni baat bolein, aur phir <strong>Stop</strong> dabayein — AI auto aapko voice mein jawab dega!
+                    <strong>Mic</strong> button par click karein, English mein apni baat bolein, aur phir <strong>Stop</strong> dabayein — AI aapke jumle ki islah (grammar check) aur natural jawab voice mein dega!
                 </p>
 
                 <div class="mic-controls-row">
@@ -2090,7 +2239,7 @@
                 </div>
 
                 <div id="aiVoiceStatus" style="font-size:16px; font-weight:800; color:#ccff90; min-height:24px;">
-                    Ready — Mic press kar ke bolna shuru karein.
+                    Ready — Mic press kar ke English mein bolna shuru karein.
                 </div>
 
                 <div class="voice-chat-box">
@@ -2099,7 +2248,7 @@
                 </div>
 
                 <div class="voice-chat-box" style="border-color:#ffe082;">
-                    <strong style="color:#ffe082;">AI Voice Reply:</strong>
+                    <strong style="color:#ffe082;">AI Tutor Reply &amp; Grammar Tip:</strong>
                     <div id="aiSpokenReplyText" style="margin-top:4px; color:#ccff90;">...</div>
                 </div>
             </div>
@@ -2297,17 +2446,17 @@
             </div>
             {% endif %}
 
-            <!-- Words & Meanings Page -->
+            <!-- Words & Meanings Page (AI Linked) -->
             {% if active_module == 'words-meanings' %}
             <div class="words-meanings-layout">
                 <div class="wm-left-col">
-                    <h2 class="word-relation-title" style="margin:0 0 14px 0;font-size:24px;color:#fff59d;text-align:center;">Words &amp; Meanings</h2>
+                    <h2 class="word-relation-title" style="margin:0 0 14px 0;font-size:24px;color:#fff59d;text-align:center;">Words &amp; Meanings (AI)</h2>
                     <label for="wmWordInput" class="sentence-level-label">Enter Word</label>
                     <input
                         type="text"
                         id="wmWordInput"
                         class="word-main-input word-clearable"
-                        placeholder="Type any word (e.g. comfortable, look, happy, brave)..."
+                        placeholder="Type any word (e.g. comfortable, courage, wisdom)..."
                         oninput="handleWordsAndMeanings()"
                     >
                     <div style="margin-top:14px;">
@@ -2344,7 +2493,7 @@
                     </div>
 
                     <div class="wm-relation-card wm-card-sentences">
-                        <h3 class="wm-relation-card-title">Sentences (Easy to Difficult)</h3>
+                        <h3 class="wm-relation-card-title">AI Sentences (Easy to Difficult)</h3>
                         <div class="wm-five-list">
                             <div>
                                 <label for="wmSent1" class="sentence-level-label">1. Easy</label>
@@ -2708,20 +2857,20 @@
             {% endif %}
 
             {% if active_module == 'table' and table_num %}
-            <div class="table-page-center-wrap" style="color: {{ table_theme.fg }};">
-                <h2 class="table-top-center-heading" style="color: {{ table_theme.fg }};">
+            <div class="table-page-center-wrap" style="color: {{ table_theme.fg if table_theme else '#ffffff' }};">
+                <h2 class="table-top-center-heading" style="color: {{ table_theme.fg if table_theme else '#fff59d' }};">
                     TABLE OF {{ table_num }}
                 </h2>
                 <div class="table-two-box-row">
-                    <div class="table-half-box" style="color: {{ table_theme.fg }}; border-color: {{ table_theme.fg }};">
-                        <div class="table-lines-list" style="color: {{ table_theme.fg }};">
+                    <div class="table-half-box" style="color: {{ table_theme.fg if table_theme else '#ffffff' }}; border-color: {{ table_theme.fg if table_theme else '#ccff90' }};">
+                        <div class="table-lines-list" style="color: {{ table_theme.fg if table_theme else '#ffffff' }};">
                             {% for row in table_rows_left %}
                                 <div>{{ table_num }} x {{ row.multiplier }} = {{ row.product }}</div>
                             {% endfor %}
                         </div>
                     </div>
-                    <div class="table-half-box" style="color: {{ table_theme.fg }}; border-color: {{ table_theme.fg }};">
-                        <div class="table-lines-list" style="color: {{ table_theme.fg }};">
+                    <div class="table-half-box" style="color: {{ table_theme.fg if table_theme else '#ffffff' }}; border-color: {{ table_theme.fg if table_theme else '#ccff90' }};">
+                        <div class="table-lines-list" style="color: {{ table_theme.fg if table_theme else '#ffffff' }};">
                             {% for row in table_rows_right %}
                                 <div>{{ table_num }} x {{ row.multiplier }} = {{ row.product }}</div>
                             {% endfor %}
@@ -2731,7 +2880,7 @@
             </div>
             {% endif %}
 
-           {% if active_module == 'grammar' and grammar_info %}
+            {% if active_module == 'grammar' and grammar_info %}
             <div class="tense-detail-card">
                 <h2>{{ grammar_info.title }}</h2>
                 <div class="tense-block urdu-nastaliq-text" lang="ur">
@@ -2932,7 +3081,7 @@
 
             {% if active_module == 'teacher' %}
             <div id="section-ask-ai-teacher" class="panel panel-teacher">
-                <label for="studentQuestionInput" class="trans-field-label" style="font-size: 24px;">Type your question here</label>
+                <label for="studentQuestionInput" class="trans-field-label" style="font-size: 24px;">General Knowledge &amp; AI Essay Tutor — Type your question here</label>
                 <form id="askTeacherForm" action="/ask-teacher" method="POST">
                     <div class="form-row">
                         <input
@@ -2940,20 +3089,23 @@
                             id="studentQuestionInput"
                             name="student_question"
                             value=""
-                            placeholder="Type your question here (e.g. Quaid-e-Azam, Lahore, Solar System, Tenses)..."
+                            placeholder="Ask anything (e.g. Quaid-e-Azam, Allama Iqbal, Pakistan, Solar System, Photosynthesis)..."
                             required
                         >
-                        <button type="submit" id="askTeacherBtn" class="action-btn">Click for answer</button>
+                        <button type="submit" id="askTeacherBtn" class="action-btn">Click for AI Essay / Answer</button>
                     </div>
                 </form>
 
-                <div id="aiReplyBox" class="feedback-box" style="{% if not ai_reply %}display: none;{% endif %} white-space: pre-line;">
-                    <strong>Answer:</strong> <span id="aiReplyText">{{ ai_reply or '' }}</span>
+                <div id="aiReplyBox" class="feedback-box" style="{% if not ai_reply %}display: none;{% endif %}">
+                    <div id="aiReplyText" style="white-space: pre-line;">{{ ai_reply or '' }}</div>
                 </div>
             </div>
             {% endif %}
 
             <div>
+                {% if active_module == 'table' %}
+                    <a href="/math/tables" onclick="return openClientTablesList(event)" class="back-main-btn" style="margin-right: 10px;">← Back to All Tables</a>
+                {% endif %}
                 <a href="/" class="back-main-btn">← Back to Main Page</a>
             </div>
         </div>
@@ -2961,7 +3113,467 @@
     </div>
 
     <script>
-        /* Speak with AI Voice Chat */
+        /* =========================================================================
+           1. TABLES (1 TO 20) & TWO-BOX VIEW (1x1..1x10 LEFT, 1x11..1x20 RIGHT)
+           ========================================================================= */
+        function showDynamicShell(htmlContent) {
+            const dash = document.getElementById("mainFiveColDashboard");
+            const srv = document.getElementById("serverSubpageShell");
+            const dyn = document.getElementById("clientDynamicSubpage");
+            if (dash) dash.style.display = "none";
+            if (srv) srv.style.display = "none";
+            if (dyn) {
+                dyn.innerHTML = htmlContent;
+                dyn.style.display = "flex";
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+        }
+
+        function openClientTablesList(ev) {
+            if (ev) ev.preventDefault();
+            let cardsHtml = "";
+            for (let n = 1; n <= 20; n++) {
+                cardsHtml += `<a href="/table/${n}" onclick="return openClientSingleTable(event, ${n})" class="table-card-btn">Table of ${n}</a>`;
+            }
+            const html = `
+                <h2 class="table-top-center-heading" style="color:#fff59d;">MATHEMATIC — MULTIPLICATION TABLES (1 TO 20)</h2>
+                <div class="tables-all-grid">${cardsHtml}</div>
+                <div>
+                    <a href="/" class="back-main-btn">← Back to Main Page</a>
+                </div>
+            `;
+            showDynamicShell(html);
+            return false;
+        }
+
+        function openClientSingleTable(ev, num) {
+            if (ev) ev.preventDefault();
+            let leftRows = "";
+            let rightRows = "";
+            for (let i = 1; i <= 10; i++) {
+                leftRows += `<div>${num} × ${i} = ${num * i}</div>`;
+            }
+            for (let i = 11; i <= 20; i++) {
+                rightRows += `<div>${num} × ${i} = ${num * i}</div>`;
+            }
+            const html = `
+                <div class="table-page-center-wrap">
+                    <h2 class="table-top-center-heading" style="color:#fff59d;">TABLE OF ${num}</h2>
+                    <div class="table-two-box-row">
+                        <div class="table-half-box">
+                            <div class="table-lines-list">${leftRows}</div>
+                        </div>
+                        <div class="table-half-box">
+                            <div class="table-lines-list">${rightRows}</div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <a href="/math/tables" onclick="return openClientTablesList(event)" class="back-main-btn" style="margin-right:10px;">← Back to All Tables</a>
+                    <a href="/" class="back-main-btn">← Back to Main Page</a>
+                </div>
+            `;
+            showDynamicShell(html);
+            return false;
+        }
+
+        /* =========================================================================
+           2. COMPUTER & SCIENCE VISUAL DATA (ENGLISH + URDU + SVG PICTURES)
+           ========================================================================= */
+        const VISUAL_TOPICS_DB = {
+            computer: {
+                "history": {
+                    title: "1. History of Computer (کمپیوٹر کی تاریخ)",
+                    def_en: "A computer is an electronic machine that accepts data as input, processes it according to instructions, and produces useful information as output. Its journey began thousands of years ago with simple counting tools like the Abacus and evolved into modern high-speed laptops and AI systems.",
+                    def_ur: "کمپیوٹر ایک برقی (الیکٹرانک) مشین ہے جو ہدایات کے مطابق ڈیٹا حاصل کرتی ہے، اس پر عمل (پروسیسنگ) کرتی ہے اور ہمیں مفید نتائج فراہم کرتی ہے۔ اس کی تاریخ ہزاروں سال پہلے گنتی کرنے والے آلے 'ابیکس' (Abacus) سے شروع ہوئی اور آج کے جدید تیز رفتار کمپیوٹرز تک پہنچی۔",
+                    cards: [
+                        {
+                            name: "Abacus (ابیکس)",
+                            en: "The earliest mechanical counting device made of wooden frame and beads used for addition and subtraction.",
+                            ur: "لکڑی کے فریم اور موتیوں سے بنا دنیا کا سب سے پہلا گنتی کرنے والا آلہ جو جمع اور تفریق کے لیے استعمال ہوتا تھا۔",
+                            svg: `<svg width="200" height="125" viewBox="0 0 200 125"><rect x="20" y="15" width="160" height="95" rx="6" fill="none" stroke="#ffe082" stroke-width="5"/><line x1="20" y1="40" x2="180" y2="40" stroke="#84ffff" stroke-width="3"/><line x1="20" y1="65" x2="180" y2="65" stroke="#84ffff" stroke-width="3"/><line x1="20" y1="90" x2="180" y2="90" stroke="#84ffff" stroke-width="3"/><circle cx="48" cy="40" r="8" fill="#ccff90"/><circle cx="68" cy="40" r="8" fill="#ccff90"/><circle cx="130" cy="40" r="8" fill="#ff8a80"/><circle cx="55" cy="65" r="8" fill="#ffe082"/><circle cx="115" cy="65" r="8" fill="#ffe082"/><circle cx="138" cy="65" r="8" fill="#ffe082"/><circle cx="45" cy="90" r="8" fill="#84ffff"/><circle cx="88" cy="90" r="8" fill="#84ffff"/></svg>`
+                        },
+                        {
+                            name: "Analytical Engine (اینالیٹیکل انجن)",
+                            en: "Designed by Charles Babbage (Father of Computer) in 1837; the first mechanical general-purpose computer.",
+                            ur: "چارلس بیبیج (بابائے کمپیوٹر) نے 1837 میں ڈیزائن کیا؛ یہ پہلا مکینیکل کمپیوٹر تھا جس میں میموری اور پراسیسر کا تصور پیش کیا گیا۔",
+                            svg: `<svg width="200" height="125" viewBox="0 0 200 125"><rect x="35" y="25" width="130" height="80" rx="8" fill="rgba(132,255,255,0.15)" stroke="#84ffff" stroke-width="3"/><circle cx="75" cy="65" r="22" fill="none" stroke="#ffe082" stroke-width="4" stroke-dasharray="6,3"/><circle cx="125" cy="65" r="16" fill="none" stroke="#ccff90" stroke-width="4" stroke-dasharray="5,3"/><text x="58" y="18" fill="#fff59d" font-size="12" font-weight="bold">Charles Babbage 1837</text></svg>`
+                        },
+                        {
+                            name: "Modern Computer (جدید کمپیوٹر)",
+                            en: "Fast electronic computers using microprocessors, LCD screens, keyboards, and mice to perform millions of tasks per second.",
+                            ur: "مائیکرو پروسیسر، ایل سی ڈی اسکرین، کی بورڈ اور ماؤس پر مشتمل جدید کمپیوٹر جو ایک سیکنڈ میں لاکھوں حسابات حل کر سکتا ہے۔",
+                            svg: `<svg width="200" height="125" viewBox="0 0 200 125"><rect x="42" y="16" width="116" height="72" rx="6" fill="#1a237e" stroke="#84ffff" stroke-width="3.5"/><rect x="50" y="24" width="100" height="54" fill="#0d47a1"/><rect x="88" y="88" width="24" height="12" fill="#ffe082"/><rect x="68" y="100" width="64" height="6" rx="3" fill="#ffe082"/><text x="64" y="55" fill="#ccff90" font-size="13" font-weight="bold">MODERN PC</text></svg>`
+                        }
+                    ],
+                    showDeviceLinks: true
+                },
+                "hardware": {
+                    title: "2. Computer Hardware (کمپیوٹر ہارڈویئر)",
+                    def_en: "Computer Hardware refers to all the physical and tangible parts of a computer system that we can see and touch, such as the Monitor, Keyboard, Mouse, CPU, RAM, and Hard Disk.",
+                    def_ur: "کمپیوٹر ہارڈویئر سے مراد کمپیوٹر کے وہ تمام ظاہری اور مادی حصے ہیں جنہیں ہم آنکھوں سے دیکھ سکتے ہیں اور ہاتھ سے چھو سکتے ہیں، جیسے مانیٹر، کی بورڈ، ماؤس، سی پی یو (CPU) اور ہارڈ ڈسک۔",
+                    cards: [
+                        {
+                            name: "CPU / System Unit (سی پی یو)",
+                            en: "Central Processing Unit is the brain of the computer that processes all instructions and calculations.",
+                            ur: "سنٹرل پروسیسنگ یونٹ کمپیوٹر کا دماغ کہلاتا ہے جو تمام ہدایات اور حساب کتاب کو حل کرتا ہے۔",
+                            svg: `<svg width="200" height="125" viewBox="0 0 200 125"><rect x="68" y="14" width="64" height="96" rx="6" fill="#283593" stroke="#84ffff" stroke-width="3"/><line x1="78" y1="32" x2="122" y2="32" stroke="#ffe082" stroke-width="3"/><line x1="78" y1="44" x2="122" y2="44" stroke="#ffe082" stroke-width="3"/><circle cx="100" cy="84" r="10" fill="#00e676"/><text x="86" y="68" fill="#ffffff" font-size="13" font-weight="bold">CPU</text></svg>`
+                        },
+                        {
+                            name: "RAM & Memory (میموری / ریم)",
+                            en: "Temporary high-speed memory that holds active programs and data while the computer is running.",
+                            ur: "یہ کمپیوٹر کی عارضی اور تیز رفتار میموری ہے جو کمپیوٹر چلتے وقت کھلے ہوئے پروگراموں کو محفوظ رکھتی ہے۔",
+                            svg: `<svg width="200" height="125" viewBox="0 0 200 125"><rect x="24" y="42" width="152" height="40" rx="4" fill="#1b5e20" stroke="#ccff90" stroke-width="3"/><rect x="36" y="50" width="22" height="22" fill="#263238"/><rect x="68" y="50" width="22" height="22" fill="#263238"/><rect x="100" y="50" width="22" height="22" fill="#263238"/><rect x="132" y="50" width="22" height="22" fill="#263238"/><line x1="30" y1="84" x2="170" y2="84" stroke="#ffe082" stroke-width="4" stroke-dasharray="4,3"/></svg>`
+                        },
+                        {
+                            name: "Hard Disk / SSD (ہارڈ ڈسک)",
+                            en: "Permanent storage device used to save files, photos, videos, and software safely for future use.",
+                            ur: "یہ مستقل اسٹوریج ڈیوائس ہے جس میں ہم اپنی فائلیں، تصاویر، ویڈیوز اور سافٹ ویئر ہمیشہ کے لیے محفوظ رکھتے ہیں۔",
+                            svg: `<svg width="200" height="125" viewBox="0 0 200 125"><rect x="48" y="20" width="104" height="84" rx="8" fill="#37474f" stroke="#84ffff" stroke-width="3"/><circle cx="100" cy="60" r="24" fill="none" stroke="#ffe082" stroke-width="4"/><circle cx="100" cy="60" r="6" fill="#ccff90"/><line x1="100" y1="60" x2="128" y2="82" stroke="#ff8a80" stroke-width="3"/></svg>`
+                        }
+                    ],
+                    showDeviceLinks: true
+                },
+                "software": {
+                    title: "3. Computer Software (کمپیوٹر سافٹ ویئر)",
+                    def_en: "Computer Software is a set of instructions or programs that tells the computer hardware what to do and how to perform specific tasks. We cannot touch software physically.",
+                    def_ur: "کمپیوٹر سافٹ ویئر ہدایات اور پروگراموں کا وہ مجموعہ ہے جو کمپیوٹر ہارڈویئر کو بتاتا ہے کہ کیا کام کرنا ہے اور کیسے کرنا ہے۔ ہم سافٹ ویئر کو ہاتھ سے چھو نہیں سکتے۔",
+                    cards: [
+                        {
+                            name: "System Software (سسٹم سافٹ ویئر)",
+                            en: "Controls and manages computer hardware operations, such as Windows, macOS, Linux, and Android.",
+                            ur: "یہ کمپیوٹر کے پورے نظام اور ہارڈویئر کو کنٹرول کرتا ہے، مثلاً ونڈوز (Windows)، لینکس اور اینڈرائیڈ۔",
+                            svg: `<svg width="200" height="125" viewBox="0 0 200 125"><rect x="52" y="22" width="44" height="36" fill="#0288d1" stroke="#ffffff" stroke-width="2"/><rect x="104" y="22" width="44" height="36" fill="#00c853" stroke="#ffffff" stroke-width="2"/><rect x="52" y="64" width="44" height="36" fill="#ffb300" stroke="#ffffff" stroke-width="2"/><rect x="104" y="64" width="44" height="36" fill="#e53935" stroke="#ffffff" stroke-width="2"/></svg>`
+                        },
+                        {
+                            name: "Application Software (ایپلیکیشن سافٹ ویئر)",
+                            en: "Programs designed for users to perform daily tasks like MS Word, Paint, Calculator, and Web Browsers.",
+                            ur: "صارفین کے روزمرہ کام کرنے کے لیے بنائے گئے پروگرام، جیسے ایم ایس ورڈ (MS Word)، پینٹ، کیلکولیٹر اور براؤزر۔",
+                            svg: `<svg width="200" height="125" viewBox="0 0 200 125"><rect x="38" y="22" width="124" height="80" rx="8" fill="#4a148c" stroke="#ffe082" stroke-width="3"/><line x1="54" y1="44" x2="146" y2="44" stroke="#84ffff" stroke-width="3"/><line x1="54" y1="62" x2="132" y2="62" stroke="#ffffff" stroke-width="3"/><line x1="54" y1="80" x2="115" y2="80" stroke="#ccff90" stroke-width="3"/></svg>`
+                        }
+                    ],
+                    showDeviceLinks: false
+                }
+            },
+            device: {
+                "keyboard": {
+                    title: "Input Device: Keyboard (کی بورڈ)",
+                    def_en: "A Keyboard is the primary input device used to type letters, numbers, and symbols into the computer. A standard keyboard usually has 104 keys.",
+                    def_ur: "کی بورڈ ایک بنیادی ان پٹ ڈیوائس ہے جو کمپیوٹر میں حروف، اعداد اور علامات ٹائپ کرنے کے لیے استعمال ہوتی ہے۔ معیاری کی بورڈ میں عموماً 104 بٹن (Keys) ہوتے ہیں۔",
+                    cards: [{
+                        name: "Standard QWERTY Keyboard",
+                        en: "Contains Alphabet keys, Number keys, Function keys (F1–F12), and Arrow keys.",
+                        ur: "اس میں حروف تہجی، اعداد، فنکشن کیز (F1 سے F12) اور تیر والے بٹن شامل ہوتے ہیں۔",
+                        svg: `<svg width="220" height="125" viewBox="0 0 220 125"><rect x="15" y="28" width="190" height="70" rx="8" fill="#263238" stroke="#84ffff" stroke-width="3"/><rect x="26" y="38" width="18" height="14" rx="2" fill="#ffe082"/><rect x="50" y="38" width="18" height="14" rx="2" fill="#ffe082"/><rect x="74" y="38" width="18" height="14" rx="2" fill="#ffe082"/><rect x="98" y="38" width="18" height="14" rx="2" fill="#ffe082"/><rect x="122" y="38" width="18" height="14" rx="2" fill="#ffe082"/><rect x="146" y="38" width="18" height="14" rx="2" fill="#ffe082"/><rect x="170" y="38" width="24" height="14" rx="2" fill="#ccff90"/><rect x="55" y="74" width="110" height="14" rx="3" fill="#84ffff"/></svg>`
+                    }],
+                    showDeviceLinks: true
+                },
+                "mouse": {
+                    title: "Input Device: Mouse (ماؤس)",
+                    def_en: "A Mouse is a hand-held pointing input device used to move the cursor, click icons, drag files, and scroll pages on the computer screen.",
+                    def_ur: "ماؤس ہاتھ سے چلانے والی ایک پوائنٹنگ ان پٹ ڈیوائس ہے جو اسکرین پر کرسر کو حرکت دینے، آئیکنز پر کلک کرنے اور صفحات کو اوپر نیچے کرنے کے لیے استعمال ہوتی ہے۔",
+                    cards: [{
+                        name: "Optical Computer Mouse",
+                        en: "Has a Left Button, Right Button, and a Scroll Wheel in the middle.",
+                        ur: "اس میں بایاں بٹن، دایاں بٹن اور درمیان میں اسکرول وہیل ہوتا ہے۔",
+                        svg: `<svg width="200" height="125" viewBox="0 0 200 125"><rect x="72" y="18" width="56" height="90" rx="28" fill="#1a237e" stroke="#84ffff" stroke-width="3.5"/><line x1="100" y1="18" x2="100" y2="54" stroke="#ffe082" stroke-width="3"/><line x1="72" y1="54" x2="128" y2="54" stroke="#ffe082" stroke-width="3"/><rect x="96" y="30" width="8" height="16" rx="4" fill="#ccff90"/></svg>`
+                    }],
+                    showDeviceLinks: true
+                },
+                "scanner": {
+                    title: "Input Device: Scanner (سکینر)",
+                    def_en: "A Scanner is an input device that reads printed text, photographs, or documents on paper and converts them into a digital image inside the computer.",
+                    def_ur: "سکینر ایک ان پٹ ڈیوائس ہے جو کاغذ پر لکھی تحریر یا تصویر کو پڑھ کر اسے ڈیجیٹل شکل میں کمپیوٹر کے اندر منتقل کرتا ہے۔",
+                    cards: [{
+                        name: "Flatbed Document Scanner",
+                        en: "Works like a photocopy machine and sends the scanned copy directly to the computer.",
+                        ur: "یہ فوٹو کاپی مشین کی طرح کام کرتا ہے اور دستاویز کی نقل سیدھا کمپیوٹر میں محفوظ کر دیتا ہے۔",
+                        svg: `<svg width="200" height="125" viewBox="0 0 200 125"><rect x="32" y="56" width="136" height="42" rx="6" fill="#37474f" stroke="#84ffff" stroke-width="3"/><polygon points="36,56 155,24 166,34 45,56" fill="#ffe082"/><line x1="48" y1="74" x2="152" y2="74" stroke="#00e676" stroke-width="3"/></svg>`
+                    }],
+                    showDeviceLinks: true
+                },
+                "microphone": {
+                    title: "Input Device: Microphone (مائیکروفون)",
+                    def_en: "A Microphone is an audio input device that captures human voice or sound and sends it into the computer for recording, voice chat, or speech recognition.",
+                    def_ur: "مائیکروفون ایک صوتی ان پٹ ڈیوائس ہے جو انسانی آواز کو ریکارڈ کرنے یا کمپیوٹر سے بات چیت کرنے کے لیے کمپیوٹر میں داخل کرتا ہے۔",
+                    cards: [{
+                        name: "Audio Microphone",
+                        en: "Converts sound waves into digital audio signals.",
+                        ur: "آواز کی لہروں کو ڈیجیٹل سگنلز میں تبدیل کرتا ہے۔",
+                        svg: `<svg width="200" height="125" viewBox="0 0 200 125"><rect x="86" y="20" width="28" height="48" rx="14" fill="#ffe082" stroke="#ffffff" stroke-width="2.5"/><path d="M 72 52 A 28 28 0 0 0 128 52" fill="none" stroke="#84ffff" stroke-width="3.5"/><line x1="100" y1="80" x2="100" y2="102" stroke="#84ffff" stroke-width="3.5"/><line x1="78" y1="102" x2="122" y2="102" stroke="#ccff90" stroke-width="4"/></svg>`
+                    }],
+                    showDeviceLinks: true
+                },
+                "monitor": {
+                    title: "Output Device: Monitor (مانیٹر)",
+                    def_en: "A Monitor (Visual Display Unit) is the most common output device that displays text, pictures, and videos on a screen. What we see on a monitor is called Soft Copy.",
+                    def_ur: "مانیٹر سب سے اہم آؤٹ پٹ ڈیوائس ہے جو اسکرین پر تحریر، تصاویر اور ویڈیوز دکھاتا ہے۔ مانیٹر پر نظر آنے والے نتیجے کو 'سافٹ کاپی' (Soft Copy) کہتے ہیں۔",
+                    cards: [{
+                        name: "LED / LCD Monitor",
+                        en: "Displays high-definition visual output clearly to the user.",
+                        ur: "صارف کو صاف اور روشن بصری نتائج دکھاتا ہے۔",
+                        svg: `<svg width="200" height="125" viewBox="0 0 200 125"><rect x="36" y="16" width="128" height="74" rx="6" fill="#0d47a1" stroke="#ffe082" stroke-width="3.5"/><rect x="88" y="90" width="24" height="12" fill="#84ffff"/><rect x="66" y="102" width="68" height="6" rx="3" fill="#84ffff"/><text x="64" y="58" fill="#ccff90" font-size="14" font-weight="bold">MONITOR</text></svg>`
+                    }],
+                    showDeviceLinks: true
+                },
+                "printer": {
+                    title: "Output Device: Printer (پرنٹر)",
+                    def_en: "A Printer is an output device that prints text and pictures from the computer onto paper. The printed output on paper is called Hard Copy.",
+                    def_ur: "پرنٹر ایک آؤٹ پٹ ڈیوائس ہے جو کمپیوٹر کی معلومات اور تصاویر کو کاغذ پر چھاپتا ہے۔ کاغذ پر چھپے ہوئے نتیجے کو 'ہارڈ کاپی' (Hard Copy) کہتے ہیں۔",
+                    cards: [{
+                        name: "Laser / Inkjet Printer",
+                        en: "Produces permanent paper copies of documents and photos.",
+                        ur: "دستاویزات اور تصاویر کی کاغذ پر مستقل کاپی تیار کرتا ہے۔",
+                        svg: `<svg width="200" height="125" viewBox="0 0 200 125"><rect x="62" y="16" width="76" height="24" fill="#ffffff" stroke="#84ffff" stroke-width="2"/><rect x="38" y="40" width="124" height="44" rx="6" fill="#283593" stroke="#ffe082" stroke-width="3"/><rect x="64" y="74" width="72" height="34" fill="#ffffff" stroke="#ccff90" stroke-width="2"/><line x1="74" y1="84" x2="126" y2="84" stroke="#1a237e" stroke-width="2.5"/><line x1="74" y1="94" x2="116" y2="94" stroke="#1a237e" stroke-width="2.5"/></svg>`
+                    }],
+                    showDeviceLinks: true
+                },
+                "speakers": {
+                    title: "Output Device: Speakers (اسپیکرز)",
+                    def_en: "Speakers are audio output devices that produce sound, music, and spoken words from the computer so everyone in the room can hear.",
+                    def_ur: "اسپیکرز صوتی آؤٹ پٹ ڈیوائسز ہیں جو کمپیوٹر سے آواز، تلاوت، نظمیں اور موسیقی باہر نکالتے ہیں تاکہ ہم انہیں سن سکیں۔",
+                    cards: [{
+                        name: "Stereo Computer Speakers",
+                        en: "Convert electrical audio signals into audible sound waves.",
+                        ur: "برقی سگنلز کو سنائی دینے والی آواز کی لہروں میں تبدیل کرتے ہیں۔",
+                        svg: `<svg width="200" height="125" viewBox="0 0 200 125"><rect x="44" y="20" width="46" height="84" rx="6" fill="#311b92" stroke="#84ffff" stroke-width="3"/><circle cx="67" cy="44" r="9" fill="#ffe082"/><circle cx="67" cy="76" r="15" fill="none" stroke="#ccff90" stroke-width="3.5"/><rect x="110" y="20" width="46" height="84" rx="6" fill="#311b92" stroke="#84ffff" stroke-width="3"/><circle cx="133" cy="44" r="9" fill="#ffe082"/><circle cx="133" cy="76" r="15" fill="none" stroke="#ccff90" stroke-width="3.5"/></svg>`
+                    }],
+                    showDeviceLinks: true
+                },
+                "projector": {
+                    title: "Output Device: Multimedia Projector (پروجیکٹر)",
+                    def_en: "A Multimedia Projector is an output device that projects the computer screen onto a large wall or white screen for classrooms and presentations.",
+                    def_ur: "ملٹی میڈیا پروجیکٹر ایک آؤٹ پٹ ڈیوائس ہے جو کمپیوٹر کی چھوٹی اسکرین کو بڑی دیوار یا پردے پر بڑا کر کے دکھاتا ہے تاکہ پوری کلاس آسانی سے دیکھ سکے۔",
+                    cards: [{
+                        name: "Classroom Projector",
+                        en: "Ideal for teaching lessons, diagrams, and educational videos to a group.",
+                        ur: "کلاس روم میں اسباق، خاکے اور تعلیمی ویڈیوز دکھانے کے لیے بہترین آلہ ہے۔",
+                        svg: `<svg width="200" height="125" viewBox="0 0 200 125"><rect x="30" y="42" width="110" height="44" rx="8" fill="#1a237e" stroke="#ffe082" stroke-width="3"/><circle cx="122" cy="64" r="13" fill="#84ffff" stroke="#ffffff" stroke-width="2.5"/><polygon points="135,56 185,34 185,94 135,72" fill="rgba(255,245,157,0.35)"/></svg>`
+                    }],
+                    showDeviceLinks: true
+                }
+            },
+            science: {
+                "living-things": {
+                    title: "1. Living Things & Cells (جاندار اشیاء اور خلیات)",
+                    def_en: "All living things (plants, animals, and humans) grow, breathe, eat, move, and reproduce. Every living organism is made up of tiny building blocks called Cells.",
+                    def_ur: "تمام جاندار اشیاء (پودے، جانور اور انسان) نشوونما پاتی ہیں، سانس لیتی ہیں، خوراک کھاتی ہیں اور حرکت کرتی ہیں۔ ہر جاندار کا جسم چھوٹے چھوٹے بنیادی یونٹس سے مل کر بنا ہے جنہیں 'خلیات' (Cells) کہتے ہیں۔",
+                    cards: [{
+                        name: "Animal & Plant Cell (خلیہ)",
+                        en: "The Cell is the basic structural and functional unit of all living organisms.",
+                        ur: "خلیہ تمام جانداروں کے جسم کی بنیادی اکائی ہے۔",
+                        svg: `<svg width="200" height="125" viewBox="0 0 200 125"><ellipse cx="100" cy="62" rx="72" ry="44" fill="rgba(0,230,118,0.22)" stroke="#ccff90" stroke-width="3.5"/><circle cx="100" cy="62" r="18" fill="#ffe082" stroke="#ffffff" stroke-width="2"/><text x="76" y="66" fill="#1a237e" font-size="11" font-weight="bold">Nucleus</text></svg>`
+                    }],
+                    key_points: [
+                        "Living things need food, water, and air to survive.",
+                        "A cell has a Cell Membrane, Cytoplasm, and Nucleus.",
+                        "Plant cells also have a tough Cell Wall and green Chloroplasts."
+                    ]
+                },
+                "matter-energy": {
+                    title: "2. Matter & Energy (مادہ اور توانائی)",
+                    def_en: "Matter is anything that has mass and occupies space. It exists in three main states: Solid, Liquid, and Gas. Energy is the ability to do work.",
+                    def_ur: "ہر وہ چیز جو وزن رکھتی ہے اور جگہ گھیرتی ہے 'مادہ' (Matter) کہلاتی ہے۔ مادے کی تین بڑی حالتیں ہیں: ٹھوس، مائع اور گیس۔ کام کرنے کی صلاحیت کو 'توانائی' (Energy) کہتے ہیں۔",
+                    cards: [{
+                        name: "States of Matter (مادے کی حالتیں)",
+                        en: "Solid (Ice), Liquid (Water), and Gas (Steam).",
+                        ur: "ٹھوس (برف)، مائع (پانی) اور گیس (بھاپ)۔",
+                        svg: `<svg width="210" height="125" viewBox="0 0 210 125"><rect x="18" y="34" width="46" height="46" fill="#84ffff" stroke="#ffffff" stroke-width="2"/><text x="24" y="98" fill="#fff59d" font-size="12" font-weight="bold">Solid</text><path d="M 105 32 C 122 58 122 80 105 80 C 88 80 88 58 105 32 Z" fill="#4fc3f7" stroke="#ffffff" stroke-width="2"/><text x="88" y="98" fill="#fff59d" font-size="12" font-weight="bold">Liquid</text><circle cx="168" cy="54" r="22" fill="none" stroke="#ccff90" stroke-width="2.5" stroke-dasharray="4,3"/><text x="156" y="98" fill="#fff59d" font-size="12" font-weight="bold">Gas</text></svg>`
+                    }],
+                    key_points: [
+                        "Solids have a fixed shape and fixed volume.",
+                        "Liquids have a fixed volume but take the shape of their container.",
+                        "Gases have neither fixed shape nor fixed volume."
+                    ]
+                },
+                "solar-system": {
+                    title: "3. Solar System & Earth (نظامِ شمسی اور زمین)",
+                    def_en: "The Solar System consists of the Sun at the center and eight planets revolving around it in fixed paths called orbits. Earth is the third planet from the Sun.",
+                    def_ur: "نظامِ شمسی کے مرکز میں سورج ہے اور آٹھ سیارے اپنے مقررہ مداروں (Orbits) میں اس کے گرد گردش کرتے ہیں۔ زمین سورج سے تیسرے نمبر پر ہے جہاں زندگی موجود ہے۔",
+                    cards: [{
+                        name: "Sun & Planets (سورج اور سیارے)",
+                        en: "Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, and Neptune.",
+                        ur: "عطارد، زہرہ، زمین، مریخ، مشتری، زحل، یورینس اور نیپچون۔",
+                        svg: `<svg width="210" height="125" viewBox="0 0 210 125"><circle cx="42" cy="62" r="24" fill="#ffb300" stroke="#fff59d" stroke-width="3"/><ellipse cx="42" cy="62" rx="68" ry="26" fill="none" stroke="#84ffff" stroke-width="1.5" stroke-dasharray="4,3"/><ellipse cx="42" cy="62" rx="115" ry="42" fill="none" stroke="#ccff90" stroke-width="1.5" stroke-dasharray="4,3"/><circle cx="110" cy="62" r="8" fill="#29b6f6"/><circle cx="157" cy="62" r="11" fill="#ff7043"/></svg>`
+                    }],
+                    key_points: [
+                        "The Sun is a huge ball of hot glowing gases that gives us heat and light.",
+                        "Earth takes 24 hours to rotate on its axis (Day & Night) and 365 days to orbit the Sun."
+                    ]
+                },
+                "digestive-system": {
+                    title: "4. Digestive System (نظامِ انہضام)",
+                    def_en: "The Digestive System breaks down the food we eat into tiny nutrients that the body can absorb for energy, growth, and repair.",
+                    def_ur: "نظامِ انہضام ہماری کھائی ہوئی خوراک کو چھوٹے اور سادہ اجزاء میں تبدیل کرتا ہے تاکہ جسم انہیں جذب کر کے توانائی اور نشوونما حاصل کر سکے۔",
+                    cards: [{
+                        name: "Human Digestive Pathway (خوراک کا راستہ)",
+                        en: "Mouth → Esophagus (Food Pipe) → Stomach → Small Intestine → Large Intestine.",
+                        ur: "منہ ← خوراک کی نالی ← معدہ ← چھوٹی آنت ← بڑی آنت۔",
+                        svg: `<svg width="210" height="125" viewBox="0 0 210 125"><circle cx="105" cy="20" r="10" fill="#ffe082"/><line x1="105" y1="30" x2="105" y2="52" stroke="#84ffff" stroke-width="5"/><ellipse cx="112" cy="64" rx="18" ry="12" fill="#ff8a80" stroke="#ffffff" stroke-width="2"/><rect x="88" y="80" width="34" height="26" rx="6" fill="none" stroke="#ccff90" stroke-width="3.5"/><text x="136" y="68" fill="#fff59d" font-size="11" font-weight="bold">Stomach</text></svg>`
+                    }],
+                    key_points: [
+                        "Digestion starts in the mouth where teeth chew food and saliva softens it.",
+                        "The stomach uses digestive juices to break down proteins and food.",
+                        "The small intestine absorbs most of the nutrients into the blood."
+                    ]
+                },
+                "respiratory-system": {
+                    title: "5. Respiratory System (نظامِ تنفس)",
+                    def_en: "The Respiratory System helps us breathe. It takes in fresh Oxygen from the air into our lungs and removes Carbon Dioxide gas from the body.",
+                    def_ur: "نظامِ تنفس ہمیں سانس لینے میں مدد دیتا ہے۔ یہ ہوا سے تازہ آکسیجن ہمارے پھیپھڑوں میں پہنچاتا ہے اور جسم سے کاربن ڈائی آکسائیڈ گیس باہر خارج کرتا ہے۔",
+                    cards: [{
+                        name: "Human Lungs & Windpipe (پھیپھڑے)",
+                        en: "Nose → Windpipe (Trachea) → Bronchi → Left & Right Lungs.",
+                        ur: "ناک ← سانس کی نالی ← پھیپھڑے (دایاں اور بایاں پھیپھڑا)۔",
+                        svg: `<svg width="210" height="125" viewBox="0 0 210 125"><line x1="105" y1="16" x2="105" y2="48" stroke="#ffe082" stroke-width="5"/><line x1="105" y1="48" x2="82" y2="62" stroke="#ffe082" stroke-width="4"/><line x1="105" y1="48" x2="128" y2="62" stroke="#ffe082" stroke-width="4"/><path d="M 96 44 C 66 44 58 84 68 104 C 82 108 98 98 98 84 Z" fill="rgba(255,138,128,0.65)" stroke="#ffffff" stroke-width="2.5"/><path d="M 114 44 C 144 44 152 84 142 104 C 128 108 112 98 112 84 Z" fill="rgba(255,138,128,0.65)" stroke="#ffffff" stroke-width="2.5"/></svg>`
+                    }],
+                    key_points: [
+                        "We inhale Oxygen (O₂) and exhale Carbon Dioxide (CO₂).",
+                        "The diaphragm muscle below the lungs helps expand and contract the chest."
+                    ]
+                },
+                "circulatory-system": {
+                    title: "6. Circulatory System (نظامِ دورانِ خون)",
+                    def_en: "The Circulatory System transports blood, oxygen, and nutrients to every cell of the body and removes waste products. Its main parts are the Heart, Blood, and Blood Vessels.",
+                    def_ur: "نظامِ دورانِ خون پورے جسم کے خلیات تک خون، آکسیجن اور غذائی اجزاء پہنچاتا ہے اور فاسد مادے واپس لاتا ہے۔ اس کے تین اہم حصے دل، خون اور خون کی نالیاں ہیں۔",
+                    cards: [{
+                        name: "Heart & Blood Vessels (دل اور خون کی نالیاں)",
+                        en: "The Heart pumps blood continuously through Arteries, Veins, and Capillaries.",
+                        ur: "دل مسلسل دھڑک کر شریانوں اور وریدوں کے ذریعے پورے جسم میں خون پمپ کرتا ہے۔",
+                        svg: `<svg width="210" height="125" viewBox="0 0 210 125"><path d="M 105 98 C 65 72 52 44 74 30 C 88 22 100 32 105 42 C 110 32 122 22 136 30 C 158 44 145 72 105 98 Z" fill="#ff1744" stroke="#ffe082" stroke-width="3"/><text x="86" y="64" fill="#ffffff" font-size="13" font-weight="bold">HEART</text></svg>`
+                    }],
+                    key_points: [
+                        "Arteries carry oxygen-rich blood away from the heart.",
+                        "Veins carry blood back toward the heart."
+                    ]
+                },
+                "plants-ecosystem": {
+                    title: "7. Plants & Ecosystem (پودے اور ماحولیاتی نظام)",
+                    def_en: "An Ecosystem is a community where living organisms (plants, animals, microbes) interact with non-living things (sunlight, water, air, soil). Plants are the primary producers in every ecosystem.",
+                    def_ur: "ماحولیاتی نظام (Ecosystem) ایک ایسا قدرتی ماحول ہے جہاں جاندار (پودے اور جانور) اور بے جان اشیاء (سورج کی روشنی، پانی، ہوا اور مٹی) ایک دوسرے کے ساتھ مل کر رہتے ہیں۔ پودے خوراک پیدا کرنے والے بنیادی اجزاء ہیں۔",
+                    cards: [{
+                        name: "Parts of a Plant & Ecosystem (پودا اور ماحول)",
+                        en: "Roots, Stem, Leaves, Flowers, Sunlight, Water, and Soil work together.",
+                        ur: "جڑیں، تنا، پتے، پھول، سورج کی روشنی، پانی اور مٹی مل کر ماحولیاتی توازن قائم رکھتے ہیں۔",
+                        svg: `<svg width="210" height="125" viewBox="0 0 210 125"><rect x="20" y="92" width="170" height="18" fill="#6d4c41"/><line x1="105" y1="92" x2="105" y2="44" stroke="#ccff90" stroke-width="5"/><ellipse cx="86" cy="68" rx="16" ry="8" fill="#00e676"/><ellipse cx="124" cy="58" rx="16" ry="8" fill="#00e676"/><circle cx="105" cy="36" r="14" fill="#ffe082" stroke="#ff7043" stroke-width="3"/></svg>`
+                    }],
+                    key_points: [
+                        "Biotic components are living things (plants, animals).",
+                        "Abiotic components are non-living things (water, air, soil, sunlight)."
+                    ]
+                },
+                "photosynthesis": {
+                    title: "8. Photosynthesis (ضیائی تالیف)",
+                    def_en: "Photosynthesis is the process by which green plants make their own food (glucose) using Sunlight, Carbon Dioxide from the air, and Water from the soil in the presence of Chlorophyll.",
+                    def_ur: "ضیائی تالیف (Photosynthesis) وہ قدرتی عمل ہے جس کے ذریعے سبز پودے سورج کی روشنی، ہوا سے کاربن ڈائی آکسائیڈ اور زمین سے پانی جذب کر کے کلوروفل کی موجودگی میں اپنی خوراک خود تیار کرتے ہیں۔",
+                    cards: [{
+                        name: "Photosynthesis Equation (ضیائی تالیف کا عمل)",
+                        en: "Sunlight + Carbon Dioxide + Water → Glucose (Food) + Oxygen.",
+                        ur: "سورج کی روشنی + کاربن ڈائی آکسائیڈ + پانی ← خوراک (گلوکوز) + آکسیجن۔",
+                        svg: `<svg width="210" height="125" viewBox="0 0 210 125"><circle cx="38" cy="30" r="16" fill="#ffb300"/><line x1="56" y1="42" x2="86" y2="62" stroke="#fff59d" stroke-width="2.5"/><ellipse cx="115" cy="72" rx="34" ry="18" fill="#00c853" stroke="#ccff90" stroke-width="3"/><text x="154" y="54" fill="#84ffff" font-size="12" font-weight="bold">O₂ Out</text><text x="150" y="96" fill="#ffe082" font-size="12" font-weight="bold">CO₂ In</text></svg>`
+                    }],
+                    key_points: [
+                        "Leaves are called the 'food factories' of a plant.",
+                        "During photosynthesis, plants release Oxygen gas which humans and animals breathe."
+                    ]
+                },
+                "chemical-physical-change": {
+                    title: "9. Chemical Change & Physical Change (کیمیائی اور طبعی تبدیلی)",
+                    def_en: "1) Physical Change: A change in shape, size, or state where NO new substance is formed and it is usually reversible (e.g., melting ice). 2) Chemical Change: A permanent change where a brand-new substance is formed and cannot be easily reversed (e.g., burning wood or rusting iron).",
+                    def_ur: "1) طبعی تبدیلی (Physical Change): ایسی تبدیلی جس میں صرف چیز کی شکل یا حالت بدلتی ہے لیکن کوئی نئی شے نہیں بنتی اور اسے واپس پہلی حالت میں لایا جا سکتا ہے (جیسے برف کا پگھلنا)۔ 2) کیمیائی تبدیلی (Chemical Change): ایسی مستقل تبدیلی جس میں ایک بالکل نئی شے بن جاتی ہے اور اسے واپس پرانی حالت میں نہیں لایا جا سکتا (جیسے لکڑی کا جلنا یا لوہے کو زنگ لگنا)۔",
+                    cards: [
+                        {
+                            name: "Physical Change (طبعی تبدیلی)",
+                            en: "Ice melting into water or tearing paper — no new substance is created.",
+                            ur: "برف کا پگھل کر پانی بننا یا کاغذ پھاڑنا — کوئی نیا مادہ نہیں بنتا۔",
+                            svg: `<svg width="200" height="125" viewBox="0 0 200 125"><rect x="26" y="42" width="42" height="42" fill="#84ffff" stroke="#ffffff" stroke-width="2"/><text x="84" y="68" fill="#ffe082" font-size="22" font-weight="bold">⇄</text><path d="M 145 36 C 162 60 162 84 145 84 C 128 84 128 60 145 36 Z" fill="#29b6f6" stroke="#ffffff" stroke-width="2"/></svg>`
+                        },
+                        {
+                            name: "Chemical Change (کیمیائی تبدیلی)",
+                            en: "Burning wood into ash & smoke, cooking an egg, or rusting of iron — new substance formed.",
+                            ur: "لکڑی کا جل کر راکھ بننا، انڈا پکانا یا لوہے کو زنگ لگنا — نئی شے بن جاتی ہے۔",
+                            svg: `<svg width="200" height="125" viewBox="0 0 200 125"><rect x="28" y="76" width="52" height="14" rx="4" fill="#8d6e63"/><path d="M 54 74 C 40 56 48 34 54 22 C 64 36 70 54 54 74 Z" fill="#ff7043" stroke="#fff59d" stroke-width="2"/><text x="92" y="66" fill="#ccff90" font-size="20" font-weight="bold">→</text><ellipse cx="148" cy="80" rx="28" ry="12" fill="#90a4ae"/><text x="128" y="54" fill="#fff59d" font-size="12" font-weight="bold">New Ash</text></svg>`
+                        }
+                    ],
+                    key_points: [
+                        "Physical Change is temporary and reversible (e.g., Boiling water, Freezing juice).",
+                        "Chemical Change is permanent and irreversible (e.g., Burning paper, Souring of milk, Rusting)."
+                    ]
+                }
+            }
+        };
+
+        function buildDeviceListsHtml() {
+            return `
+                <div class="tense-block" style="border:1.5px solid #84ffff;">
+                    <span class="tense-block-label">Input Devices (ان پٹ ڈیوائسز — Click any device for Urdu/English Definition &amp; Picture):</span>
+                    <div class="device-pill-grid">
+                        <a href="/computer/device/keyboard" onclick="return openClientTopic(event, 'device', 'keyboard')" class="device-pill-btn">1. Keyboard</a>
+                        <a href="/computer/device/mouse" onclick="return openClientTopic(event, 'device', 'mouse')" class="device-pill-btn">2. Mouse</a>
+                        <a href="/computer/device/scanner" onclick="return openClientTopic(event, 'device', 'scanner')" class="device-pill-btn">3. Scanner</a>
+                        <a href="/computer/device/microphone" onclick="return openClientTopic(event, 'device', 'microphone')" class="device-pill-btn">4. Microphone</a>
+                    </div>
+                </div>
+                <div class="tense-block" style="border:1.5px solid #ccff90;">
+                    <span class="tense-block-label">Output Devices (آؤٹ پٹ ڈیوائسز — Click any device for Urdu/English Definition &amp; Picture):</span>
+                    <div class="device-pill-grid">
+                        <a href="/computer/device/monitor" onclick="return openClientTopic(event, 'device', 'monitor')" class="device-pill-btn">1. Monitor</a>
+                        <a href="/computer/device/printer" onclick="return openClientTopic(event, 'device', 'printer')" class="device-pill-btn">2. Printer</a>
+                        <a href="/computer/device/speakers" onclick="return openClientTopic(event, 'device', 'speakers')" class="device-pill-btn">3. Speakers</a>
+                        <a href="/computer/device/projector" onclick="return openClientTopic(event, 'device', 'projector')" class="device-pill-btn">4. Projector</a>
+                    </div>
+                </div>
+            `;
+        }
+
+        function buildCardsGridHtml(cards) {
+            if (!cards || !cards.length) return "";
+            const items = cards.map(c => `
+                <div class="visual-topic-card">
+                    <div class="visual-pic-frame">${c.svg}</div>
+                    <div class="visual-card-title">${c.name}</div>
+                    <div class="visual-card-desc-en">${c.en}</div>
+                    <div class="visual-card-desc-ur urdu-nastaliq-text" lang="ur">${c.ur}</div>
+                </div>
+            `).join("");
+            return `<div class="visual-cards-grid">${items}</div>`;
+        }
+
+        function openClientTopic(ev, category, slug) {
+            if (ev) ev.preventDefault();
+            const catObj = VISUAL_TOPICS_DB[category];
+            const item = catObj ? catObj[slug] : null;
+            if (!item) return true;
+
+            const cardsHtml = buildCardsGridHtml(item.cards);
+            const devicesHtml = item.showDeviceLinks ? buildDeviceListsHtml() : "";
+            const pointsHtml = item.key_points
+                ? `<div class="tense-block"><span class="tense-block-label">Key Points &amp; Facts:</span><ul class="tense-examples-list">${item.key_points.map(p => `<li>${p}</li>`).join("")}</ul></div>`
+                : "";
+
+            const html = `
+                <div class="tense-detail-card">
+                    <h2>${item.title}</h2>
+                    <div class="tense-block">
+                        <span class="tense-block-label">Definition (English &amp; Urdu):</span>
+                        <div>${item.def_en}</div>
+                        <div class="urdu-text-line urdu-nastaliq-text" lang="ur">${item.def_ur}</div>
+                    </div>
+                    ${cardsHtml}
+                    <div style="margin-top:16px;">${devicesHtml}</div>
+                    ${pointsHtml}
+                </div>
+                <div>
+                    <a href="/" class="back-main-btn">← Back to Main Page</a>
+                </div>
+            `;
+            showDynamicShell(html);
+            return false;
+        }
+
+        /* =========================================================================
+           3. SPEAK IN ENGLISH WITH AI (ENHANCED VOICE + GRAMMAR COACH)
+           ========================================================================= */
         let aiVoiceRecognizer = null;
         let aiSpokenTranscript = "";
 
@@ -3015,6 +3627,26 @@
             }
         }
 
+        function buildSmartEnglishCoachFallback(spoken) {
+            if (!spoken) {
+                return "I did not hear anything. Please press Mic, speak a sentence in English, and then press Stop.";
+            }
+            const clean = spoken.charAt(0).toUpperCase() + spoken.slice(1);
+            const punctuated = /[.!?]$/.test(clean) ? clean : clean + ".";
+            const low = spoken.toLowerCase();
+
+            if (low.includes("name")) {
+                return `Nice to meet you! Your sentence: "${punctuated}" — That sounds clear and polite. Tell me, what is your favorite subject at school?`;
+            }
+            if (low.includes("hello") || low.includes("hi") || low.includes("assalam")) {
+                return `Hello! It is wonderful talking with you. You said: "${punctuated}" — How was your day today?`;
+            }
+            if (low.includes("how are you")) {
+                return `I am doing great, thank you for asking! Your pronunciation is very clear. What would you like to talk about today?`;
+            }
+            return `Well done! Correct sentence form: "${punctuated}" — Keep practicing! Can you tell me one more sentence about your favorite hobby?`;
+        }
+
         async function stopSpeakWithAi() {
             const statusEl = document.getElementById("aiVoiceStatus");
             const userEl = document.getElementById("userSpokenText");
@@ -3036,25 +3668,26 @@
             }
 
             let aiAnswer = "";
-            try {
-                const bodyData = new URLSearchParams();
-                bodyData.append("spoken_text", finalSpoken);
-                const res = await fetch("/api/speak-ai", {
-                    method: "POST",
-                    cache: "no-store",
-                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-                    body: bodyData.toString()
-                });
-                if (res.ok) {
-                    const data = await res.json();
-                    aiAnswer = data.reply || "";
-                }
-            } catch (e) {}
+            if (finalSpoken) {
+                try {
+                    const bodyData = new URLSearchParams();
+                    bodyData.append("spoken_text", finalSpoken);
+                    bodyData.append("mode", "english_conversation");
+                    const res = await fetch("/api/speak-ai", {
+                        method: "POST",
+                        cache: "no-store",
+                        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                        body: bodyData.toString()
+                    });
+                    if (res.ok) {
+                        const data = await res.json();
+                        aiAnswer = data.reply || "";
+                    }
+                } catch (e) {}
+            }
 
             if (!aiAnswer) {
-                aiAnswer = finalSpoken
-                    ? `You said: ${finalSpoken}. Great job speaking English! How else can I help you?`
-                    : "I did not hear anything. Please press Mic, speak clearly, and press Stop.";
+                aiAnswer = buildSmartEnglishCoachFallback(finalSpoken);
             }
 
             if (replyEl) replyEl.textContent = aiAnswer;
@@ -3064,7 +3697,7 @@
                 window.speechSynthesis.cancel();
                 const utter = new SpeechSynthesisUtterance(aiAnswer);
                 utter.lang = "en-US";
-                utter.rate = 1.0;
+                utter.rate = 0.98;
                 utter.pitch = 1.05;
                 utter.onend = function () {
                     if (statusEl) statusEl.textContent = "✅ Mukammal! Dobara baat karne ke liye Mic dabayein.";
@@ -3075,6 +3708,9 @@
             }
         }
 
+        /* =========================================================================
+           4. GEOMETRY & MATH SOLVERS
+           ========================================================================= */
         function solveChartData(chartSlug) {
             const inputEl = document.getElementById("chartTestInput");
             const ansEl = document.getElementById("chartSolvedAnswer");
@@ -3880,6 +4516,9 @@
             }
         }
 
+        /* =========================================================================
+           5. WORDS & MEANINGS (AI LINKED WITH NATURAL SENTENCE BUILDER)
+           ========================================================================= */
         function setWordsMeaningsFields(data) {
             const enEl = document.getElementById("wmMeaningEn");
             const urEl = document.getElementById("wmMeaningUr");
@@ -3900,6 +4539,17 @@
             }
         }
 
+        function buildFallbackNaturalSentences(w) {
+            const cap = w.charAt(0).toUpperCase() + w.slice(1);
+            return [
+                `The teacher explained the word "${w}" in class today.`,
+                `Anzish used "${w}" correctly while writing her English homework.`,
+                `Understanding the true meaning of "${w}" helps students express their thoughts clearly.`,
+                `During the school speech competition, her use of "${w}" impressed every judge.`,
+                `Although the topic was challenging, mastering words like "${w}" strengthens advanced communication.`
+            ];
+        }
+
         let wmTimer = null;
         function handleWordsAndMeanings() {
             clearTimeout(wmTimer);
@@ -3914,6 +4564,7 @@
                 try {
                     const bodyData = new URLSearchParams();
                     bodyData.append("word", word);
+                    bodyData.append("use_ai", "true");
                     const res = await fetch("/api/words-meanings", {
                         method: "POST",
                         cache: "no-store",
@@ -3923,13 +4574,27 @@
                     if (res.ok) {
                         const data = await res.json();
                         if (inputEl.value.trim() === word) {
+                            if (!data.sentences || data.sentences.length < 5) {
+                                data.sentences = buildFallbackNaturalSentences(word);
+                            }
                             setWordsMeaningsFields(data);
                         }
                     }
-                } catch (err) {}
-            }, 180);
+                } catch (err) {
+                    setWordsMeaningsFields({
+                        meaning_en: `Definition and usage of "${word}".`,
+                        meaning_ur: `${word} کا مطلب اور استعمال`,
+                        similar: [],
+                        opposite: [],
+                        sentences: buildFallbackNaturalSentences(word)
+                    });
+                }
+            }, 220);
         }
 
+        /* =========================================================================
+           6. PUZZLES BANK (1,200 RANDOM POOL)
+           ========================================================================= */
         const PUZZLE_BANKS = { easy: [], medium: [], difficult: [], analogy: [] };
         const CURRENT_PUZZLES = { easy: null, medium: null, difficult: null, analogy: null };
 
@@ -3977,39 +4642,37 @@
             for (let i = 0; i < 300; i++) {
                 const t = i % 5;
                 if (t === 0) {
-                    const base = 2 + (i % 8);
+                    const x = 3 + (i % 20);
+                    const m = 2 + (Math.floor(i / 5) % 6);
+                    const sub = 1 + (i % 9);
                     PUZZLE_BANKS.medium.push({
-                        q: `Complete the pattern: ${base}, ${base * 2}, ${base * 4}, ${base * 8}, ?`,
-                        a: String(base * 16)
-                    });
-                } else if (t === 1) {
-                    const b = 8 + (i % 20);
-                    const diff = 4 + (Math.floor(i / 5) % 14);
-                    const a = b + diff;
-                    PUZZLE_BANKS.medium.push({
-                        q: `The sum of two numbers is ${a + b} and their difference is ${diff}. What is the larger number?`,
-                        a: String(a)
-                    });
-                } else if (t === 2) {
-                    const l = 6 + (i % 18);
-                    const w = 4 + (Math.floor(i / 5) % 12);
-                    PUZZLE_BANKS.medium.push({
-                        q: `A rectangle has length ${l} cm and width ${w} cm. What is its perimeter (in cm)?`,
-                        a: String(2 * (l + w))
-                    });
-                } else if (t === 3) {
-                    const x = 3 + (i % 18);
-                    const mult = 3 + (Math.floor(i / 5) % 6);
-                    const sub = 2 + (i % 9);
-                    PUZZLE_BANKS.medium.push({
-                        q: `Multiply a mystery number by ${mult} and subtract ${sub} to get ${x * mult - sub}. Find the number.`,
+                        q: `If ${m}x - ${sub} = ${m * x - sub}, find the value of x.`,
                         a: String(x)
                     });
-                } else {
-                    const n = 5 + (i % 25);
+                } else if (t === 1) {
+                    const a = 2 + (i % 12);
                     PUZZLE_BANKS.medium.push({
-                        q: `Find the missing square pattern: 1, 4, 9, 16, ..., what is ${n} × ${n}?`,
-                        a: String(n * n)
+                        q: `Find the missing number: ${a}, ${a * 2}, ${a * 4}, ${a * 8}, ?`,
+                        a: String(a * 16)
+                    });
+                } else if (t === 2) {
+                    const side = 4 + (i % 25);
+                    PUZZLE_BANKS.medium.push({
+                        q: `The perimeter of a square is ${side * 4} cm. What is its area (in sq. cm)?`,
+                        a: String(side * side)
+                    });
+                } else if (t === 3) {
+                    const speed = 30 + (i % 15) * 5;
+                    const time = 2 + (Math.floor(i / 5) % 6);
+                    PUZZLE_BANKS.medium.push({
+                        q: `A car travels at ${speed} km/h for ${time} hours. How many kilometers does it cover?`,
+                        a: String(speed * time)
+                    });
+                } else {
+                    const n = 5 + (i % 30);
+                    PUZZLE_BANKS.medium.push({
+                        q: `The sum of two consecutive numbers is ${2 * n + 1}. What is the smaller number?`,
+                        a: String(n)
                     });
                 }
             }
@@ -4017,319 +4680,148 @@
             for (let i = 0; i < 300; i++) {
                 const t = i % 5;
                 if (t === 0) {
-                    const start = 3 + (i % 20);
-                    const s1 = 2 + (i % 4);
-                    const n2 = start + s1;
-                    const n3 = n2 + (s1 + 2);
-                    const n4 = n3 + (s1 + 4);
-                    const ans = n4 + (s1 + 6);
+                    const base = 2 + (i % 15);
                     PUZZLE_BANKS.difficult.push({
-                        q: `Solve the increasing-gap series: ${start}, ${n2}, ${n3}, ${n4}, ?`,
-                        a: String(ans)
+                        q: `Complete the series: ${base * base}, ${(base + 1) * (base + 1)}, ${(base + 2) * (base + 2)}, ${(base + 3) * (base + 3)}, ?`,
+                        a: String((base + 4) * (base + 4))
                     });
                 } else if (t === 1) {
-                    const son = 6 + (i % 12);
-                    const mult = 3 + (Math.floor(i / 5) % 3);
-                    const father = son * mult;
+                    const son = 5 + (i % 14);
+                    const father = son * 4;
                     PUZZLE_BANKS.difficult.push({
-                        q: `A father is ${mult} times as old as his son. The sum of their ages is ${father + son}. How old is the son?`,
+                        q: `A father is 4 times as old as his son. If the sum of their ages is ${father + son} years, what is the son's age?`,
                         a: String(son)
                     });
                 } else if (t === 2) {
-                    const a = 3 + (i % 12);
-                    const b = 4 + (Math.floor(i / 5) % 10);
-                    const rhs = a * a + b * b;
+                    const n = 3 + (i % 12);
                     PUZZLE_BANKS.difficult.push({
-                        q: `Number Puzzle: If ${a} ★ ${b} = ${rhs} (using a² + b²), what is ${b} ★ ${a + 1}?`,
-                        a: String(b * b + (a + 1) * (a + 1))
+                        q: `Find the next term: ${n}, ${n * 2 + 1}, ${(n * 2 + 1) * 2 + 1}, ?`,
+                        a: String(((n * 2 + 1) * 2 + 1) * 2 + 1)
                     });
                 } else if (t === 3) {
-                    const speed = 40 + (i % 25) * 2;
-                    const hrs = 3 + (i % 5);
+                    const pct = 10 + (i % 8) * 5;
+                    const total = 200 + (Math.floor(i / 5) % 10) * 100;
                     PUZZLE_BANKS.difficult.push({
-                        q: `A train travels ${speed * hrs} km in ${hrs} hours. How far will it travel in ${hrs + 2} hours at the same speed?`,
-                        a: String(speed * (hrs + 2))
+                        q: `What is ${pct}% of ${total}?`,
+                        a: String((pct * total) / 100)
                     });
                 } else {
-                    const x = 7 + (i % 22);
+                    const a = 3 + (i % 10);
+                    const b = 4 + (Math.floor(i / 5) % 10);
                     PUZZLE_BANKS.difficult.push({
-                        q: `Three consecutive numbers add up to ${3 * x}. What is the largest of the three numbers?`,
-                        a: String(x + 1)
+                        q: `If A * B means (A × B) + A, find the value of ${a} * ${b}.`,
+                        a: String(a * b + a)
                     });
                 }
             }
 
             const wordAnalogies = [
-                ["Bird", "Fly", "Fish", "Swim"], ["Eye", "See", "Ear", "Hear"],
-                ["Pen", "Write", "Knife", "Cut"], ["Sun", "Day", "Moon", "Night"],
-                ["Hot", "Cold", "Up", "Down"], ["Doctor", "Hospital", "Teacher", "School"],
-                ["Book", "Read", "Food", "Eat"], ["Hand", "Glove", "Foot", "Sock"],
-                ["Cat", "Kitten", "Dog", "Puppy"], ["Cow", "Calf", "Lion", "Cub"],
-                ["Tree", "Forest", "Star", "Galaxy"], ["Winter", "Cold", "Summer", "Hot"],
-                ["Painter", "Brush", "Writer", "Pen"], ["Car", "Road", "Train", "Track"],
-                ["King", "Palace", "Bird", "Nest"], ["Milk", "White", "Grass", "Green"],
-                ["Nose", "Smell", "Tongue", "Taste"], ["Clock", "Time", "Thermometer", "Temperature"],
-                ["Chapter", "Book", "Room", "House"], ["Pilot", "Airplane", "Captain", "Ship"]
+                ["Book : Read :: Pen : ?", "Write"],
+                ["Bird : Fly :: Fish : ?", "Swim"],
+                ["Day : Sun :: Night : ?", "Moon"],
+                ["Hot : Cold :: Up : ?", "Down"],
+                ["Doctor : Hospital :: Teacher : ?", "School"],
+                ["Hand : Glove :: Foot : ?", "Sock"],
+                ["Eye : See :: Ear : ?", "Hear"],
+                ["Ice : Cold :: Fire : ?", "Hot"],
+                ["Cow : Calf :: Cat : ?", "Kitten"],
+                ["Pakistan : Islamabad :: England : ?", "London"]
             ];
 
             for (let i = 0; i < 300; i++) {
-                if (i % 2 === 0) {
-                    const pair = wordAnalogies[(i / 2) % wordAnalogies.length];
+                if (i % 3 === 0) {
+                    const pair = wordAnalogies[i % wordAnalogies.length];
+                    PUZZLE_BANKS.analogy.push({ q: pair[0], a: pair[1] });
+                } else if (i % 3 === 1) {
+                    const n = 2 + (i % 18);
+                    const m = 4 + (Math.floor(i / 3) % 15);
                     PUZZLE_BANKS.analogy.push({
-                        q: `Analogy: ${pair[0]} : ${pair[1]}  ::  ${pair[2]} : ?`,
-                        a: pair[3]
+                        q: `${n} : ${n * n} :: ${m} : ?`,
+                        a: String(m * m)
                     });
                 } else {
-                    const k = Math.floor(i / 2);
-                    const variant = k % 4;
-                    if (variant === 0) {
-                        const n = 2 + (k % 20);
-                        const m = n + 3;
-                        PUZZLE_BANKS.analogy.push({
-                            q: `Number Analogy: ${n} : ${n * n}  ::  ${m} : ?`,
-                            a: String(m * m)
-                        });
-                    } else if (variant === 1) {
-                        const n = 2 + (k % 12);
-                        const m = n + 2;
-                        PUZZLE_BANKS.analogy.push({
-                            q: `Number Analogy: ${n} : ${n * n * n}  ::  ${m} : ?`,
-                            a: String(m * m * m)
-                        });
-                    } else if (variant === 2) {
-                        const n = 3 + (k % 18);
-                        const m = n + 4;
-                        PUZZLE_BANKS.analogy.push({
-                            q: `Number Analogy: ${n} : ${n * 2 + 1}  ::  ${m} : ?`,
-                            a: String(m * 2 + 1)
-                        });
-                    } else {
-                        const n = 4 + (k % 15);
-                        const m = n + 5;
-                        PUZZLE_BANKS.analogy.push({
-                            q: `Number Analogy: ${n} : ${n * 3}  ::  ${m} : ?`,
-                            a: String(m * 3)
-                        });
-                    }
+                    const n = 3 + (i % 20);
+                    const m = 5 + (Math.floor(i / 3) % 20);
+                    const k = 3 + (i % 7);
+                    PUZZLE_BANKS.analogy.push({
+                        q: `${n} : ${n * k} :: ${m} : ?`,
+                        a: String(m * k)
+                    });
                 }
             }
         }
 
-        function loadNewRandomPuzzles() {
+        function loadRandomPuzzlesSet() {
             initPuzzleBanks();
             ["easy", "medium", "difficult", "analogy"].forEach(cat => {
-                const bank = PUZZLE_BANKS[cat];
-                const idx = Math.floor(Math.random() * bank.length);
-                CURRENT_PUZZLES[cat] = { ...bank[idx], num: idx + 1 };
+                const list = PUZZLE_BANKS[cat];
+                const idx = Math.floor(Math.random() * list.length);
+                CURRENT_PUZZLES[cat] = list[idx];
                 const qEl = document.getElementById("puzzle-q-" + cat);
-                const badgeEl = document.getElementById("badge-" + cat);
                 const inEl = document.getElementById("puzzle-in-" + cat);
                 const fbEl = document.getElementById("puzzle-fb-" + cat);
-                if (qEl) qEl.textContent = CURRENT_PUZZLES[cat].q;
-                if (badgeEl) badgeEl.textContent = `#${idx + 1} / 300`;
+                const badgeEl = document.getElementById("badge-" + cat);
+                if (qEl) qEl.textContent = list[idx].q;
                 if (inEl) inEl.value = "";
                 if (fbEl) fbEl.textContent = "";
+                if (badgeEl) badgeEl.textContent = `#${idx + 1} / 300`;
             });
         }
 
         function checkPuzzleAnswer(cat) {
-            const item = CURRENT_PUZZLES[cat];
+            const cur = CURRENT_PUZZLES[cat];
             const inEl = document.getElementById("puzzle-in-" + cat);
             const fbEl = document.getElementById("puzzle-fb-" + cat);
-            if (!item || !inEl || !fbEl) return;
+            if (!cur || !inEl || !fbEl) return;
             const userVal = inEl.value.trim().toLowerCase();
+            const correctVal = String(cur.a).trim().toLowerCase();
             if (!userVal) {
                 fbEl.style.color = "#ffe082";
                 fbEl.textContent = "Pehle apna jawab likhein.";
                 return;
             }
-            if (userVal === item.a.trim().toLowerCase()) {
-                fbEl.style.color = "#00e676";
-                fbEl.textContent = `✔ Correct! Answer: ${item.a}`;
+            if (userVal === correctVal) {
+                fbEl.style.color = "#ccff90";
+                fbEl.textContent = `✅ Correct! Answer = ${cur.a}`;
             } else {
                 fbEl.style.color = "#ff8a80";
-                fbEl.textContent = `✘ Wrong! Correct Answer is: ${item.a}`;
+                fbEl.textContent = `❌ Incorrect. Try again!`;
             }
         }
 
-        const QUOTES = [
-            {
-                text: "Take the risk or\nlose the chance.",
-                author: "",
-                color: "#fff59d",
-                glow: "rgba(255, 245, 157, 0.9)",
-                boxBg: "linear-gradient(135deg, #4a148c 0%, #7b1fa2 55%, #aa00ff 100%)",
-                boxBorder: "#fff59d",
-                boxGlow: "rgba(255, 245, 157, 0.55)"
-            },
-            {
-                text: "Think a hundred times before you take a decision, but once that decision is taken, stand by it as one man.",
-                author: "Quaid e Azam",
-                color: "#ccff90",
-                glow: "rgba(204, 255, 144, 0.95)",
-                boxBg: "linear-gradient(135deg, #004d40 0%, #00695c 55%, #00897b 100%)",
-                boxBorder: "#ccff90",
-                boxGlow: "rgba(204, 255, 144, 0.55)"
-            },
-            {
-                text: "Without education it is complete darkness and with education it is light.",
-                author: "Quaid e Azam",
-                color: "#84ffff",
-                glow: "rgba(132, 255, 255, 0.95)",
-                boxBg: "linear-gradient(135deg, #1a237e 0%, #283593 55%, #0277bd 100%)",
-                boxBorder: "#84ffff",
-                boxGlow: "rgba(132, 255, 255, 0.55)"
-            },
-            {
-                text: "With faith, discipline and selfless devotion to duty, there is nothing worthwhile that you cannot achieve.",
-                author: "Quaid e Azam",
-                color: "#ffe082",
-                glow: "rgba(255, 224, 130, 0.95)",
-                boxBg: "linear-gradient(135deg, #880e4f 0%, #ad1457 55%, #d81b60 100%)",
-                boxBorder: "#ffe082",
-                boxGlow: "rgba(255, 224, 130, 0.55)"
-            },
-            {
-                text: "Khudi ko kar buland itna ke har taqdeer se pehle,\nKhuda bande se khud pooche bata teri raza kya hai.",
-                author: "Allama Iqbal",
-                color: "#f8bbd0",
-                glow: "rgba(248, 187, 208, 0.95)",
-                boxBg: "linear-gradient(135deg, #311b92 0%, #4527a0 55%, #6a1b9a 100%)",
-                boxBorder: "#f8bbd0",
-                boxGlow: "rgba(248, 187, 208, 0.55)"
-            },
-            {
-                text: "Nations are born in the hearts of poets, they prosper and die in the hands of politicians.",
-                author: "Allama Iqbal",
-                color: "#b9f6ca",
-                glow: "rgba(185, 246, 202, 0.95)",
-                boxBg: "linear-gradient(135deg, #1b5e20 0%, #2e7d32 55%, #00695c 100%)",
-                boxBorder: "#b9f6ca",
-                boxGlow: "rgba(185, 246, 202, 0.55)"
-            },
-            {
-                text: "Failure is not fatal until we surrender; trying again is the key of glorious victory.",
-                author: "Allama Iqbal",
-                color: "#ffd180",
-                glow: "rgba(255, 209, 128, 0.95)",
-                boxBg: "linear-gradient(135deg, #bf360c 0%, #d84315 55%, #6a1b9a 100%)",
-                boxBorder: "#ffd180",
-                boxGlow: "rgba(255, 209, 128, 0.55)"
+        function clearCurrentPageFields() {
+            if (document.getElementById("puzzle-q-easy")) {
+                loadRandomPuzzlesSet();
+                return;
             }
-        ];
-
-        function fitQuoteInsideBox(stageEl, textEl, authorEl, hasAuthor) {
-            let size = hasAuthor ? 20 : 25;
-            const minSize = 12;
-            textEl.style.fontSize = size + "px";
-            if (authorEl) {
-                authorEl.style.fontSize = hasAuthor ? "1.35em" : "1em";
-            }
-            while (size > minSize && stageEl.scrollHeight > stageEl.clientHeight) {
-                size -= 1;
-                textEl.style.fontSize = size + "px";
-            }
-        }
-
-        function startQuoteRotation() {
-            const stageEl = document.getElementById("quoteStageBox");
-            const textEl = document.getElementById("quoteSlideText");
-            const authorEl = document.getElementById("quoteAuthorText");
-            if (!stageEl || !textEl || !authorEl) return;
-
-            let idx = 0;
-
-            function showQuote(i) {
-                const q = QUOTES[i];
-                const hasAuthor = Boolean(q.author && q.author.trim());
-                textEl.classList.remove("is-visible");
-                textEl.classList.add("is-hiding");
-                authorEl.style.opacity = "0";
-
-                setTimeout(() => {
-                    stageEl.style.setProperty("--box-bg", q.boxBg);
-                    stageEl.style.setProperty("--box-border", q.boxBorder);
-                    stageEl.style.setProperty("--box-glow", q.boxGlow);
-
-                    textEl.style.setProperty("--quote-color", q.color);
-                    textEl.style.setProperty("--quote-glow", q.glow);
-                    textEl.textContent = q.text;
-                    authorEl.textContent = hasAuthor ? "— " + q.author : "";
-                    authorEl.style.display = hasAuthor ? "block" : "none";
-
-                    fitQuoteInsideBox(stageEl, textEl, authorEl, hasAuthor);
-
-                    textEl.classList.remove("is-hiding");
-                    void textEl.offsetWidth;
-                    textEl.classList.add("is-visible");
-                    authorEl.style.opacity = hasAuthor ? "1" : "0";
-                }, 420);
-            }
-
-            const first = QUOTES[0];
-            const firstHasAuthor = Boolean(first.author && first.author.trim());
-            stageEl.style.setProperty("--box-bg", first.boxBg);
-            stageEl.style.setProperty("--box-border", first.boxBorder);
-            stageEl.style.setProperty("--box-glow", first.boxGlow);
-            textEl.style.setProperty("--quote-color", first.color);
-            textEl.style.setProperty("--quote-glow", first.glow);
-            textEl.textContent = first.text;
-            authorEl.textContent = firstHasAuthor ? "— " + first.author : "";
-            authorEl.style.display = firstHasAuthor ? "block" : "none";
-            fitQuoteInsideBox(stageEl, textEl, authorEl, firstHasAuthor);
-            requestAnimationFrame(() => {
-                textEl.classList.add("is-visible");
-                authorEl.style.opacity = firstHasAuthor ? "1" : "0";
+            document.querySelectorAll(".math-clearable, .word-clearable").forEach(el => {
+                if (el.tagName === "INPUT" || el.tagName === "TEXTAREA") {
+                    el.value = "";
+                } else {
+                    el.textContent = "";
+                }
             });
-
-            setInterval(() => {
-                idx = (idx + 1) % QUOTES.length;
-                showQuote(idx);
-            }, 6000);
+            updateSingleRoughWork(`<div class="rw-placeholder">Numbers enter karein — yahan rough work nazar aayega.</div>`);
+            updateFractionRoughWork(`<div class="rw-placeholder">Fractions enter karein (e.g. 2/4, 3/8) — yahan rough work nazar aayega.</div>`);
+            const srcBox = document.getElementById("sourceTextBox");
+            const outBox = document.getElementById("translatedOutputBox");
+            if (srcBox) srcBox.value = "";
+            if (outBox) outBox.value = "";
+            const qIn = document.getElementById("studentQuestionInput");
+            const aiBox = document.getElementById("aiReplyBox");
+            if (qIn) qIn.value = "";
+            if (aiBox) aiBox.style.display = "none";
         }
 
-        function startAnzishAinSmoothMorph() {
-            const wordEl = document.getElementById("nameMorphWord");
-            if (!wordEl) return;
-
-            const holdMs = 3000;
-            const morphMs = 2000;
-            let showingAnzish = true;
-
-            function triggerSmoothTransition() {
-                const nextText = showingAnzish ? "AIN" : "ANZISH";
-                const nextIsAin = showingAnzish;
-
-                const outAnim = wordEl.animate(
-                    [
-                        { opacity: 1, transform: "scale(1) translateY(0px)", filter: "blur(0px)" },
-                        { opacity: 0, transform: "scale(0.84) translateY(-6px)", filter: "blur(5px)" }
-                    ],
-                    { duration: morphMs / 2, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" }
-                );
-
-                outAnim.onfinish = () => {
-                    wordEl.textContent = nextText;
-                    wordEl.classList.toggle("is-ain", nextIsAin);
-                    showingAnzish = !showingAnzish;
-
-                    const inAnim = wordEl.animate(
-                        [
-                            { opacity: 0, transform: "scale(1.16) translateY(6px)", filter: "blur(5px)" },
-                            { opacity: 1, transform: "scale(1) translateY(0px)", filter: "blur(0px)" }
-                        ],
-                        { duration: morphMs / 2, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
-                    );
-
-                    inAnim.onfinish = () => {
-                        setTimeout(triggerSmoothTransition, holdMs);
-                    };
-                };
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape" || e.keyCode === 27) {
+                clearCurrentPageFields();
             }
+        });
 
-            setTimeout(triggerSmoothTransition, holdMs);
-        }
-
+        /* =========================================================================
+           7. LIVE TRANSLATION & QUOTE SLIDER & GENERAL KNOWLEDGE ESSAY AI
+           ========================================================================= */
         let translateTimer = null;
         function handleLiveTranslation(direction) {
             clearTimeout(translateTimer);
@@ -4362,81 +4854,187 @@
                         }
                     }
                 } catch (err) {}
-            }, 180);
+            }, 220);
+        }
+
+        const headerQuotes = [
+            { text: "Knowledge is power.\nInformation is liberating.", author: "— Kofi Annan", color: "#ffffff", glow: "rgba(255, 255, 255, 0.75)", boxBg: "linear-gradient(135deg, #4a148c 0%, #7b1fa2 52%, #9c27b0 100%)", boxBorder: "#ea80fc", boxGlow: "rgba(224, 64, 251, 0.55)" },
+            { text: "Education is the most powerful weapon\nwhich you can use to change the world.", author: "— Nelson Mandela", color: "#fff59d", glow: "rgba(255, 245, 157, 0.75)", boxBg: "linear-gradient(135deg, #0d47a1 0%, #1565c0 52%, #0277bd 100%)", boxBorder: "#80d8ff", boxGlow: "rgba(128, 216, 255, 0.55)" },
+            { text: "The roots of education are bitter,\nbut the fruit is sweet.", author: "— Aristotle", color: "#ccff90", glow: "rgba(204, 255, 144, 0.75)", boxBg: "linear-gradient(135deg, #1b5e20 0%, #2e7d32 52%, #00695c 100%)", boxBorder: "#69f0ae", boxGlow: "rgba(105, 240, 174, 0.55)" },
+            { text: "An investment in knowledge\npays the best interest.", author: "— Benjamin Franklin", color: "#ffd180", glow: "rgba(255, 209, 128, 0.75)", boxBg: "linear-gradient(135deg, #880e4f 0%, #ad1457 52%, #6a1b9a 100%)", boxBorder: "#ff80ab", boxGlow: "rgba(255, 128, 171, 0.55)" },
+            { text: "Live as if you were to die tomorrow.\nLearn as if you were to live forever.", author: "— Mahatma Gandhi", color: "#84ffff", glow: "rgba(132, 255, 255, 0.75)", boxBg: "linear-gradient(135deg, #004d40 0%, #00695c 52%, #00838f 100%)", boxBorder: "#84ffff", boxGlow: "rgba(132, 255, 255, 0.55)" },
+            { text: "Education is not preparation for life;\neducation is life itself.", author: "— John Dewey", color: "#f8bbd0", glow: "rgba(248, 187, 208, 0.75)", boxBg: "linear-gradient(135deg, #311b92 0%, #4527a0 52%, #512da8 100%)", boxBorder: "#b388ff", boxGlow: "rgba(179, 136, 255, 0.55)" }
+        ];
+
+        const slideTextEl = document.getElementById("quoteSlideText");
+        const authorTextEl = document.getElementById("quoteAuthorText");
+        const quoteStageBoxEl = document.getElementById("quoteStageBox");
+        let currentQuoteIndex = 0;
+
+        function renderQuote(index) {
+            if (!slideTextEl) return;
+            const item = headerQuotes[index];
+            slideTextEl.classList.remove("is-visible");
+            slideTextEl.classList.add("is-hiding");
+            setTimeout(() => {
+                slideTextEl.textContent = item.text;
+                slideTextEl.style.setProperty("--quote-color", item.color);
+                slideTextEl.style.setProperty("--quote-glow", item.glow);
+                if (authorTextEl) authorTextEl.textContent = item.author;
+                if (quoteStageBoxEl) {
+                    quoteStageBoxEl.style.setProperty("--box-bg", item.boxBg);
+                    quoteStageBoxEl.style.setProperty("--box-border", item.boxBorder);
+                    quoteStageBoxEl.style.setProperty("--box-glow", item.boxGlow);
+                }
+                slideTextEl.classList.remove("is-hiding");
+                void slideTextEl.offsetWidth;
+                slideTextEl.classList.add("is-visible");
+            }, 320);
+        }
+
+        if (slideTextEl && headerQuotes.length > 0) {
+            slideTextEl.textContent = headerQuotes[0].text;
+            slideTextEl.style.setProperty("--quote-color", headerQuotes[0].color);
+            slideTextEl.style.setProperty("--quote-glow", headerQuotes[0].glow);
+            if (authorTextEl) authorTextEl.textContent = headerQuotes[0].author;
+            if (quoteStageBoxEl) {
+                quoteStageBoxEl.style.setProperty("--box-bg", headerQuotes[0].boxBg);
+                quoteStageBoxEl.style.setProperty("--box-border", headerQuotes[0].boxBorder);
+                quoteStageBoxEl.style.setProperty("--box-glow", headerQuotes[0].boxGlow);
+            }
+            requestAnimationFrame(() => slideTextEl.classList.add("is-visible"));
+            setInterval(() => {
+                currentQuoteIndex = (currentQuoteIndex + 1) % headerQuotes.length;
+                renderQuote(currentQuoteIndex);
+            }, 6000);
+        }
+
+        const nameMorphWordEl = document.getElementById("nameMorphWord");
+        if (nameMorphWordEl) {
+            const nameWords = [
+                { text: "ANZISH", isAin: false },
+                { text: "AIN", isAin: true }
+            ];
+            let nameWordIndex = 0;
+
+            function playBouncingNameCycle() {
+                const current = nameWords[nameWordIndex];
+                nameMorphWordEl.textContent = current.text;
+                nameMorphWordEl.classList.toggle("is-ain", current.isAin);
+                nameMorphWordEl.animate(
+                    [
+                        { transform: "translateY(0px) scale(0.92)", opacity: 0.2 },
+                        { transform: "translateY(-14px) scale(1.12)", opacity: 1, offset: 0.25 },
+                        { transform: "translateY(0px) scale(0.98)", opacity: 1, offset: 0.48 },
+                        { transform: "translateY(-6px) scale(1.04)", opacity: 1, offset: 0.68 },
+                        { transform: "translateY(0px) scale(1)", opacity: 1, offset: 1 }
+                    ],
+                    { duration: 950, easing: "cubic-bezier(0.28, 0.84, 0.42, 1)", fill: "forwards" }
+                );
+                setTimeout(() => {
+                    nameMorphWordEl.animate(
+                        [
+                            { transform: "translateY(0px) scale(1)", opacity: 1 },
+                            { transform: "translateY(10px) scale(0.9)", opacity: 0 }
+                        ],
+                        { duration: 420, easing: "ease-in", fill: "forwards" }
+                    );
+                }, 4400);
+                nameWordIndex = (nameWordIndex + 1) % nameWords.length;
+            }
+            playBouncingNameCycle();
+            setInterval(playBouncingNameCycle, 4900);
+        }
+
+        const cameraInput = document.getElementById("cameraInput");
+        const photoForm = document.getElementById("photoForm");
+        if (cameraInput && photoForm) {
+            cameraInput.addEventListener("change", function () {
+                if (this.files && this.files[0]) {
+                    const previewBox = document.getElementById("photoPreviewBox");
+                    const previewImg = document.getElementById("photoPreviewImg");
+                    if (previewBox && previewImg) {
+                        previewImg.src = URL.createObjectURL(this.files[0]);
+                        previewBox.style.display = "block";
+                    }
+                    photoForm.submit();
+                }
+            });
+        }
+
+        const listeningCameraInput = document.getElementById("listeningCameraInput");
+        if (listeningCameraInput && listeningCameraInput.form) {
+            listeningCameraInput.addEventListener("change", function () {
+                if (this.files && this.files[0]) {
+                    listeningCameraInput.form.submit();
+                }
+            });
         }
 
         let listeningRecognizer = null;
-        let capturedSpeechText = "";
-
-        function getListeningSourceText() {
-            const store = document.getElementById("listeningSourceTextStore");
-            const raw = store ? store.value.trim() : "";
-            return raw || "Reading is a great habit. It builds strong vocabulary, sharpens focus, and opens new worlds of knowledge every day.";
-        }
+        let spokenTranscriptBuffer = "";
 
         function startMicListening() {
             const statusEl = document.getElementById("listeningStatusText");
             const errorBox = document.getElementById("listeningErrorBox");
-            const sourceText = getListeningSourceText();
-
-            capturedSpeechText = "";
-            if (errorBox) {
-                errorBox.value = "";
-            }
-            if (statusEl) {
-                statusEl.textContent = "🔊 Sunaya ja raha hai... bolna shuru karein.";
-            }
-
-            if ("speechSynthesis" in window) {
-                window.speechSynthesis.cancel();
-                const utter = new SpeechSynthesisUtterance(sourceText);
-                utter.lang = "en-US";
-                utter.rate = 0.92;
-                window.speechSynthesis.speak(utter);
-            }
+            spokenTranscriptBuffer = "";
+            if (errorBox) errorBox.value = "";
 
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            if (SpeechRecognition) {
-                try {
-                    listeningRecognizer = new SpeechRecognition();
-                    listeningRecognizer.continuous = true;
-                    listeningRecognizer.interimResults = true;
-                    listeningRecognizer.lang = "en-US";
-                    listeningRecognizer.onresult = function (event) {
-                        let text = "";
-                        for (let i = 0; i < event.results.length; i++) {
-                            text += event.results[i][0].transcript + " ";
-                        }
-                        capturedSpeechText = text.trim();
-                    };
-                    listeningRecognizer.start();
-                } catch (e) {}
+            if (!SpeechRecognition) {
+                if (statusEl) statusEl.textContent = "Speech recognition is browser mein supported nahi hai (Chrome use karein).";
+                return;
+            }
+
+            try {
+                listeningRecognizer = new SpeechRecognition();
+                listeningRecognizer.continuous = true;
+                listeningRecognizer.interimResults = true;
+                listeningRecognizer.lang = "en-US";
+
+                listeningRecognizer.onstart = function () {
+                    if (statusEl) statusEl.textContent = "Listening... Ab parhna shuru karein, mukammal hone par Stop dabayein.";
+                };
+
+                listeningRecognizer.onresult = function (event) {
+                    let finalChunk = "";
+                    for (let i = 0; i < event.results.length; i++) {
+                        finalChunk += event.results[i][0].transcript + " ";
+                    }
+                    spokenTranscriptBuffer = finalChunk.trim();
+                };
+
+                listeningRecognizer.onerror = function (event) {
+                    if (statusEl) statusEl.textContent = "Mic error: " + (event.error || "Check microphone permission");
+                };
+
+                listeningRecognizer.start();
+            } catch (err) {
+                if (statusEl) statusEl.textContent = "Mic start nahi ho saka.";
             }
         }
 
         async function stopMicListening() {
             const statusEl = document.getElementById("listeningStatusText");
             const errorBox = document.getElementById("listeningErrorBox");
+            const sourceStore = document.getElementById("listeningSourceTextStore");
 
-            if ("speechSynthesis" in window) {
-                window.speechSynthesis.cancel();
-            }
             if (listeningRecognizer) {
-                try {
-                    listeningRecognizer.stop();
-                } catch (e) {}
+                try { listeningRecognizer.stop(); } catch (e) {}
                 listeningRecognizer = null;
             }
-            if (statusEl) {
-                statusEl.textContent = "⏹ Ruk gaya — mistakes check ho rahi hain...";
-            }
+
+            if (statusEl) statusEl.textContent = "Checking errors...";
+
+            const sourceText = sourceStore ? sourceStore.value.trim() : "";
+            const spokenText = spokenTranscriptBuffer.trim();
 
             try {
                 const bodyData = new URLSearchParams();
-                bodyData.append("student_answer", capturedSpeechText);
-                bodyData.append("spoken_transcript", capturedSpeechText);
+                bodyData.append("spoken_text", spokenText);
+                bodyData.append("source_text", sourceText);
 
-                const res = await fetch("/listening-feedback", {
+                const res = await fetch("/check-reading", {
                     method: "POST",
                     cache: "no-store",
                     headers: {
@@ -4445,49 +5043,36 @@
                     },
                     body: bodyData.toString()
                 });
+
                 if (res.ok) {
                     const data = await res.json();
-                    if (errorBox) {
-                        errorBox.value = data.feedback || data.reply || "No mistakes found.";
-                    }
-                    if (statusEl) {
-                        statusEl.textContent = "Mistakes niche box mein show kar di gayi hain.";
-                    }
-                    return;
+                    if (errorBox) errorBox.value = data.errors_report || "No errors found.";
+                    if (statusEl) statusEl.textContent = "Check completed.";
+                } else {
+                    if (errorBox) errorBox.value = "Error checking speech. Please try again.";
+                    if (statusEl) statusEl.textContent = "";
                 }
-            } catch (e) {}
-
-            if (errorBox) {
-                errorBox.value = capturedSpeechText
-                    ? "Error / Mistake Report:\n• Pronunciation aur alfaaz ko mazeed saaf bol kar dobara mashq karein."
-                    : "Error / Mistake Report:\n• Mic sunane ke dauran koi awaaz ya alfaaz darj nahi huay.";
-            }
-            if (statusEl) {
-                statusEl.textContent = "";
+            } catch (err) {
+                if (errorBox) errorBox.value = "Connection error while checking speech.";
+                if (statusEl) statusEl.textContent = "";
             }
         }
 
-        async function generateStudyItems(mode) {
-            const qtyInput = prompt("How many items do you want to generate? (e.g. 5)", "5");
-            if (qtyInput === null) return;
-            const quantity = Math.max(1, Math.min(20, parseInt(qtyInput, 10) || 5));
+        async function generateStudyItems(itemType) {
+            const answerBox = document.getElementById("uploadAnswerBox");
+            const answerText = document.getElementById("uploadAnswerText");
+            const buttons = document.querySelectorAll(".gen-btn");
+            if (!answerBox || !answerText) return;
 
-            const outBox = document.getElementById("uploadAnswerBox");
-            const outText = document.getElementById("uploadAnswerText");
-            const btns = document.querySelectorAll(".gen-btn");
-
-            if (outBox && outText) {
-                outBox.style.display = "block";
-                outText.textContent = "Generating...";
-            }
-            btns.forEach(b => { b.disabled = true; });
+            buttons.forEach(btn => btn.disabled = true);
+            answerBox.style.display = "block";
+            answerText.textContent = "Generating from uploaded file... please wait...";
 
             try {
                 const bodyData = new URLSearchParams();
-                bodyData.append("mode", mode);
-                bodyData.append("quantity", String(quantity));
+                bodyData.append("item_type", itemType);
 
-                const res = await fetch("/generate-study-material", {
+                const res = await fetch("/generate-study-items", {
                     method: "POST",
                     cache: "no-store",
                     headers: {
@@ -4496,140 +5081,118 @@
                     },
                     body: bodyData.toString()
                 });
+
                 if (res.ok) {
                     const data = await res.json();
-                    if (outText) {
-                        outText.textContent = data.result || data.reply || "Generated.";
-                    }
-                } else if (outText) {
-                    outText.textContent = "Server error. Dobara koshish karein.";
+                    answerText.textContent = data.content || "No content generated.";
+                } else {
+                    answerText.textContent = "Error generating items. Please upload a PDF or Photo first.";
                 }
             } catch (err) {
-                if (outText) {
-                    outText.textContent = "Connection error. Server check karein.";
-                }
+                answerText.textContent = "Connection error. Please try again.";
             } finally {
-                btns.forEach(b => { b.disabled = false; });
+                buttons.forEach(btn => btn.disabled = false);
             }
+        }
+
+        function buildStructuredEssayFallback(question) {
+            const q = question.trim();
+            const low = q.toLowerCase();
+            if (low.includes("quaid") || low.includes("jinnah")) {
+                return (
+                    "ESSAY: QUAID-E-AZAM MUHAMMAD ALI JINNAH\n\n" +
+                    "1. Introduction:\n" +
+                    "Quaid-e-Azam Muhammad Ali Jinnah is the founder of Pakistan and one of the greatest leaders of the 20th century. He was born on 25th December 1876 in Karachi.\n\n" +
+                    "2. Education & Career:\n" +
+                    "He received his early education in Karachi and later went to England to study law at Lincoln's Inn. At a young age, he became one of the most successful barristers in Bombay.\n\n" +
+                    "3. Struggle for Pakistan:\n" +
+                    "Quaid-e-Azam united the Muslims of the subcontinent under the banner of the All-India Muslim League. Through his honesty, determination, and peaceful constitutional struggle, Pakistan came into being on 14th August 1947.\n\n" +
+                    "4. Golden Principles & Conclusion:\n" +
+                    "He became the first Governor-General of Pakistan and gave the nation the golden motto: 'Unity, Faith, and Discipline.' He passed away on 11th September 1948, and the nation remembers him with deep love and respect."
+                );
+            }
+            return (
+                `DETAILED AI OVERVIEW & ESSAY: ${q.toUpperCase()}\n\n` +
+                `1. Introduction:\n` +
+                `${q} is an important topic in general knowledge and education. Understanding its background and key facts helps students build strong knowledge.\n\n` +
+                `2. Key Highlights & Importance:\n` +
+                `• Plays a meaningful role in learning, history, science, or society.\n` +
+                `• Helps students connect classroom concepts with real-world awareness.\n\n` +
+                `3. Summary:\n` +
+                `By studying ${q} carefully, students improve both their general awareness and essay-writing skills.`
+            );
+        }
+
+        const askTeacherForm = document.getElementById("askTeacherForm");
+        if (askTeacherForm) {
+            askTeacherForm.addEventListener("submit", async function (e) {
+                e.preventDefault();
+                const inputEl = document.getElementById("studentQuestionInput");
+                const btnEl = document.getElementById("askTeacherBtn");
+                const replyBox = document.getElementById("aiReplyBox");
+                const replyText = document.getElementById("aiReplyText");
+                if (!inputEl || !replyBox || !replyText) return;
+
+                const question = inputEl.value.trim();
+                if (!question) return;
+
+                btnEl.disabled = true;
+                btnEl.textContent = "Collecting Data & Writing Essay...";
+                replyBox.style.display = "block";
+                replyText.textContent = "AI data collect kar ke headings ke sath essay tayyar kar raha hai...";
+
+                try {
+                    const bodyData = new URLSearchParams();
+                    bodyData.append("student_question", question);
+                    bodyData.append("format", "essay_with_headings");
+
+                    const res = await fetch("/ask-teacher", {
+                        method: "POST",
+                        cache: "no-store",
+                        headers: {
+                            "Content-Type": "application/x-www-form-urlencoded",
+                            "X-Requested-With": "XMLHttpRequest"
+                        },
+                        body: bodyData.toString()
+                    });
+
+                    if (res.ok) {
+                        const data = await res.json();
+                        replyText.textContent = data.ai_reply || buildStructuredEssayFallback(question);
+                    } else {
+                        replyText.textContent = buildStructuredEssayFallback(question);
+                    }
+                } catch (err) {
+                    replyText.textContent = buildStructuredEssayFallback(question);
+                } finally {
+                    btnEl.disabled = false;
+                    btnEl.textContent = "Click for AI Essay / Answer";
+                }
+            });
         }
 
         document.addEventListener("DOMContentLoaded", function () {
-            startQuoteRotation();
-            startAnzishAinSmoothMorph();
-
             if (document.getElementById("puzzle-q-easy")) {
-                loadNewRandomPuzzles();
+                loadRandomPuzzlesSet();
             }
-
-            const qInput = document.getElementById("studentQuestionInput");
-            const askForm = document.getElementById("askTeacherForm");
-            const askBtn = document.getElementById("askTeacherBtn");
-            const replyBox = document.getElementById("aiReplyBox");
-            const replyText = document.getElementById("aiReplyText");
-
-            if (qInput) {
-                qInput.value = "";
-            }
-
-            if (askForm && qInput && replyBox && replyText) {
-                askForm.addEventListener("submit", async function (e) {
-                    e.preventDefault();
-                    const questionVal = qInput.value.trim();
-                    if (!questionVal) return;
-
-                    if (askBtn) {
-                        askBtn.disabled = true;
-                        askBtn.textContent = "Searching...";
-                    }
-                    replyBox.style.display = "block";
-                    replyText.textContent = "Answer tayyar ho raha hai...";
-
-                    try {
-                        const bodyData = new URLSearchParams();
-                        bodyData.append("student_question", questionVal);
-
-                        const response = await fetch("/ask-teacher", {
-                            method: "POST",
-                            cache: "no-store",
-                            headers: {
-                                "Content-Type": "application/x-www-form-urlencoded",
-                                "X-Requested-With": "XMLHttpRequest"
-                            },
-                            body: bodyData.toString()
-                        });
-
-                        if (response.ok) {
-                            const data = await response.json();
-                            replyText.textContent = data.reply || "Koi jawab nahi mila.";
-                        } else {
-                            replyText.textContent = "Server se jawab nahi aa saka. Dobara koshish karein.";
-                        }
-                    } catch (err) {
-                        replyText.textContent = "Connection error. Dobara koshish karein.";
-                    } finally {
-                        if (askBtn) {
-                            askBtn.disabled = false;
-                            askBtn.textContent = "Click for answer";
-                        }
-                    }
-                });
-            }
-
-            const cameraInput = document.getElementById("cameraInput");
-            const photoForm = document.getElementById("photoForm");
-            const previewBox = document.getElementById("photoPreviewBox");
-            const previewImg = document.getElementById("photoPreviewImg");
-
-            if (cameraInput) {
-                cameraInput.addEventListener("change", function () {
-                    const file = this.files && this.files[0];
-                    if (!file) return;
-
-                    if (previewBox && previewImg) {
-                        const reader = new FileReader();
-                        reader.onload = function (e) {
-                            previewImg.src = e.target.result;
-                            previewBox.style.display = "block";
-                        };
-                        reader.readAsDataURL(file);
-                    }
-
-                    if (photoForm) {
-                        photoForm.submit();
-                    }
-                });
-            }
-
-            const listeningCameraInput = document.getElementById("listeningCameraInput");
-            if (listeningCameraInput && listeningCameraInput.form) {
-                listeningCameraInput.addEventListener("change", function () {
-                    if (this.files && this.files[0]) {
-                        this.form.submit();
-                    }
-                });
-            }
-
-            document.addEventListener("keydown", function (e) {
-                if (e.key === "Escape") {
-                    document.querySelectorAll(".math-clearable").forEach(el => {
-                        if ("value" in el) {
-                            el.value = "";
-                        } else if (el.id === "roughWorkOutput") {
-                            el.innerHTML = `<div class="rw-placeholder">Numbers enter karein — yahan rough work nazar aayega.</div>`;
-                        } else if (el.id === "fractionRoughWorkOutput") {
-                            el.innerHTML = `<div class="rw-placeholder">Fractions enter karein (e.g. 2/4, 3/8) — yahan rough work nazar aayega.</div>`;
-                        } else {
-                            el.textContent = "";
-                        }
-                    });
-                    document.querySelectorAll(".word-clearable").forEach(el => {
-                        if ("value" in el) el.value = "";
-                    });
-                    if (document.getElementById("puzzle-q-easy")) {
-                        loadNewRandomPuzzles();
-                    }
+            const srvComp = document.getElementById("serverComputerDetailCard");
+            const srvCompInject = document.getElementById("serverComputerVisualInject");
+            if (srvComp && srvCompInject) {
+                const slug = srvComp.getAttribute("data-slug") || "history";
+                const info = VISUAL_TOPICS_DB.computer[slug] || VISUAL_TOPICS_DB.device[slug];
+                if (info) {
+                    srvCompInject.innerHTML = buildCardsGridHtml(info.cards) + (info.showDeviceLinks ? `<div style="margin-top:14px;">${buildDeviceListsHtml()}</div>` : "");
                 }
-            });
+            }
+            const srvSci = document.getElementById("serverScienceDetailCard");
+            const srvSciInject = document.getElementById("serverScienceVisualInject");
+            if (srvSci && srvSciInject) {
+                const slug = srvSci.getAttribute("data-slug") || "";
+                const info = VISUAL_TOPICS_DB.science[slug];
+                if (info) {
+                    srvSciInject.innerHTML = buildCardsGridHtml(info.cards);
+                }
+            }
         });
     </script>
 </body>
