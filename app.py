@@ -1,9 +1,11 @@
 import json
 import os
 import re
+import threading
 import time
 import urllib.parse
 import urllib.request
+from datetime import datetime, timezone
 from flask import (
     Flask,
     jsonify,
@@ -14,6 +16,13 @@ from flask import (
     url_for,
 )
 from werkzeug.utils import secure_filename
+
+try:
+    from google import genai
+    from google.genai import types as genai_types
+except Exception:
+    genai = None
+    genai_types = None
 
 app = Flask(__name__)
 app.secret_key = os.environ.get(
@@ -35,6 +44,189 @@ ALLOWED_IMAGE_EXTENSIONS = {
     ".heif",
 }
 ALLOWED_PDF_EXTENSIONS = {".pdf"}
+
+# ==============================================================================
+# FREE AI QUOTA + AUTOMATIC STOP CONFIGURATION (PERSISTENT PER DAY)
+# ==============================================================================
+GEMINI_MODEL = (os.environ.get("GEMINI_MODEL") or "gemini-2.5-flash-lite").strip()
+FREE_DAILY_LIMIT = max(1, int(os.environ.get("FREE_DAILY_LIMIT", "120")))
+QUOTA_STATE_FILE = os.path.join(UPLOAD_FOLDER, "quota_state.json")
+_QUOTA_LOCK = threading.Lock()
+
+
+def _today_utc_str():
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+
+def _load_quota_state_locked():
+    today = _today_utc_str()
+    state = {"day": today, "used": 0}
+    try:
+        if os.path.isfile(QUOTA_STATE_FILE):
+            with open(QUOTA_STATE_FILE, "r", encoding="utf-8") as f:
+                raw = json.load(f)
+            if isinstance(raw, dict):
+                saved_day = str(raw.get("day") or "")
+                saved_used = int(raw.get("used") or 0)
+                if saved_day == today and saved_used >= 0:
+                    state = {"day": today, "used": saved_used}
+                elif saved_day != today:
+                    _save_quota_state_locked(state)
+    except Exception:
+        state = {"day": today, "used": 0}
+    return state
+
+
+def _save_quota_state_locked(state):
+    try:
+        tmp_path = f"{QUOTA_STATE_FILE}.tmp"
+        with open(tmp_path, "w", encoding="utf-8") as f:
+            json.dump(state, f)
+        os.replace(tmp_path, QUOTA_STATE_FILE)
+    except Exception:
+        pass
+
+
+_QUOTA_STATE = _load_quota_state_locked()
+
+_GEMINI_API_KEY = (os.environ.get("GEMINI_API_KEY") or "").strip()
+_GEMINI_CLIENT = None
+if _GEMINI_API_KEY and genai is not None:
+    try:
+        _GEMINI_CLIENT = genai.Client(api_key=_GEMINI_API_KEY)
+    except Exception:
+        _GEMINI_CLIENT = None
+
+
+def _refresh_quota_day_locked():
+    global _QUOTA_STATE
+    today = _today_utc_str()
+    if _QUOTA_STATE.get("day") != today:
+        _QUOTA_STATE = {"day": today, "used": 0}
+        _save_quota_state_locked(_QUOTA_STATE)
+
+
+def get_quota_status():
+    with _QUOTA_LOCK:
+        _refresh_quota_day_locked()
+        used = int(_QUOTA_STATE.get("used") or 0)
+        limit = FREE_DAILY_LIMIT
+        remaining = max(0, limit - used)
+        return {
+            "day": _QUOTA_STATE["day"],
+            "used": used,
+            "limit": limit,
+            "remaining": remaining,
+            "stopped": used >= limit,
+            "ai_configured": bool(_GEMINI_CLIENT),
+            "model": GEMINI_MODEL,
+        }
+
+
+def consume_free_quota():
+    """Atomically reserve 1 free AI request; returns (allowed, status_dict)."""
+    with _QUOTA_LOCK:
+        _refresh_quota_day_locked()
+        used = int(_QUOTA_STATE.get("used") or 0)
+        if used >= FREE_DAILY_LIMIT:
+            return False, {
+                "day": _QUOTA_STATE["day"],
+                "used": used,
+                "limit": FREE_DAILY_LIMIT,
+                "remaining": 0,
+                "stopped": True,
+                "ai_configured": bool(_GEMINI_CLIENT),
+                "model": GEMINI_MODEL,
+            }
+        used += 1
+        _QUOTA_STATE["used"] = used
+        _save_quota_state_locked(_QUOTA_STATE)
+        return True, {
+            "day": _QUOTA_STATE["day"],
+            "used": used,
+            "limit": FREE_DAILY_LIMIT,
+            "remaining": max(0, FREE_DAILY_LIMIT - used),
+            "stopped": used >= FREE_DAILY_LIMIT,
+            "ai_configured": bool(_GEMINI_CLIENT),
+            "model": GEMINI_MODEL,
+        }
+
+
+def refund_free_quota():
+    """Refund 1 unit if a call failed before completing."""
+    with _QUOTA_LOCK:
+        _refresh_quota_day_locked()
+        used = int(_QUOTA_STATE.get("used") or 0)
+        if used > 0:
+            _QUOTA_STATE["used"] = used - 1
+            _save_quota_state_locked(_QUOTA_STATE)
+
+
+def _quota_stopped_response():
+    q = get_quota_status()
+    msg = (
+        f"Aaj ki free AI limit ({q['limit']} requests) poori ho gayi hai. "
+        "Automatic stop active hai—kal dubara try karein."
+    )
+    return jsonify(
+        {
+            "stopped": True,
+            "error": msg,
+            "reply": msg,
+            "feedback": msg,
+            "result": msg,
+            "translation": "",
+            "quota": q,
+        }
+    ), 429
+
+
+def _call_gemini_text(prompt, system_instruction=None, pdf_path=None):
+    """Call Gemini API only when configured and within daily free limit."""
+    if not _GEMINI_CLIENT:
+        return "", {"stopped": False, "ai_configured": False, "quota": get_quota_status()}
+
+    allowed, q_after = consume_free_quota()
+    if not allowed:
+        return "", {"stopped": True, "ai_configured": True, "quota": q_after}
+
+    try:
+        contents = []
+        if pdf_path and genai_types is not None and os.path.isfile(pdf_path):
+            with open(pdf_path, "rb") as f:
+                pdf_bytes = f.read()
+            contents.append(
+                genai_types.Part.from_bytes(
+                    data=pdf_bytes,
+                    mime_type="application/pdf",
+                )
+            )
+        contents.append(prompt)
+
+        config = None
+        if system_instruction and genai_types is not None:
+            config = genai_types.GenerateContentConfig(
+                system_instruction=system_instruction,
+                temperature=0.5,
+            )
+
+        kwargs = {
+            "model": GEMINI_MODEL,
+            "contents": contents if len(contents) > 1 else prompt,
+        }
+        if config is not None:
+            kwargs["config"] = config
+
+        resp = _GEMINI_CLIENT.models.generate_content(**kwargs)
+        text = (getattr(resp, "text", None) or "").strip()
+        if not text:
+            refund_free_quota()
+            return "", {"stopped": False, "ai_configured": True, "quota": get_quota_status()}
+        return text, {"stopped": False, "ai_configured": True, "quota": get_quota_status()}
+    except Exception:
+        refund_free_quota()
+        return "", {"stopped": False, "ai_configured": True, "quota": get_quota_status()}
+
 
 children = []
 
@@ -1737,43 +1929,6 @@ GK_ESSAYS_BANK = {
 }
 
 
-def _call_optional_openai_chat(system_prompt, user_prompt, max_tokens=600):
-    """Use OpenAI Chat Completions API if OPENAI_API_KEY is set; otherwise return empty string."""
-    api_key = (os.environ.get("OPENAI_API_KEY") or "").strip()
-    if not api_key:
-        return ""
-    model_name = (os.environ.get("OPENAI_MODEL") or "gpt-4o-mini").strip()
-    try:
-        body = json.dumps(
-            {
-                "model": model_name,
-                "messages": [
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_prompt},
-                ],
-                "max_tokens": max_tokens,
-                "temperature": 0.6,
-            }
-        ).encode("utf-8")
-        req = urllib.request.Request(
-            "https://api.openai.com/v1/chat/completions",
-            data=body,
-            headers={
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {api_key}",
-            },
-        )
-        with urllib.request.urlopen(req, timeout=8.0) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-        choices = data.get("choices") or []
-        if choices:
-            content = ((choices[0].get("message") or {}).get("content") or "").strip()
-            return content
-    except Exception:
-        pass
-    return ""
-
-
 def _safe_file_path(filename):
     """Ensure resolved path stays strictly inside UPLOAD_FOLDER."""
     if not filename or not isinstance(filename, str):
@@ -1807,14 +1962,16 @@ def get_uploaded_files():
         return []
     files = []
     for f in sorted(os.listdir(UPLOAD_FOLDER)):
+        if f == os.path.basename(QUOTA_STATE_FILE):
+            continue
         path = _safe_file_path(f)
         if path and os.path.isfile(path):
             files.append(f)
     return files
 
 
-def pop_current_session_uploads():
-    current_files = session.pop("just_uploaded", [])
+def get_current_session_uploads():
+    current_files = session.get("just_uploaded", [])
     if not isinstance(current_files, list):
         return []
     valid_files = []
@@ -1888,6 +2045,14 @@ def summarize_uploaded_file(uploaded_files):
     if not latest_path:
         return "Uploaded file ka path invalid hai."
     if active_file.lower().endswith(".pdf"):
+        ai_summary, _ = _call_gemini_text(
+            "Summarize this uploaded PDF clearly in bullet points with simple English and easy Urdu notes.",
+            system_instruction="You are a helpful school tutor summarizing study PDFs.",
+            pdf_path=latest_path,
+        )
+        if ai_summary:
+            return ai_summary
+
         extracted = extract_pdf_text(latest_path)
         if extracted:
             ans = answer_from_context_text("summary", extracted)
@@ -1912,6 +2077,15 @@ def build_listening_mistake_feedback(
         for s in re.split(r"(?<=[.!?।])\s+|\n+", source_text)
         if len(s.strip()) >= 8 and is_clean_readable_text(s.strip())
     ][:2]
+
+    if combined:
+        ai_fb, _ = _call_gemini_text(
+            f"Reference text: {source_text[:800]}\nStudent spoken/typed attempt: {combined}\n"
+            "Give brief, encouraging mistake/pronunciation/grammar feedback and show the correct reference.",
+            system_instruction="You are a friendly English listening & speaking tutor.",
+        )
+        if ai_fb:
+            return ai_fb
 
     if not combined:
         base_msg = (
@@ -1974,10 +2148,17 @@ def generate_study_material_text(
     src_note = f" (Source: {active_file})" if active_file else ""
     clean_mode = (mode or "short").strip().lower()
 
-    ai_text = _call_optional_openai_chat(
-        "You are a helpful school tutor creating clear study material.",
-        f"Create {qty} items in mode '{clean_mode}' for topic '{clean_topic}'{src_note}.",
-        max_tokens=700,
+    pdf_arg = None
+    if active_file and active_file.lower().endswith(".pdf"):
+        p = _safe_file_path(active_file)
+        if p and os.path.isfile(p):
+            pdf_arg = p
+
+    ai_text, _ = _call_gemini_text(
+        f"Create {qty} items in mode '{clean_mode}' for topic '{clean_topic}'{src_note}. "
+        "Keep it clear, accurate, and easy for school students.",
+        system_instruction="You are a helpful school tutor creating clear study material.",
+        pdf_path=pdf_arg,
     )
     if ai_text:
         return ai_text
@@ -2061,7 +2242,7 @@ def _fetch_nltk_wordnet_words(word, is_opposite=False):
         return []
 
 
-def get_five_word_matches(word, mode):
+def get_five_word_matches(word, mode, allow_ai=True):
     w = (word or "").strip().lower()
     if not w:
         return ["", "", "", "", ""]
@@ -2074,6 +2255,21 @@ def get_five_word_matches(word, mode):
         for item in source_list:
             if item.lower() != w and item not in results:
                 results.append(item)
+
+    if len(results) < 5 and allow_ai:
+        relation_label = "opposite words (antonyms)" if is_opposite else "similar words (synonyms)"
+        ai_words, _ = _call_gemini_text(
+            f"Give 5 single English {relation_label} for the word '{w}'. "
+            "Return only the 5 words separated by commas, no numbers or explanations.",
+            system_instruction="You are a concise English vocabulary helper.",
+        )
+        if ai_words:
+            for part in re.split(r"[,\n]+", ai_words):
+                cleaned = re.sub(r"^[\d\-\*\•\)\.\s]+", "", part).strip()
+                if cleaned and cleaned.lower() != w and cleaned not in results:
+                    results.append(cleaned)
+                if len(results) >= 5:
+                    break
 
     if len(results) < 5:
         for item in _fetch_datamuse_words(w, is_opposite=is_opposite):
@@ -2094,24 +2290,24 @@ def get_five_word_matches(word, mode):
     return results[:5]
 
 
-def generate_five_level_sentences(word):
+def generate_five_level_sentences(word, allow_ai=True):
     w = (word or "").strip()
     if not w:
         return ["", "", "", "", ""]
 
-    ai_out = _call_optional_openai_chat(
-        "You are an English grammar teacher. Return strictly 5 natural English sentences using the given word or topic, one per line, graded from simple to advanced.",
-        f"Write 5 sentences using: {w}",
-        max_tokens=220,
-    )
-    if ai_out:
-        lines = [
-            re.sub(r"^\s*[\d\-\*\•\)\.]+\s*", "", ln).strip()
-            for ln in ai_out.splitlines()
-            if ln.strip()
-        ]
-        if len(lines) >= 5:
-            return lines[:5]
+    if allow_ai:
+        ai_out, _ = _call_gemini_text(
+            f"Write 5 natural English sentences using '{w}', one per line, graded from easy to advanced. No numbering or extra text.",
+            system_instruction="You are an English grammar teacher.",
+        )
+        if ai_out:
+            lines = [
+                re.sub(r"^\s*[\d\-\*\•\)\.]+\s*", "", ln).strip()
+                for ln in ai_out.splitlines()
+                if ln.strip()
+            ]
+            if len(lines) >= 5:
+                return lines[:5]
 
     low = w.lower()
     if low in {"sun", "moon", "sky", "rain", "tree", "water", "book", "school"}:
@@ -2146,16 +2342,62 @@ def build_word_meaning_payload(word):
         }
 
     bank_entry = WORD_RELATIONS_BANK.get(low)
-    meaning_en = (
-        bank_entry["en"]
-        if bank_entry and bank_entry.get("en")
-        else ""
-    )
+    meaning_en = bank_entry["en"] if bank_entry and bank_entry.get("en") else ""
     meaning_ur = (
         bank_entry["ur"]
         if bank_entry and bank_entry.get("ur")
         else EN_TO_UR_WORDS.get(low, "")
     )
+
+    # Single combined Gemini call for meaning + similar + opposite + sentences
+    if (not meaning_en or not meaning_ur) and _GEMINI_CLIENT and not get_quota_status()["stopped"]:
+        ai_json_raw, _ = _call_gemini_text(
+            f"For the word '{clean}', return ONLY a valid JSON object with keys: "
+            '"meaning_en" (short simple English definition), '
+            '"meaning_ur" (Urdu meaning), '
+            '"similar" (list of 5 similar English words), '
+            '"opposite" (list of 5 opposite English words), '
+            '"sentences" (list of 5 English example sentences from easy to advanced).',
+            system_instruction="Output strictly valid JSON without markdown code fences.",
+        )
+        if ai_json_raw:
+            cleaned_json = re.sub(r"^```(?:json)?\s*|\s*```$", "", ai_json_raw.strip())
+            try:
+                parsed = json.loads(cleaned_json)
+                if isinstance(parsed, dict):
+                    en_val = (parsed.get("meaning_en") or "").strip()
+                    ur_val = (parsed.get("meaning_ur") or "").strip()
+                    sim_val = [
+                        str(x).strip()
+                        for x in (parsed.get("similar") or [])
+                        if str(x).strip()
+                    ][:5]
+                    opp_val = [
+                        str(x).strip()
+                        for x in (parsed.get("opposite") or [])
+                        if str(x).strip()
+                    ][:5]
+                    sent_val = [
+                        str(x).strip()
+                        for x in (parsed.get("sentences") or [])
+                        if str(x).strip()
+                    ][:5]
+                    while len(sim_val) < 5:
+                        sim_val.append(f"related to {low}")
+                    while len(opp_val) < 5:
+                        opp_val.append(f"opposite of {low}")
+                    while len(sent_val) < 5:
+                        sent_val.append(f"I can use {clean} in a sentence.")
+                    return {
+                        "word": clean,
+                        "meaning_en": en_val or meaning_en or f"A word with the sense of '{clean}'.",
+                        "meaning_ur": ur_val or meaning_ur or f"'{clean}' کا مفہوم",
+                        "similar": sim_val,
+                        "opposite": opp_val,
+                        "sentences": sent_val,
+                    }
+            except Exception:
+                pass
 
     if not meaning_ur and clean:
         translated_ur = translate_text_live(clean, "en-to-ur")
@@ -2173,8 +2415,8 @@ def build_word_meaning_payload(word):
     if not meaning_ur:
         meaning_ur = f"'{clean}' کا مفہوم"
 
-    sim_list = get_five_word_matches(low, "synonymous")
-    opp_list = get_five_word_matches(low, "antonymous")
+    sim_list = get_five_word_matches(low, "synonymous", allow_ai=False)
+    opp_list = get_five_word_matches(low, "antonymous", allow_ai=False)
 
     sim_fallbacks = ["alike", "comparable", "equivalent", "related", "matching"]
     opp_fallbacks = ["contrary", "opposite sense", "reverse", "unlike", "antonym"]
@@ -2190,7 +2432,7 @@ def build_word_meaning_payload(word):
         "meaning_ur": meaning_ur,
         "similar": sim_list[:5],
         "opposite": opp_list[:5],
-        "sentences": generate_five_level_sentences(clean),
+        "sentences": generate_five_level_sentences(clean, allow_ai=False),
     }
 
 
@@ -2476,6 +2718,30 @@ def generate_ai_teacher_reply(question, uploaded_files):
                 return specific
         return summarize_uploaded_file(uploaded_files)
 
+    active_file = get_active_upload_file(uploaded_files)
+    pdf_path = None
+    if active_file and active_file.lower().endswith(".pdf"):
+        p = _safe_file_path(active_file)
+        if p and os.path.isfile(p):
+            pdf_path = p
+
+    if any(k in q_lower for k in ["pdf", "file", "chapter", "book", "summary", "khulasa", "upload"]):
+        ai_doc_ans, _ = _call_gemini_text(
+            f"Student question about study/PDF: {q}",
+            system_instruction="You are a clear school tutor. Answer in simple English with brief Urdu help when useful.",
+            pdf_path=pdf_path,
+        )
+        if ai_doc_ans:
+            return ai_doc_ans
+
+    ai_gk_ans, _ = _call_gemini_text(
+        f"Student General Knowledge / Study Question: {q}\n"
+        "Give a clear, well-structured answer with key points in simple English and easy Urdu notes where helpful.",
+        system_instruction="You are a helpful general knowledge and school teacher.",
+    )
+    if ai_gk_ans:
+        return ai_gk_ans
+
     if any(
         w in q_lower
         for w in [
@@ -2596,14 +2862,6 @@ def generate_ai_teacher_reply(question, uploaded_files):
     if wiki_ans:
         return _build_structured_gk_response(search_target, wiki_ans)
 
-    ai_reply = _call_optional_openai_chat(
-        "You are a clear general knowledge and study assistant. Write a well-structured response with clear headings and bullet points.",
-        q,
-        max_tokens=550,
-    )
-    if ai_reply:
-        return ai_reply
-
     return _build_structured_gk_response(search_target, "")
 
 
@@ -2611,6 +2869,14 @@ def generate_voice_chat_reply(spoken_text):
     q = (spoken_text or "").strip()
     if not q:
         return "I did not hear anything clearly. Please tap the Mic button, speak in English, and then tap Stop."
+
+    ai_voice, _ = _call_gemini_text(
+        f"Student said in English conversation practice: {q}\n"
+        "Reply warmly in 2-3 clear, natural English sentences and ask a friendly follow-up question.",
+        system_instruction="You are a patient, encouraging English speaking teacher for students.",
+    )
+    if ai_voice:
+        return ai_voice
 
     q_lower = re.sub(r"[^\w\s']", "", q.lower()).strip()
 
@@ -2630,14 +2896,6 @@ def generate_voice_chat_reply(spoken_text):
         return "School is a great place to explore new ideas! Which subject do you enjoy most, and why?"
     if "hobby" in q_lower or "hobbies" in q_lower or "play" in q_lower or "game" in q_lower:
         return "Having hobbies makes learning and free time much more fun! What do you enjoy doing when you have free time?"
-
-    ai_reply = _call_optional_openai_chat(
-        "You are a friendly English conversation partner for students. Reply naturally in 2-3 clear English sentences and ask an engaging follow-up question.",
-        q,
-        max_tokens=180,
-    )
-    if ai_reply:
-        return ai_reply
 
     cleaned_topic = re.sub(
         r"\b(who is|who was|what is|what are|tell me about|can you tell me about|explain|the|a|an|of|in)\b",
@@ -2686,6 +2944,12 @@ def render_dashboard(
     asked_question="",
     ai_reply=None,
 ):
+    session_uploads = get_current_session_uploads()
+    if not session_uploads:
+        active_f = get_active_upload_file(get_uploaded_files())
+        if active_f:
+            session_uploads = [active_f]
+
     return render_template(
         "index.html",
         active_module=active_module,
@@ -2717,19 +2981,25 @@ def render_dashboard(
         selected_formula=selected_formula,
         translation_dir=translation_dir,
         children=children,
-        uploaded_files=pop_current_session_uploads(),
+        uploaded_files=session_uploads,
         listening=LISTENING_PROMPT,
         listening_source_text=listening_source_text,
         listening_result=listening_result,
         submitted_answer=submitted_answer,
         asked_question=asked_question,
         ai_reply=ai_reply,
+        quota_status=get_quota_status(),
     )
 
 
 @app.route("/health")
 def health_check():
-    return jsonify({"status": "ok"}), 200
+    return jsonify({"status": "ok", "quota": get_quota_status()}), 200
+
+
+@app.route("/api/quota", methods=["GET"])
+def api_quota():
+    return jsonify(get_quota_status()), 200
 
 
 @app.route("/")
@@ -2761,10 +3031,12 @@ def speak_with_ai_page():
 
 @app.route("/api/speak-ai", methods=["POST"])
 def api_speak_ai():
+    if get_quota_status()["stopped"]:
+        return _quota_stopped_response()
     payload = request.get_json(silent=True) or {}
     spoken_text = _extract_input_value("spoken_text", payload)
     reply = generate_voice_chat_reply(spoken_text)
-    return jsonify({"reply": reply})
+    return jsonify({"reply": reply, "quota": get_quota_status()})
 
 
 @app.route("/child-profile")
@@ -2844,6 +3116,8 @@ def listening_test_page():
 
 @app.route("/listening-feedback", methods=["POST"])
 def listening_feedback():
+    if get_quota_status()["stopped"]:
+        return _quota_stopped_response()
     payload = request.get_json(silent=True) or {}
     student_answer = _extract_input_value("student_answer", payload)
     spoken_transcript = _extract_input_value("spoken_transcript", payload)
@@ -2851,7 +3125,7 @@ def listening_feedback():
     feedback = build_listening_mistake_feedback(
         student_answer, spoken_transcript, uploaded
     )
-    return jsonify({"feedback": feedback, "reply": feedback})
+    return jsonify({"feedback": feedback, "reply": feedback, "quota": get_quota_status()})
 
 
 @app.route("/check-listening", methods=["POST"])
@@ -2870,6 +3144,8 @@ def check_listening():
 
 @app.route("/generate-study-material", methods=["POST"])
 def generate_study_material():
+    if get_quota_status()["stopped"]:
+        return _quota_stopped_response()
     payload = request.get_json(silent=True) or {}
     mode = _extract_input_value("mode", payload) or "short"
     quantity_raw = _extract_input_value("quantity", payload) or "5"
@@ -2879,7 +3155,7 @@ def generate_study_material():
     result_text = generate_study_material_text(
         mode, quantity_raw, topic, source_label, uploaded
     )
-    return jsonify({"result": result_text, "reply": result_text})
+    return jsonify({"result": result_text, "reply": result_text, "quota": get_quota_status()})
 
 
 @app.route("/ask-ai-teacher")
@@ -2890,12 +3166,21 @@ def ask_ai_teacher_page():
 
 @app.route("/ask-teacher", methods=["POST"])
 def ask_teacher():
+    if get_quota_status()["stopped"]:
+        if request.headers.get("X-Requested-With") == "XMLHttpRequest" or request.is_json:
+            return _quota_stopped_response()
+        q_text = _extract_input_value("student_question", request.get_json(silent=True) or {})
+        stop_msg = "Aaj ki free AI limit poori ho gayi hai. Kal dubara try karein."
+        return render_dashboard(
+            active_module="teacher", asked_question=q_text, ai_reply=stop_msg
+        )
+
     payload = request.get_json(silent=True) or {}
     question = _extract_input_value("student_question", payload)
     uploaded = get_uploaded_files()
     reply = generate_ai_teacher_reply(question, uploaded) if question else ""
     if request.headers.get("X-Requested-With") == "XMLHttpRequest" or request.is_json:
-        return jsonify({"reply": reply})
+        return jsonify({"reply": reply, "quota": get_quota_status()})
     return render_dashboard(
         active_module="teacher", asked_question=question, ai_reply=reply
     )
@@ -3081,9 +3366,13 @@ def words_meanings_page():
 
 @app.route("/api/words-meanings", methods=["POST"])
 def api_words_meanings():
+    if get_quota_status()["stopped"]:
+        return _quota_stopped_response()
     payload = request.get_json(silent=True) or {}
     word = _extract_input_value("word", payload)
-    return jsonify(build_word_meaning_payload(word))
+    out = build_word_meaning_payload(word)
+    out["quota"] = get_quota_status()
+    return jsonify(out)
 
 
 @app.route("/grammar/<slug>")
@@ -3110,18 +3399,25 @@ def grammar_detail_page(slug):
 
 @app.route("/api/make-sentences", methods=["POST"])
 def api_make_sentences():
+    if get_quota_status()["stopped"]:
+        return _quota_stopped_response()
     payload = request.get_json(silent=True) or {}
     word = _extract_input_value("word", payload)
-    return jsonify({"sentences": generate_five_level_sentences(word)})
+    return jsonify({
+        "sentences": generate_five_level_sentences(word, allow_ai=True),
+        "quota": get_quota_status(),
+    })
 
 
 @app.route("/api/word-relation", methods=["POST"])
 def api_word_relation():
+    if get_quota_status()["stopped"]:
+        return _quota_stopped_response()
     payload = request.get_json(silent=True) or {}
     word = _extract_input_value("word", payload)
     mode = (_extract_input_value("mode", payload) or "similar").lower()
-    matches = get_five_word_matches(word, mode)
-    return jsonify({"answers": matches})
+    matches = get_five_word_matches(word, mode, allow_ai=True)
+    return jsonify({"answers": matches, "quota": get_quota_status()})
 
 
 @app.route("/translate/<direction>")
@@ -3140,7 +3436,7 @@ def api_translate():
     text = _extract_input_value("text", payload)
     direction = _extract_input_value("direction", payload) or "en-to-ur"
     translated = translate_text_live(text, direction)
-    return jsonify({"translation": translated})
+    return jsonify({"translation": translated, "quota": get_quota_status()})
 
 
 @app.errorhandler(413)
