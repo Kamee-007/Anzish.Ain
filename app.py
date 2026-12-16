@@ -2675,18 +2675,13 @@ def _build_structured_gk_response(topic_query, wiki_raw):
     intro = " ".join(sentences[:2]) if sentences else (
         f"{clean_title} is an important general knowledge topic."
     )
-    extra_point = sentences[2] if len(sentences) > 2 else (
+   extra_point = sentences[2] if len(sentences) > 2 else (
         f"Studying {clean_title} builds strong awareness of history, science, and world affairs."
     )
     return (
-        f"{clean_title} — Detailed Overview\n\n"
-        f"1. Introduction:\n"
-        f"{intro}\n\n"
-        f"2. Key Details:\n"
-        f"• {extra_point}\n"
-        f"• Topic Focus: {clean_title}\n\n"
-        f"3. Summary:\n"
-        f"{clean_title} plays an important role in general knowledge and learning."
+        f"AI Tutor Notice for '{clean_title}':\n\n"
+        f"Live AI response is currently unavailable (temporary high demand or server busy). "
+        f"Please wait 3–5 seconds and click 'Click for AI Essay / Answer' again."
     )
 
 
