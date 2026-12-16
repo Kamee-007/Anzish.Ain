@@ -48,7 +48,7 @@ ALLOWED_PDF_EXTENSIONS = {".pdf"}
 # ==============================================================================
 # FREE AI QUOTA + AUTOMATIC STOP CONFIGURATION
 # ==============================================================================
-GEMINI_MODEL = (os.environ.get("GEMINI_MODEL") or "gemini-2.5-flash-lite").strip()
+GEMINI_MODEL = (os.environ.get("GEMINI_MODEL") or "gemini-3.5-flash-lite").strip()
 FREE_DAILY_LIMIT = max(1, int(os.environ.get("FREE_DAILY_LIMIT", "120")))
 _QUOTA_LOCK = threading.Lock()
 _QUOTA_STATE = {
