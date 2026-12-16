@@ -186,7 +186,7 @@ def _call_gemini_text(prompt, system_instruction=None, pdf_path=None):
             "model": model_name,
             "contents": contents if len(contents) > 1 else prompt,
         }
-      if config is not None:
+        if config is not None:
             kwargs["config"] = config
 
         try:
