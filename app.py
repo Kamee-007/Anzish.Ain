@@ -157,40 +157,48 @@ def _call_gemini_text(prompt, system_instruction=None, pdf_path=None):
     if not allowed:
         return "", {"stopped": True, "ai_configured": True, "quota": q_after}
 
-    try:
-        contents = []
-        if pdf_path and genai_types is not None and os.path.isfile(pdf_path):
-            with open(pdf_path, "rb") as f:
-                pdf_bytes = f.read()
-            contents.append(
-                genai_types.Part.from_bytes(
-                    data=pdf_bytes,
-                    mime_type="application/pdf",
-                )
+    contents = []
+    if pdf_path and genai_types is not None and os.path.isfile(pdf_path):
+        with open(pdf_path, "rb") as f:
+            pdf_bytes = f.read()
+        contents.append(
+            genai_types.Part.from_bytes(
+                data=pdf_bytes,
+                mime_type="application/pdf",
             )
-        contents.append(prompt)
+        )
+    contents.append(prompt)
 
-        config = None
-        if system_instruction and genai_types is not None:
-            config = genai_types.GenerateContentConfig(
-                system_instruction=system_instruction,
-                temperature=0.5,
-            )
+    config = None
+    if system_instruction and genai_types is not None:
+        config = genai_types.GenerateContentConfig(
+            system_instruction=system_instruction,
+            temperature=0.5,
+        )
 
-        kwargs = {
-            "model": GEMINI_MODEL,
-            "contents": contents if len(contents) > 1 else prompt,
-        }
-        if config is not None:
-            kwargs["config"] = config
+    kwargs = {
+        "model": GEMINI_MODEL,
+        "contents": contents if len(contents) > 1 else prompt,
+    }
+    if config is not None:
+        kwargs["config"] = config
 
-        resp = _GEMINI_CLIENT.models.generate_content(**kwargs)
-        text = (getattr(resp, "text", None) or "").strip()
-        if not text:
-            refund_free_quota()
-            app.logger.warning("Gemini returned empty response for model %s", GEMINI_MODEL)
-            return "", {"stopped": False, "ai_configured": True, "quota": get_quota_status()}
-        return text, {"stopped": False, "ai_configured": True, "quota": get_quota_status()}
+    for attempt in range(2):
+        try:
+            resp = _GEMINI_CLIENT.models.generate_content(**kwargs)
+            text = (getattr(resp, "text", None) or "").strip()
+            if text:
+                return text, {"stopped": False, "ai_configured": True, "quota": get_quota_status()}
+        except Exception as exc:
+            err_str = str(exc)
+            app.logger.error("Gemini API call failed (%s, attempt %d): %s", GEMINI_MODEL, attempt + 1, exc)
+            if "503" in err_str and attempt == 0:
+                time.sleep(1.5)
+                continue
+            break
+
+    refund_free_quota()
+    return "", {"stopped": False, "ai_configured": True, "quota": get_quota_status()}
     except Exception as exc:
         refund_free_quota()
         app.logger.error("Gemini API call failed (%s): %s", GEMINI_MODEL, exc)

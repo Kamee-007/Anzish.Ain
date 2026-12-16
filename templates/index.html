@@ -5097,20 +5097,11 @@
 
         function buildStructuredEssayFallback(question) {
             const q = question.trim();
-            const low = q.toLowerCase();
-            if (low.includes("quaid") || low.includes("jinnah")) {
-                return (
-                    "ESSAY: QUAID-E-AZAM MUHAMMAD ALI JINNAH\n\n" +
-                    "1. Introduction:\n" +
-                    "Quaid-e-Azam Muhammad Ali Jinnah is the founder of Pakistan and one of the greatest leaders of the 20th century. He was born on 25th December 1876 in Karachi.\n\n" +
-                    "2. Education & Career:\n" +
-                    "He received his early education in Karachi and later went to England to study law at Lincoln's Inn. At a young age, he became one of the most successful barristers in Bombay.\n\n" +
-                    "3. Struggle for Pakistan:\n" +
-                    "Quaid-e-Azam united the Muslims of the subcontinent under the banner of the All-India Muslim League. Through his honesty, determination, and peaceful constitutional struggle, Pakistan came into being on 14th August 1947.\n\n" +
-                    "4. Golden Principles & Conclusion:\n" +
-                    "He became the first Governor-General of Pakistan and gave the nation the golden motto: 'Unity, Faith, and Discipline.' He passed away on 11th September 1948, and the nation remembers him with deep love and respect."
-                );
-            }
+            return (
+                `AI Tutor Notice for "${q}":\n\n` +
+                `Google AI server is currently busy (temporary 503 high demand). Please wait 3–5 seconds and click "Click for AI Essay / Answer" again to get the full AI essay with headings.`
+            );
+        }
             return (
                 `DETAILED AI OVERVIEW & ESSAY: ${q.toUpperCase()}\n\n` +
                 `1. Introduction:\n` +
