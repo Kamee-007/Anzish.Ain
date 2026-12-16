@@ -149,7 +149,7 @@ def _quota_stopped_response():
 
 
 def _call_gemini_text(prompt, system_instruction=None, pdf_path=None):
-    """Call Gemini API only when configured and within daily free limit."""
+    """Call Gemini API with automatic fallback model on 503 high demand."""
     if not _GEMINI_CLIENT:
         return "", {"stopped": False, "ai_configured": False, "quota": get_quota_status()}
 
@@ -176,26 +176,27 @@ def _call_gemini_text(prompt, system_instruction=None, pdf_path=None):
             temperature=0.5,
         )
 
-    kwargs = {
-        "model": GEMINI_MODEL,
-        "contents": contents if len(contents) > 1 else prompt,
-    }
-    if config is not None:
-        kwargs["config"] = config
+    fallback_model = os.environ.get("GEMINI_FALLBACK_MODEL", "gemini-2.5-flash").strip()
+    models_to_try = [GEMINI_MODEL]
+    if fallback_model and fallback_model != GEMINI_MODEL:
+        models_to_try.append(fallback_model)
 
-    for attempt in range(2):
+    for model_name in models_to_try:
+        kwargs = {
+            "model": model_name,
+            "contents": contents if len(contents) > 1 else prompt,
+        }
+        if config is not None:
+            kwargs["config"] = config
+
         try:
             resp = _GEMINI_CLIENT.models.generate_content(**kwargs)
             text = (getattr(resp, "text", None) or "").strip()
             if text:
                 return text, {"stopped": False, "ai_configured": True, "quota": get_quota_status()}
         except Exception as exc:
-            err_str = str(exc)
-            app.logger.error("Gemini API call failed (%s, attempt %d): %s", GEMINI_MODEL, attempt + 1, exc)
-            if "503" in err_str and attempt == 0:
-                time.sleep(1.5)
-                continue
-            break
+            app.logger.error("Gemini API call failed (%s): %s", model_name, exc)
+            continue
 
     refund_free_quota()
     return "", {"stopped": False, "ai_configured": True, "quota": get_quota_status()}
