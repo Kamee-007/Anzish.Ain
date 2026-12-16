@@ -46,48 +46,15 @@ ALLOWED_IMAGE_EXTENSIONS = {
 ALLOWED_PDF_EXTENSIONS = {".pdf"}
 
 # ==============================================================================
-# FREE AI QUOTA + AUTOMATIC STOP CONFIGURATION (PERSISTENT PER DAY)
+# FREE AI QUOTA + AUTOMATIC STOP CONFIGURATION
 # ==============================================================================
 GEMINI_MODEL = (os.environ.get("GEMINI_MODEL") or "gemini-2.5-flash-lite").strip()
 FREE_DAILY_LIMIT = max(1, int(os.environ.get("FREE_DAILY_LIMIT", "120")))
-QUOTA_STATE_FILE = os.path.join(UPLOAD_FOLDER, "quota_state.json")
 _QUOTA_LOCK = threading.Lock()
-
-
-def _today_utc_str():
-    return datetime.now(timezone.utc).strftime("%Y-%m-%d")
-
-
-def _load_quota_state_locked():
-    today = _today_utc_str()
-    state = {"day": today, "used": 0}
-    try:
-        if os.path.isfile(QUOTA_STATE_FILE):
-            with open(QUOTA_STATE_FILE, "r", encoding="utf-8") as f:
-                raw = json.load(f)
-            if isinstance(raw, dict):
-                saved_day = str(raw.get("day") or "")
-                saved_used = int(raw.get("used") or 0)
-                if saved_day == today and saved_used >= 0:
-                    state = {"day": today, "used": saved_used}
-                elif saved_day != today:
-                    _save_quota_state_locked(state)
-    except Exception:
-        state = {"day": today, "used": 0}
-    return state
-
-
-def _save_quota_state_locked(state):
-    try:
-        tmp_path = f"{QUOTA_STATE_FILE}.tmp"
-        with open(tmp_path, "w", encoding="utf-8") as f:
-            json.dump(state, f)
-        os.replace(tmp_path, QUOTA_STATE_FILE)
-    except Exception:
-        pass
-
-
-_QUOTA_STATE = _load_quota_state_locked()
+_QUOTA_STATE = {
+    "day": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+    "used": 0,
+}
 
 _GEMINI_API_KEY = (os.environ.get("GEMINI_API_KEY") or "").strip()
 _GEMINI_CLIENT = None
@@ -99,17 +66,16 @@ if _GEMINI_API_KEY and genai is not None:
 
 
 def _refresh_quota_day_locked():
-    global _QUOTA_STATE
-    today = _today_utc_str()
-    if _QUOTA_STATE.get("day") != today:
-        _QUOTA_STATE = {"day": today, "used": 0}
-        _save_quota_state_locked(_QUOTA_STATE)
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    if _QUOTA_STATE["day"] != today:
+        _QUOTA_STATE["day"] = today
+        _QUOTA_STATE["used"] = 0
 
 
 def get_quota_status():
     with _QUOTA_LOCK:
         _refresh_quota_day_locked()
-        used = int(_QUOTA_STATE.get("used") or 0)
+        used = _QUOTA_STATE["used"]
         limit = FREE_DAILY_LIMIT
         remaining = max(0, limit - used)
         return {
@@ -127,20 +93,18 @@ def consume_free_quota():
     """Atomically reserve 1 free AI request; returns (allowed, status_dict)."""
     with _QUOTA_LOCK:
         _refresh_quota_day_locked()
-        used = int(_QUOTA_STATE.get("used") or 0)
-        if used >= FREE_DAILY_LIMIT:
+        if _QUOTA_STATE["used"] >= FREE_DAILY_LIMIT:
             return False, {
                 "day": _QUOTA_STATE["day"],
-                "used": used,
+                "used": _QUOTA_STATE["used"],
                 "limit": FREE_DAILY_LIMIT,
                 "remaining": 0,
                 "stopped": True,
                 "ai_configured": bool(_GEMINI_CLIENT),
                 "model": GEMINI_MODEL,
             }
-        used += 1
-        _QUOTA_STATE["used"] = used
-        _save_quota_state_locked(_QUOTA_STATE)
+        _QUOTA_STATE["used"] += 1
+        used = _QUOTA_STATE["used"]
         return True, {
             "day": _QUOTA_STATE["day"],
             "used": used,
@@ -156,10 +120,8 @@ def refund_free_quota():
     """Refund 1 unit if a call failed before completing."""
     with _QUOTA_LOCK:
         _refresh_quota_day_locked()
-        used = int(_QUOTA_STATE.get("used") or 0)
-        if used > 0:
-            _QUOTA_STATE["used"] = used - 1
-            _save_quota_state_locked(_QUOTA_STATE)
+        if _QUOTA_STATE["used"] > 0:
+            _QUOTA_STATE["used"] -= 1
 
 
 def _quota_stopped_response():
@@ -1962,16 +1924,14 @@ def get_uploaded_files():
         return []
     files = []
     for f in sorted(os.listdir(UPLOAD_FOLDER)):
-        if f == os.path.basename(QUOTA_STATE_FILE):
-            continue
         path = _safe_file_path(f)
         if path and os.path.isfile(path):
             files.append(f)
     return files
 
 
-def get_current_session_uploads():
-    current_files = session.get("just_uploaded", [])
+def pop_current_session_uploads():
+    current_files = session.pop("just_uploaded", [])
     if not isinstance(current_files, list):
         return []
     valid_files = []
@@ -2242,7 +2202,7 @@ def _fetch_nltk_wordnet_words(word, is_opposite=False):
         return []
 
 
-def get_five_word_matches(word, mode, allow_ai=True):
+def get_five_word_matches(word, mode):
     w = (word or "").strip().lower()
     if not w:
         return ["", "", "", "", ""]
@@ -2256,7 +2216,7 @@ def get_five_word_matches(word, mode, allow_ai=True):
             if item.lower() != w and item not in results:
                 results.append(item)
 
-    if len(results) < 5 and allow_ai:
+    if len(results) < 5:
         relation_label = "opposite words (antonyms)" if is_opposite else "similar words (synonyms)"
         ai_words, _ = _call_gemini_text(
             f"Give 5 single English {relation_label} for the word '{w}'. "
@@ -2290,24 +2250,23 @@ def get_five_word_matches(word, mode, allow_ai=True):
     return results[:5]
 
 
-def generate_five_level_sentences(word, allow_ai=True):
+def generate_five_level_sentences(word):
     w = (word or "").strip()
     if not w:
         return ["", "", "", "", ""]
 
-    if allow_ai:
-        ai_out, _ = _call_gemini_text(
-            f"Write 5 natural English sentences using '{w}', one per line, graded from easy to advanced. No numbering or extra text.",
-            system_instruction="You are an English grammar teacher.",
-        )
-        if ai_out:
-            lines = [
-                re.sub(r"^\s*[\d\-\*\•\)\.]+\s*", "", ln).strip()
-                for ln in ai_out.splitlines()
-                if ln.strip()
-            ]
-            if len(lines) >= 5:
-                return lines[:5]
+    ai_out, _ = _call_gemini_text(
+        f"Write 5 natural English sentences using '{w}', one per line, graded from easy to advanced. No numbering or extra text.",
+        system_instruction="You are an English grammar teacher.",
+    )
+    if ai_out:
+        lines = [
+            re.sub(r"^\s*[\d\-\*\•\)\.]+\s*", "", ln).strip()
+            for ln in ai_out.splitlines()
+            if ln.strip()
+        ]
+        if len(lines) >= 5:
+            return lines[:5]
 
     low = w.lower()
     if low in {"sun", "moon", "sky", "rain", "tree", "water", "book", "school"}:
@@ -2349,7 +2308,6 @@ def build_word_meaning_payload(word):
         else EN_TO_UR_WORDS.get(low, "")
     )
 
-    # Single combined Gemini call for meaning + similar + opposite + sentences
     if (not meaning_en or not meaning_ur) and _GEMINI_CLIENT and not get_quota_status()["stopped"]:
         ai_json_raw, _ = _call_gemini_text(
             f"For the word '{clean}', return ONLY a valid JSON object with keys: "
@@ -2415,8 +2373,8 @@ def build_word_meaning_payload(word):
     if not meaning_ur:
         meaning_ur = f"'{clean}' کا مفہوم"
 
-    sim_list = get_five_word_matches(low, "synonymous", allow_ai=False)
-    opp_list = get_five_word_matches(low, "antonymous", allow_ai=False)
+    sim_list = get_five_word_matches(low, "synonymous")
+    opp_list = get_five_word_matches(low, "antonymous")
 
     sim_fallbacks = ["alike", "comparable", "equivalent", "related", "matching"]
     opp_fallbacks = ["contrary", "opposite sense", "reverse", "unlike", "antonym"]
@@ -2432,7 +2390,7 @@ def build_word_meaning_payload(word):
         "meaning_ur": meaning_ur,
         "similar": sim_list[:5],
         "opposite": opp_list[:5],
-        "sentences": generate_five_level_sentences(clean, allow_ai=False),
+        "sentences": generate_five_level_sentences(clean),
     }
 
 
@@ -2944,12 +2902,6 @@ def render_dashboard(
     asked_question="",
     ai_reply=None,
 ):
-    session_uploads = get_current_session_uploads()
-    if not session_uploads:
-        active_f = get_active_upload_file(get_uploaded_files())
-        if active_f:
-            session_uploads = [active_f]
-
     return render_template(
         "index.html",
         active_module=active_module,
@@ -2981,7 +2933,7 @@ def render_dashboard(
         selected_formula=selected_formula,
         translation_dir=translation_dir,
         children=children,
-        uploaded_files=session_uploads,
+        uploaded_files=pop_current_session_uploads(),
         listening=LISTENING_PROMPT,
         listening_source_text=listening_source_text,
         listening_result=listening_result,
@@ -3404,7 +3356,7 @@ def api_make_sentences():
     payload = request.get_json(silent=True) or {}
     word = _extract_input_value("word", payload)
     return jsonify({
-        "sentences": generate_five_level_sentences(word, allow_ai=True),
+        "sentences": generate_five_level_sentences(word),
         "quota": get_quota_status(),
     })
 
@@ -3416,7 +3368,7 @@ def api_word_relation():
     payload = request.get_json(silent=True) or {}
     word = _extract_input_value("word", payload)
     mode = (_extract_input_value("mode", payload) or "similar").lower()
-    matches = get_five_word_matches(word, mode, allow_ai=True)
+    matches = get_five_word_matches(word, mode)
     return jsonify({"answers": matches, "quota": get_quota_status()})
 
 
