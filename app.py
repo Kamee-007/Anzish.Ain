@@ -2315,13 +2315,13 @@ def build_word_meaning_payload(word):
         else EN_TO_UR_WORDS.get(low, "")
     )
 
-    if (not meaning_en or not meaning_ur) and _GEMINI_CLIENT and not get_quota_status()["stopped"]:
+    if _GEMINI_CLIENT and not get_quota_status()["stopped"]:
         ai_json_raw, _ = _call_gemini_text(
             f"For the word '{clean}', return ONLY a valid JSON object with keys: "
             '"meaning_en" (short simple English definition), '
             '"meaning_ur" (clear Urdu meaning/translation), '
-            '"similar" (list of 5 similar English words), '
-            '"opposite" (list of 5 opposite English words), '
+            '"similar" (list of 5 single English synonyms), '
+            '"opposite" (list of 5 single English antonyms), '
             '"sentences" (list of 5 grammatically correct English example sentences from easy to advanced).',
             system_instruction="Output strictly valid JSON without markdown code fences.",
         )
@@ -2347,12 +2347,14 @@ def build_word_meaning_payload(word):
                         for x in (parsed.get("sentences") or [])
                         if str(x).strip()
                     ][:5]
+
                     while len(sim_val) < 5:
                         sim_val.append(f"related to {low}")
                     while len(opp_val) < 5:
                         opp_val.append(f"opposite of {low}")
                     while len(sent_val) < 5:
                         sent_val.append(f"I can use '{clean}' correctly in a sentence.")
+
                     return {
                         "word": clean,
                         "meaning_en": en_val or meaning_en or f"A word with the sense of '{clean}'.",
@@ -2364,32 +2366,55 @@ def build_word_meaning_payload(word):
             except Exception as exc:
                 app.logger.warning("Failed to parse Gemini JSON for word '%s': %s", clean, exc)
 
+    # Agar AI 503/429 ki wajah se na chale toh extra AI calls kiye baghair fast local/dictionary fallback
     if not meaning_ur and clean:
         translated_ur = translate_text_live(clean, "en-to-ur")
         if translated_ur and translated_ur.lower() != low:
             meaning_ur = translated_ur
 
     if not meaning_en:
-        wiki_short = _fetch_wikipedia_summary(clean)
-        if wiki_short:
-            first_line = wiki_short.splitlines()[-1].lstrip("• ").strip()
-            meaning_en = first_line[:220]
-        else:
-            meaning_en = f"A word or expression with the sense of '{clean}'."
+        meaning_en = f"A word or expression with the sense of '{clean}'."
 
     if not meaning_ur:
         meaning_ur = f"'{clean}' کا مفہوم"
 
-    sim_list = get_five_word_matches(low, "synonymous")
-    opp_list = get_five_word_matches(low, "antonymous")
+    sim_list = []
+    opp_list = []
+    if bank_entry:
+        sim_list = list(bank_entry.get("syn") or [])[:5]
+        opp_list = list(bank_entry.get("ant") or [])[:5]
 
     sim_fallbacks = ["alike", "comparable", "equivalent", "related", "matching"]
     opp_fallbacks = ["contrary", "opposite sense", "reverse", "unlike", "antonym"]
     for i in range(5):
-        if not sim_list[i]:
-            sim_list[i] = f"{sim_fallbacks[i]} to {low}"
-        if not opp_list[i]:
-            opp_list[i] = f"{opp_fallbacks[i]} of {low}"
+        if i >= len(sim_list) or not sim_list[i]:
+            if i < len(sim_list):
+                sim_list[i] = f"{sim_fallbacks[i]} to {low}"
+            else:
+                sim_list.append(f"{sim_fallbacks[i]} to {low}")
+        if i >= len(opp_list) or not opp_list[i]:
+            if i < len(opp_list):
+                opp_list[i] = f"{opp_fallbacks[i]} of {low}"
+            else:
+                opp_list.append(f"{opp_fallbacks[i]} of {low}")
+
+    low_clean = clean.lower()
+    if low_clean in {"sun", "moon", "sky", "rain", "tree", "water", "book", "school"}:
+        fallback_sentences = [
+            f"I see the {low_clean} today.",
+            f"The {low_clean} looks bright in the morning.",
+            f"Every student learns about the {low_clean} in class.",
+            f"When the {low_clean} appears, the whole scene changes.",
+            f"Observing the {low_clean} carefully helps us understand nature better.",
+        ]
+    else:
+        fallback_sentences = [
+            f"The word '{clean}' is easy to learn.",
+            f"She shared a helpful example with '{clean}' in class today.",
+            f"We practiced using '{clean}' during our English grammar lesson.",
+            f"Using '{clean}' in the right context makes your sentence clear.",
+            f"Practicing '{clean}' in daily conversation improves both grammar and fluency.",
+        ]
 
     return {
         "word": clean,
@@ -2397,7 +2422,7 @@ def build_word_meaning_payload(word):
         "meaning_ur": meaning_ur,
         "similar": sim_list[:5],
         "opposite": opp_list[:5],
-        "sentences": generate_five_level_sentences(clean),
+        "sentences": fallback_sentences[:5],
     }
 
 
