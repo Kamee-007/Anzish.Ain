@@ -31,6 +31,24 @@
             line-height: 2.15;
             font-size: 21px;
         }
+        .gk-urdu-line {
+            font-family: 'Jameel Noori Nastaleeq', 'Noori Nastaleeq', 'Noto Nastaliq Urdu', serif !important;
+            direction: rtl;
+            text-align: right;
+            font-size: 23px;
+            line-height: 2.15;
+            color: #ffe082;
+            margin: 4px 0;
+        }
+        .gk-english-line {
+            font-family: Arial, 'Calibri', 'Segoe UI', sans-serif;
+            direction: ltr;
+            text-align: left;
+            font-size: 17px;
+            line-height: 1.65;
+            color: #ffffff;
+            margin: 3px 0;
+        }
         body {
             font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
             background: linear-gradient(135deg, #c2185b 0%, #f48fb1 100%);
@@ -5114,6 +5132,35 @@
             );
         }
 
+        function formatAiReplyWithMixedFonts(rawText) {
+            const box = document.getElementById("aiReplyText");
+            if (!box) return;
+            box.innerHTML = "";
+            const lines = (rawText || "").split("\n");
+            const urduRegex = /[\u0600-\u06FF]/;
+
+            lines.forEach(line => {
+                const trimmed = line.trim();
+                if (!trimmed) {
+                    const spacer = document.createElement("div");
+                    spacer.style.height = "8px";
+                    box.appendChild(spacer);
+                    return;
+                }
+                const div = document.createElement("div");
+                div.textContent = line;
+                if (urduRegex.test(line)) {
+                    div.className = "gk-urdu-line urdu-nastaliq-text";
+                    div.setAttribute("dir", "rtl");
+                    div.setAttribute("lang", "ur");
+                } else {
+                    div.className = "gk-english-line";
+                    div.setAttribute("dir", "ltr");
+                }
+                box.appendChild(div);
+            });
+        }
+
         const askTeacherForm = document.getElementById("askTeacherForm");
         if (askTeacherForm) {
             askTeacherForm.addEventListener("submit", async function (e) {
@@ -5149,12 +5196,12 @@
 
                     if (res.ok) {
                         const data = await res.json();
-                        replyText.textContent = data.ai_reply || buildStructuredEssayFallback(question);
+                        formatAiReplyWithMixedFonts(data.ai_reply || buildStructuredEssayFallback(question));
                     } else {
-                        replyText.textContent = buildStructuredEssayFallback(question);
+                        formatAiReplyWithMixedFonts(buildStructuredEssayFallback(question));
                     }
                 } catch (err) {
-                    replyText.textContent = buildStructuredEssayFallback(question);
+                    formatAiReplyWithMixedFonts(buildStructuredEssayFallback(question));
                 } finally {
                     btnEl.disabled = false;
                     btnEl.textContent = "Click for AI Essay / Answer";
