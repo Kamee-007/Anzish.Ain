@@ -2668,14 +2668,14 @@ def _build_structured_gk_response(topic_query, wiki_raw):
     clean_title = topic_query.title()
     body_text = re.sub(r"^[^:]+:\s*•\s*", "", wiki_raw or "").strip()
     sentences = [
-        s.strip()
+       s.strip()
         for s in re.split(r"(?<=[.!?])\s+", body_text)
         if len(s.strip()) > 8
     ]
     intro = " ".join(sentences[:2]) if sentences else (
         f"{clean_title} is an important general knowledge topic."
     )
-   extra_point = sentences[2] if len(sentences) > 2 else (
+    extra_point = sentences[2] if len(sentences) > 2 else (
         f"Studying {clean_title} builds strong awareness of history, science, and world affairs."
     )
     return (
@@ -2683,7 +2683,6 @@ def _build_structured_gk_response(topic_query, wiki_raw):
         f"Live AI response is currently unavailable (temporary high demand or server busy). "
         f"Please wait 3–5 seconds and click 'Click for AI Essay / Answer' again."
     )
-
 
 def generate_ai_teacher_reply(question, uploaded_files):
     q = (question or "").strip()
