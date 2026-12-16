@@ -61,8 +61,13 @@ _GEMINI_CLIENT = None
 if _GEMINI_API_KEY and genai is not None:
     try:
         _GEMINI_CLIENT = genai.Client(api_key=_GEMINI_API_KEY)
-    except Exception:
+    except Exception as exc:
+        app.logger.error("Failed to initialize Gemini client: %s", exc)
         _GEMINI_CLIENT = None
+elif not _GEMINI_API_KEY:
+    app.logger.warning("GEMINI_API_KEY is not set in environment variables.")
+elif genai is None:
+    app.logger.warning("google-genai SDK is not installed.")
 
 
 def _refresh_quota_day_locked():
@@ -183,10 +188,12 @@ def _call_gemini_text(prompt, system_instruction=None, pdf_path=None):
         text = (getattr(resp, "text", None) or "").strip()
         if not text:
             refund_free_quota()
+            app.logger.warning("Gemini returned empty response for model %s", GEMINI_MODEL)
             return "", {"stopped": False, "ai_configured": True, "quota": get_quota_status()}
         return text, {"stopped": False, "ai_configured": True, "quota": get_quota_status()}
-    except Exception:
+    except Exception as exc:
         refund_free_quota()
+        app.logger.error("Gemini API call failed (%s): %s", GEMINI_MODEL, exc)
         return "", {"stopped": False, "ai_configured": True, "quota": get_quota_status()}
 
 
@@ -2256,7 +2263,7 @@ def generate_five_level_sentences(word):
         return ["", "", "", "", ""]
 
     ai_out, _ = _call_gemini_text(
-        f"Write 5 natural English sentences using '{w}', one per line, graded from easy to advanced. No numbering or extra text.",
+        f"Write 5 grammatically correct, natural English sentences using '{w}', one per line, graded from easy to advanced. No numbering or extra text.",
         system_instruction="You are an English grammar teacher.",
     )
     if ai_out:
@@ -2279,11 +2286,11 @@ def generate_five_level_sentences(word):
         ]
 
     return [
-        f"I like {w}.",
-        f"She shared a new idea about {w} today.",
-        f"We practiced using {w} during our English lesson.",
-        f"Choosing the right moment for {w} makes your message clearer.",
-        f"Using {w} naturally in daily speech improves both confidence and fluency.",
+        f"The word '{w}' is easy to learn.",
+        f"She shared a helpful example with '{w}' in class today.",
+        f"We practiced using '{w}' during our English grammar lesson.",
+        f"Using '{w}' in the right context makes your sentence clear.",
+        f"Practicing '{w}' in daily conversation improves both grammar and fluency.",
     ]
 
 
@@ -2312,10 +2319,10 @@ def build_word_meaning_payload(word):
         ai_json_raw, _ = _call_gemini_text(
             f"For the word '{clean}', return ONLY a valid JSON object with keys: "
             '"meaning_en" (short simple English definition), '
-            '"meaning_ur" (Urdu meaning), '
+            '"meaning_ur" (clear Urdu meaning/translation), '
             '"similar" (list of 5 similar English words), '
             '"opposite" (list of 5 opposite English words), '
-            '"sentences" (list of 5 English example sentences from easy to advanced).',
+            '"sentences" (list of 5 grammatically correct English example sentences from easy to advanced).',
             system_instruction="Output strictly valid JSON without markdown code fences.",
         )
         if ai_json_raw:
@@ -2345,7 +2352,7 @@ def build_word_meaning_payload(word):
                     while len(opp_val) < 5:
                         opp_val.append(f"opposite of {low}")
                     while len(sent_val) < 5:
-                        sent_val.append(f"I can use {clean} in a sentence.")
+                        sent_val.append(f"I can use '{clean}' correctly in a sentence.")
                     return {
                         "word": clean,
                         "meaning_en": en_val or meaning_en or f"A word with the sense of '{clean}'.",
@@ -2354,8 +2361,8 @@ def build_word_meaning_payload(word):
                         "opposite": opp_val,
                         "sentences": sent_val,
                     }
-            except Exception:
-                pass
+            except Exception as exc:
+                app.logger.warning("Failed to parse Gemini JSON for word '%s': %s", clean, exc)
 
     if not meaning_ur and clean:
         translated_ur = translate_text_live(clean, "en-to-ur")
