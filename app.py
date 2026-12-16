@@ -186,7 +186,7 @@ def _call_gemini_text(prompt, system_instruction=None, pdf_path=None):
             "model": model_name,
             "contents": contents if len(contents) > 1 else prompt,
         }
-        if config is not None:
+      if config is not None:
             kwargs["config"] = config
 
         try:
@@ -200,10 +200,6 @@ def _call_gemini_text(prompt, system_instruction=None, pdf_path=None):
 
     refund_free_quota()
     return "", {"stopped": False, "ai_configured": True, "quota": get_quota_status()}
-    except Exception as exc:
-        refund_free_quota()
-        app.logger.error("Gemini API call failed (%s): %s", GEMINI_MODEL, exc)
-        return "", {"stopped": False, "ai_configured": True, "quota": get_quota_status()}
 
 
 children = []
