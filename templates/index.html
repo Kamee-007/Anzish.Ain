@@ -9,9 +9,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         * {
-    font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
-    box-sizing: border-box;
-}
+            font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
+            box-sizing: border-box;
+        }
         html {
             scroll-behavior: smooth;
             font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
@@ -3129,7 +3129,6 @@
         </div>
         {% endif %}
     </div>
-
     <script>
         /* =========================================================================
            1. TABLES (1 TO 20) & TWO-BOX VIEW (1x1..1x10 LEFT, 1x11..1x20 RIGHT)
@@ -4558,7 +4557,6 @@
         }
 
         function buildFallbackNaturalSentences(w) {
-            const cap = w.charAt(0).toUpperCase() + w.slice(1);
             return [
                 `The teacher explained the word "${w}" in class today.`,
                 `Anzish used "${w}" correctly while writing her English homework.`,
@@ -4687,10 +4685,12 @@
                         a: String(speed * time)
                     });
                 } else {
-                    const n = 5 + (i % 30);
+                    const n1 = 10 + (i % 30);
+                    const n2 = n1 + 10;
+                    const n3 = n2 + 10;
                     PUZZLE_BANKS.medium.push({
-                        q: `The sum of two consecutive numbers is ${2 * n + 1}. What is the smaller number?`,
-                        a: String(n)
+                        q: `What is the average of ${n1}, ${n2}, and ${n3}?`,
+                        a: String(n2)
                     });
                 }
             }
@@ -4698,88 +4698,105 @@
             for (let i = 0; i < 300; i++) {
                 const t = i % 5;
                 if (t === 0) {
-                    const base = 2 + (i % 15);
+                    const n = 3 + (i % 15);
                     PUZZLE_BANKS.difficult.push({
-                        q: `Complete the series: ${base * base}, ${(base + 1) * (base + 1)}, ${(base + 2) * (base + 2)}, ${(base + 3) * (base + 3)}, ?`,
-                        a: String((base + 4) * (base + 4))
+                        q: `Pattern Puzzle: ${n} → ${n * n + 1}, ${n + 1} → ${(n + 1) * (n + 1) + 1}, ${n + 2} → ?`,
+                        a: String((n + 2) * (n + 2) + 1)
                     });
                 } else if (t === 1) {
-                    const son = 5 + (i % 14);
+                    const son = 6 + (i % 14);
                     const father = son * 4;
                     PUZZLE_BANKS.difficult.push({
-                        q: `A father is 4 times as old as his son. If the sum of their ages is ${father + son} years, what is the son's age?`,
+                        q: `A father is 4 times as old as his son. If the sum of their ages is ${father + son} years, how old is the son?`,
                         a: String(son)
                     });
                 } else if (t === 2) {
-                    const n = 3 + (i % 12);
+                    const b = 5 + (i % 18);
+                    const l = b + 4;
                     PUZZLE_BANKS.difficult.push({
-                        q: `Find the next term: ${n}, ${n * 2 + 1}, ${(n * 2 + 1) * 2 + 1}, ?`,
-                        a: String(((n * 2 + 1) * 2 + 1) * 2 + 1)
+                        q: `A rectangle's length is 4 cm more than its width. If its perimeter is ${2 * (l + b)} cm, find its width.`,
+                        a: String(b)
                     });
                 } else if (t === 3) {
-                    const pct = 10 + (i % 8) * 5;
-                    const total = 200 + (Math.floor(i / 5) % 10) * 100;
+                    const base = 2 + (i % 10);
                     PUZZLE_BANKS.difficult.push({
-                        q: `What is ${pct}% of ${total}?`,
-                        a: String((pct * total) / 100)
+                        q: `Find the next term: ${base * 1}, ${base * 3}, ${base * 6}, ${base * 10}, ?`,
+                        a: String(base * 15)
                     });
                 } else {
-                    const a = 3 + (i % 10);
-                    const b = 4 + (Math.floor(i / 5) % 10);
+                    const x = 4 + (i % 16);
                     PUZZLE_BANKS.difficult.push({
-                        q: `If A * B means (A × B) + A, find the value of ${a} * ${b}.`,
-                        a: String(a * b + a)
+                        q: `If 3(x + 2) = ${3 * (x + 2)}, what is the value of x²?`,
+                        a: String(x * x)
                     });
                 }
             }
 
             const wordAnalogies = [
-                ["Book : Read :: Pen : ?", "Write"],
-                ["Bird : Fly :: Fish : ?", "Swim"],
-                ["Day : Sun :: Night : ?", "Moon"],
-                ["Hot : Cold :: Up : ?", "Down"],
-                ["Doctor : Hospital :: Teacher : ?", "School"],
-                ["Hand : Glove :: Foot : ?", "Sock"],
-                ["Eye : See :: Ear : ?", "Hear"],
-                ["Ice : Cold :: Fire : ?", "Hot"],
-                ["Cow : Calf :: Cat : ?", "Kitten"],
-                ["Pakistan : Islamabad :: England : ?", "London"]
+                { q: "Book : Reading :: Fork : ?", a: "Eating" },
+                { q: "Bird : Fly :: Fish : ?", a: "Swim" },
+                { q: "Doctor : Hospital :: Teacher : ?", a: "School" },
+                { q: "Sun : Day :: Moon : ?", a: "Night" },
+                { q: "Hand : Glove :: Foot : ?", a: "Sock" },
+                { q: "Eye : See :: Ear : ?", a: "Hear" },
+                { q: "Pen : Write :: Knife : ?", a: "Cut" },
+                { q: "Pakistan : Islamabad :: Turkey : ?", a: "Ankara" },
+                { q: "Hot : Cold :: Light : ?", a: "Dark" },
+                { q: "Lion : Den :: Bird : ?", a: "Nest" }
             ];
-
             for (let i = 0; i < 300; i++) {
-                if (i % 3 === 0) {
-                    const pair = wordAnalogies[i % wordAnalogies.length];
-                    PUZZLE_BANKS.analogy.push({ q: pair[0], a: pair[1] });
-                } else if (i % 3 === 1) {
-                    const n = 2 + (i % 18);
-                    const m = 4 + (Math.floor(i / 3) % 15);
+                const t = i % 5;
+                if (t === 0) {
+                    const a = 2 + (i % 20);
+                    const b = 3 + (Math.floor(i / 5) % 15);
                     PUZZLE_BANKS.analogy.push({
-                        q: `${n} : ${n * n} :: ${m} : ?`,
-                        a: String(m * m)
+                        q: `${a} : ${a * a} :: ${b} : ?`,
+                        a: String(b * b)
+                    });
+                } else if (t === 1) {
+                    const a = 2 + (i % 12);
+                    const b = 3 + (Math.floor(i / 4) % 10);
+                    PUZZLE_BANKS.analogy.push({
+                        q: `${a} : ${a * a * a} :: ${b} : ?`,
+                        a: String(b * b * b)
+                    });
+                } else if (t === 2) {
+                    const a = 4 + (i % 25);
+                    const b = 6 + (Math.floor(i / 5) % 25);
+                    PUZZLE_BANKS.analogy.push({
+                        q: `${a} : ${a * 2 + 1} :: ${b} : ?`,
+                        a: String(b * 2 + 1)
+                    });
+                } else if (t === 3) {
+                    const a = 5 + (i % 30);
+                    const b = 8 + (Math.floor(i / 5) % 30);
+                    PUZZLE_BANKS.analogy.push({
+                        q: `${a} : ${a * 10} :: ${b} : ?`,
+                        a: String(b * 10)
                     });
                 } else {
-                    const n = 3 + (i % 20);
-                    const m = 5 + (Math.floor(i / 3) % 20);
-                    const k = 3 + (i % 7);
-                    PUZZLE_BANKS.analogy.push({
-                        q: `${n} : ${n * k} :: ${m} : ?`,
-                        a: String(m * k)
-                    });
+                    const item = wordAnalogies[i % wordAnalogies.length];
+                    PUZZLE_BANKS.analogy.push({ q: item.q, a: item.a });
                 }
             }
         }
 
-        function loadRandomPuzzlesSet() {
+        function loadRandomPuzzles() {
+            const qEasy = document.getElementById("puzzle-q-easy");
+            if (!qEasy) return;
             initPuzzleBanks();
+
             ["easy", "medium", "difficult", "analogy"].forEach(cat => {
-                const list = PUZZLE_BANKS[cat];
-                const idx = Math.floor(Math.random() * list.length);
-                CURRENT_PUZZLES[cat] = list[idx];
+                const bank = PUZZLE_BANKS[cat];
+                const idx = Math.floor(Math.random() * bank.length);
+                CURRENT_PUZZLES[cat] = bank[idx];
+
                 const qEl = document.getElementById("puzzle-q-" + cat);
                 const inEl = document.getElementById("puzzle-in-" + cat);
                 const fbEl = document.getElementById("puzzle-fb-" + cat);
                 const badgeEl = document.getElementById("badge-" + cat);
-                if (qEl) qEl.textContent = list[idx].q;
+
+                if (qEl) qEl.textContent = bank[idx].q;
                 if (inEl) inEl.value = "";
                 if (fbEl) fbEl.textContent = "";
                 if (badgeEl) badgeEl.textContent = `#${idx + 1} / 300`;
@@ -4787,58 +4804,305 @@
         }
 
         function checkPuzzleAnswer(cat) {
-            const cur = CURRENT_PUZZLES[cat];
+            const puzzle = CURRENT_PUZZLES[cat];
             const inEl = document.getElementById("puzzle-in-" + cat);
             const fbEl = document.getElementById("puzzle-fb-" + cat);
-            if (!cur || !inEl || !fbEl) return;
+            if (!puzzle || !inEl || !fbEl) return;
+
             const userVal = inEl.value.trim().toLowerCase();
-            const correctVal = String(cur.a).trim().toLowerCase();
+            const correctVal = puzzle.a.trim().toLowerCase();
             if (!userVal) {
                 fbEl.style.color = "#ffe082";
-                fbEl.textContent = "Pehle apna jawab likhein.";
+                fbEl.textContent = "Please enter your answer first.";
                 return;
             }
             if (userVal === correctVal) {
-                fbEl.style.color = "#ccff90";
-                fbEl.textContent = `✅ Correct! Answer = ${cur.a}`;
+                fbEl.style.color = "#00e676";
+                fbEl.textContent = `✔ Correct! Answer is ${puzzle.a}`;
             } else {
                 fbEl.style.color = "#ff8a80";
-                fbEl.textContent = `❌ Incorrect. Try again!`;
+                fbEl.textContent = `✘ Incorrect (Your answer: ${inEl.value.trim()}). Correct Answer: ${puzzle.a}`;
             }
         }
-
-        function clearCurrentPageFields() {
-            if (document.getElementById("puzzle-q-easy")) {
-                loadRandomPuzzlesSet();
-                return;
-            }
-            document.querySelectorAll(".math-clearable, .word-clearable").forEach(el => {
-                if (el.tagName === "INPUT" || el.tagName === "TEXTAREA") {
-                    el.value = "";
-                } else {
-                    el.textContent = "";
-                }
-            });
-            updateSingleRoughWork(`<div class="rw-placeholder">Numbers enter karein — yahan rough work nazar aayega.</div>`);
-            updateFractionRoughWork(`<div class="rw-placeholder">Fractions enter karein (e.g. 2/4, 3/8) — yahan rough work nazar aayega.</div>`);
-            const srcBox = document.getElementById("sourceTextBox");
-            const outBox = document.getElementById("translatedOutputBox");
-            if (srcBox) srcBox.value = "";
-            if (outBox) outBox.value = "";
-            const qIn = document.getElementById("studentQuestionInput");
-            const aiBox = document.getElementById("aiReplyBox");
-            if (qIn) qIn.value = "";
-            if (aiBox) aiBox.style.display = "none";
-        }
-
-        document.addEventListener("keydown", function (e) {
-            if (e.key === "Escape" || e.keyCode === 27) {
-                clearCurrentPageFields();
-            }
-        });
 
         /* =========================================================================
-           7. LIVE TRANSLATION & QUOTE SLIDER & GENERAL KNOWLEDGE ESSAY AI
+           7. QUOTE ROTATOR & ANZISH / AIN MORPH ANIMATION
+           ========================================================================= */
+        const EDU_QUOTES = [
+            { text: "Knowledge is power.", author: "— Francis Bacon", color: "#fff59d", glow: "rgba(255, 245, 157, 0.75)", boxBg: "linear-gradient(135deg, #4a148c 0%, #7b1fa2 55%, #ab47bc 100%)", boxBorder: "#ea80fc", boxGlow: "rgba(234, 128, 252, 0.55)" },
+            { text: "An investment in knowledge pays the best interest.", author: "— Benjamin Franklin", color: "#80d8ff", glow: "rgba(128, 216, 255, 0.75)", boxBg: "linear-gradient(135deg, #0d47a1 0%, #1565c0 55%, #0288d1 100%)", boxBorder: "#80d8ff", boxGlow: "rgba(128, 216, 255, 0.55)" },
+            { text: "Education is the most powerful weapon which you can use to change the world.", author: "— Nelson Mandela", color: "#ccff90", glow: "rgba(204, 255, 144, 0.75)", boxBg: "linear-gradient(135deg, #1b5e20 0%, #2e7d32 55%, #43a047 100%)", boxBorder: "#ccff90", boxGlow: "rgba(204, 255, 144, 0.55)" },
+            { text: "The roots of education are bitter, but the fruit is sweet.", author: "— Aristotle", color: "#ffd180", glow: "rgba(255, 209, 128, 0.75)", boxBg: "linear-gradient(135deg, #bf360c 0%, #e65100 55%, #f57c00 100%)", boxBorder: "#ffd180", boxGlow: "rgba(255, 209, 128, 0.55)" },
+            { text: "A child without education is like a bird without wings.", author: "— Tibetan Proverb", color: "#84ffff", glow: "rgba(132, 255, 255, 0.75)", boxBg: "linear-gradient(135deg, #004d40 0%, #00695c 55%, #00897b 100%)", boxBorder: "#84ffff", boxGlow: "rgba(132, 255, 255, 0.55)" },
+            { text: "Education is the key to unlocking the world.", author: "— Oprah Winfrey", color: "#ffe57f", glow: "rgba(255, 229, 127, 0.75)", boxBg: "linear-gradient(135deg, #880e4f 0%, #ad1457 55%, #d81b60 100%)", boxBorder: "#ff80ab", boxGlow: "rgba(255, 128, 171, 0.55)" },
+            { text: "The expert in anything was once a beginner.", author: "— Helen Hayes", color: "#b9f6ca", glow: "rgba(185, 246, 202, 0.75)", boxBg: "linear-gradient(135deg, #006064 0%, #00838f 55%, #00acc1 100%)", boxBorder: "#84ffff", boxGlow: "rgba(132, 255, 255, 0.55)" },
+            { text: "Learning is a treasure that will follow its owner everywhere.", author: "— Chinese Proverb", color: "#ffe082", glow: "rgba(255, 224, 130, 0.75)", boxBg: "linear-gradient(135deg, #311b92 0%, #4527a0 55%, #5e35b1 100%)", boxBorder: "#b388ff", boxGlow: "rgba(179, 136, 255, 0.55)" },
+            { text: "Think a hundred times before you take a decision, but once that decision is taken, stand by it as one man.", author: "— Quaid-e-Azam Muhammad Ali Jinnah", color: "#a7ffeb", glow: "rgba(167, 255, 235, 0.75)", boxBg: "linear-gradient(135deg, #1a237e 0%, #283593 55%, #3949ab 100%)", boxBorder: "#82b1ff", boxGlow: "rgba(130, 177, 255, 0.55)" },
+            { text: "Failure is a word unknown to me.", author: "— Quaid-e-Azam Muhammad Ali Jinnah", color: "#ff9e80", glow: "rgba(255, 158, 128, 0.75)", boxBg: "linear-gradient(135deg, #b71c1c 0%, #c62828 55%, #e53935 100%)", boxBorder: "#ff8a80", boxGlow: "rgba(255, 138, 128, 0.55)" },
+            { text: "With faith, discipline and selfless devotion to duty, there is nothing worthwhile that you cannot achieve.", author: "— Quaid-e-Azam Muhammad Ali Jinnah", color: "#fff59d", glow: "rgba(255, 245, 157, 0.75)", boxBg: "linear-gradient(135deg, #1b5e20 0%, #388e3c 55%, #4caf50 100%)", boxBorder: "#ccff90", boxGlow: "rgba(204, 255, 144, 0.55)" },
+            { text: "Rise above sectional interests and private ambitions... Pass from matter to spirit. Matter is diversity; spirit is light, life and unity.", author: "— Allama Muhammad Iqbal", color: "#80d8ff", glow: "rgba(128, 216, 255, 0.75)", boxBg: "linear-gradient(135deg, #01579b 0%, #0277bd 55%, #039be5 100%)", boxBorder: "#80d8ff", boxGlow: "rgba(128, 216, 255, 0.55)" },
+            { text: "People who have no hold over their process of thinking are likely to be ruined by liberty of thought.", author: "— Allama Muhammad Iqbal", color: "#f4ff81", glow: "rgba(244, 255, 129, 0.75)", boxBg: "linear-gradient(135deg, #4a148c 0%, #6a1b9a 55%, #8e24aa 100%)", boxBorder: "#ea80fc", boxGlow: "rgba(234, 128, 252, 0.55)" },
+            { text: "Be aware of your own worth, use all of your power to achieve it.", author: "— Allama Muhammad Iqbal", color: "#84ffff", glow: "rgba(132, 255, 255, 0.75)", boxBg: "linear-gradient(135deg, #004d40 0%, #00796b 55%, #009688 100%)", boxBorder: "#84ffff", boxGlow: "rgba(132, 255, 255, 0.55)" },
+            { text: "The ultimate aim of the ego is not to see something, but to be something.", author: "— Allama Muhammad Iqbal", color: "#ffd180", glow: "rgba(255, 209, 128, 0.75)", boxBg: "linear-gradient(135deg, #e65100 0%, #ef6c00 55%, #fb8c00 100%)", boxBorder: "#ffd180", boxGlow: "rgba(255, 209, 128, 0.55)" }
+        ];
+
+        (function initQuoteRotator() {
+            const slideEl = document.getElementById("quoteSlideText");
+            const authorEl = document.getElementById("quoteAuthorText");
+            const stageBox = document.getElementById("quoteStageBox");
+            if (!slideEl) return;
+
+            let index = 0;
+            function applyQuoteStyle(item) {
+                slideEl.style.setProperty("--quote-color", item.color);
+                slideEl.style.setProperty("--quote-glow", item.glow);
+                if (stageBox) {
+                    stageBox.style.setProperty("--box-bg", item.boxBg);
+                    stageBox.style.setProperty("--box-border", item.boxBorder);
+                    stageBox.style.setProperty("--box-glow", item.boxGlow);
+                }
+            }
+
+            const firstItem = EDU_QUOTES[index];
+            applyQuoteStyle(firstItem);
+            slideEl.textContent = firstItem.text;
+            if (authorEl) authorEl.textContent = firstItem.author;
+            requestAnimationFrame(() => slideEl.classList.add("is-visible"));
+
+            setInterval(() => {
+                slideEl.classList.remove("is-visible");
+                slideEl.classList.add("is-hiding");
+                if (authorEl) authorEl.style.opacity = "0";
+
+                setTimeout(() => {
+                    index = (index + 1) % EDU_QUOTES.length;
+                    const item = EDU_QUOTES[index];
+                    applyQuoteStyle(item);
+                    slideEl.textContent = item.text;
+                    if (authorEl) authorEl.textContent = item.author;
+                    slideEl.classList.remove("is-hiding");
+                    void slideEl.offsetWidth;
+                    slideEl.classList.add("is-visible");
+                    if (authorEl) authorEl.style.opacity = "1";
+                }, 460);
+            }, 3400);
+        })();
+
+        (function initAnzishAinContinuousMorph() {
+            const wordEl = document.getElementById("nameMorphWord");
+            if (!wordEl) return;
+            const words = ["ANZISH", "AIN"];
+            let idx = 0;
+
+            setInterval(() => {
+                wordEl.style.transition = "transform 0.42s ease-in, opacity 0.36s ease-in";
+                wordEl.style.transform = "scale(0.84) translateY(-6px)";
+                wordEl.style.opacity = "0";
+
+                setTimeout(() => {
+                    idx = (idx + 1) % words.length;
+                    wordEl.textContent = words[idx];
+                    wordEl.classList.toggle("is-ain", words[idx] === "AIN");
+                    wordEl.style.transition = "none";
+                    wordEl.style.transform = "scale(0.84) translateY(6px)";
+
+                    requestAnimationFrame(() => {
+                        wordEl.style.transition = "transform 0.46s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease-out";
+                        wordEl.style.transform = "scale(1) translateY(0)";
+                        wordEl.style.opacity = "1";
+                    });
+                }, 420);
+            }, 2400);
+        })();
+
+        /* =========================================================================
+           8. GENERAL KNOWLEDGE & AI ESSAY TUTOR (FIXED & COMPLETE)
+           ========================================================================= */
+        function buildStructuredEssayFallback(question) {
+            const cleanQ = question.replace(/[?]+$/, "").trim();
+            const lowerQ = cleanQ.toLowerCase();
+
+            let topicTitle = cleanQ.charAt(0).toUpperCase() + cleanQ.slice(1);
+            let urduTitle = cleanQ;
+            let introEn = `${topicTitle} is an important and inspiring topic in general knowledge and education. Understanding ${topicTitle} helps students broaden their vision, build strong moral character, and gain meaningful insight into history, science, and society.`;
+            let introUr = `${urduTitle} معلوماتِ عامہ اور تعلیم کا ایک نہایت اہم اور سبق آموز موضوع ہے۔ اس موضوع کا مطالعہ طلباء کے علم میں اضافہ کرتا ہے اور انہیں تاریخ، سائنس اور معاشرے کو بہتر طور پر سمجھنے میں مدد دیتا ہے۔`;
+            let bodyEn = `Throughout history and modern learning, ${topicTitle} has played a vital role in shaping ideas, progress, and human understanding. Students of Grade 5 and beyond study ${topicTitle} to learn valuable lessons about hard work, curiosity, truth, and responsibility toward their community and country.`;
+            let bodyUr = `تاریخ اور جدید تعلیم میں ${urduTitle} کی بڑی اہمیت رہی ہے۔ طلباء جب اس موضوع کو گہرائی سے پڑھتے ہیں تو انہیں محنت، جستجو، سچائی اور اپنے ملک و قوم کی خدمت کا قیمتی درس ملتا ہے۔`;
+            let pointsEn = [
+                `1. Clear Understanding: ${topicTitle} teaches fundamental facts and real-world knowledge.`,
+                `2. Educational Value: It encourages students to think critically, ask questions, and keep learning.`,
+                `3. Positive Impact: Knowledge of ${topicTitle} inspires confidence, discipline, and wisdom.`
+            ];
+            let pointsUr = [
+                `۱۔ واضح فہم: ${urduTitle} ہمیں بنیادی حقائق اور مفید معلومات فراہم کرتا ہے۔`,
+                `۲۔ تعلیمی اہمیت: یہ موضوع طلباء میں غور و فکر اور سیکھنے کا شوق پیدا کرتا ہے۔`,
+                `۳۔ مثبت اثرات: اس کا علم انسان میں اعتماد، نظم و ضبط اور شعور پیدا کرتا ہے۔`
+            ];
+            let concEn = `In conclusion, ${topicTitle} remains a source of knowledge and inspiration for every learner. By studying such topics with dedication, students prepare themselves for a bright and successful future.`;
+            let concUr = `حاصلِ کلام یہ کہ ${urduTitle} ہر طالب علم کے لیے علم اور رہنمائی کا بہترین سرچشمہ ہے۔ لگن اور محنت کے ساتھ ایسے موضوعات کا مطالعہ طلباء کے روشن مستقبل کی ضمانت ہے۔`;
+
+            if (lowerQ.includes("quaid") || lowerQ.includes("jinnah")) {
+                topicTitle = "Quaid-e-Azam Muhammad Ali Jinnah";
+                urduTitle = "قائدِ اعظم محمد علی جناح رحمۃ اللہ علیہ";
+                introEn = "Quaid-e-Azam Muhammad Ali Jinnah is the great founder of Pakistan and one of the most respected leaders in world history. He was born on 25th December 1876 in Karachi in a respectable merchant family.";
+                introUr = "قائدِ اعظم محمد علی جناح رحمۃ اللہ علیہ پاکستان کے عظیم بانی اور دنیا کی تاریخ کے نہایت قابلِ احترام رہنما ہیں۔ آپ 25 دسمبر 1876ء کو کراچی کے ایک معزز تاجر گھرانے میں پیدا ہوئے۔";
+                bodyEn = "After completing his early education in Karachi, he went to England and became a brilliant barrister at Lincoln's Inn. Later, he joined the All-India Muslim League and led the Muslims of the subcontinent with unmatched honesty, courage, and wisdom. Under his dynamic leadership, Pakistan appeared on the map of the world on 14th August 1947, and he became the first Governor-General of Pakistan.";
+                bodyUr = "کراچی سے ابتدائی تعلیم حاصل کرنے کے بعد آپ انگلستان تشریف لے گئے اور لنکنز ان سے قانون کی اعلیٰ ڈگری حاصل کی۔ بعد ازاں آپ نے آل انڈیا مسلم لیگ کی قیادت سنبھالی اور برصغیر کے مسلمانوں کو بے مثال ایمانداری، جرات اور بصیرت کے ساتھ منظم کیا۔ آپ کی ولولہ انگیز قیادت میں 14 اگست 1947ء کو پاکستان دنیا کے نقشے پر ابھرا اور آپ پاکستان کے پہلے گورنر جنرل بنے۔";
+                pointsEn = [
+                    "1. Golden Motto: He gave the nation the guiding principles of Unity, Faith, and Discipline.",
+                    "2. Honest & Fearless Leader: Even his opponents praised his integrity, truthfulness, and strong character.",
+                    "3. Message to Students: He advised students to focus wholeheartedly on their education to build a strong Pakistan."
+                ];
+                pointsUr = [
+                    "۱۔ سنہری اصول: آپ نے قوم کو 'اتحاد، تنظیم اور یقینِ محکم' کا عظیم پیغام دیا۔",
+                    "۲۔ ایماندار اور نڈر رہنما: آپ کے مخالفین بھی آپ کی سچائی، دیانت داری اور مضبوط کردار کے معترف تھے۔",
+                    "۳۔ طلباء کے نام پیغام: آپ نے طلباء کو نصیحت کی کہ وہ پوری توجہ اپنی تعلیم پر دیں تاکہ پاکستان مضبوط ہو سکے۔"
+                ];
+                concEn = "In conclusion, Quaid-e-Azam Muhammad Ali Jinnah worked day and night until his last breath on 11th September 1948. Every Pakistani loves and respects him as Baba-e-Qaum (Father of the Nation).";
+                concUr = "حاصلِ کلام یہ کہ قائدِ اعظم محمد علی جناح نے 11 ستمبر 1948ء کو اپنی وفات تک دن رات قوم کی خدمت کی۔ ہر پاکستانی آپ کو 'بابائے قوم' کے لقب سے یاد کرتا ہے اور دل سے محبت کرتا ہے۔";
+            } else if (lowerQ.includes("iqbal") || lowerQ.includes("allama")) {
+                topicTitle = "Allama Muhammad Iqbal (Poet of the East)";
+                urduTitle = "علامہ محمد اقبال رحمۃ اللہ علیہ (شاعرِ مشرق)";
+                introEn = "Allama Muhammad Iqbal is our beloved National Poet and the great philosopher who presented the dream of a separate homeland for the Muslims of South Asia. He was born on 9th November 1877 in Sialkot.";
+                introUr = "علامہ محمد اقبال رحمۃ اللہ علیہ ہمارے محبوب قومی شاعر اور وہ عظیم مفکر ہیں جنہوں نے برصغیر کے مسلمانوں کے لیے ایک الگ وطن کا تصور پیش کیا۔ آپ 9 نومبر 1877ء کو سیالکوٹ میں پیدا ہوئے۔";
+                bodyEn = "He received his higher education from Government College Lahore and later earned degrees from Cambridge University in England and a Ph.D. from Munich University in Germany. Through his inspiring poetry in Urdu and Persian—such as Bang-e-Dra, Bal-e-Jibril, and Asrar-e-Khudi—he awakened the spirit of self-respect (Khudi) and freedom among Muslims. In his famous Allahabad Address of 1930, he proposed the idea of an independent Muslim state.";
+                bodyUr = "آپ نے گورنمنٹ کالج لاہور سے اعلیٰ تعلیم حاصل کی اور پھر انگلستان کی کیمبرج یونیورسٹی اور جرمنی کی میونخ یونیورسٹی سے پی ایچ ڈی کی ڈگری حاصل کی۔ آپ نے اردو اور فارسی شاعری—جیسے بانگِ درا، بالِ جبریل اور اسرارِ خودی—کے ذریعے مسلمانوں میں خودی اور آزادی کا جذبہ بیدار کیا۔ 1930ء کے مشہور خطبہ الٰہ آباد میں آپ نے ایک آزاد مسلم ریاست کا تصور پیش کیا۔";
+                pointsEn = [
+                    "1. Poet of the East: He is honoured across the world as Shair-e-Mashriq (Poet of the East).",
+                    "2. Concept of Khudi: His poetry teaches youth to recognize their inner strength, faith, and hard work.",
+                    "3. Famous Children's Poem: He wrote 'Lab Pe Aati Hai Dua Ban Ke Tamanna Meri' for children."
+                ];
+                pointsUr = [
+                    "۱۔ شاعرِ مشرق: دنیا بھر میں آپ کو 'شاعرِ مشرق' کے عظیم لقب سے یاد کیا جاتا ہے۔",
+                    "۲۔ تصورِ خودی: آپ کی شاعری نوجوانوں کو اپنی صلاحیتوں کو پہچاننے، ایمان اور محنت کا درس دیتی ہے۔",
+                    "۳۔ بچوں کی مشہور نظم: آپ نے بچوں کے لیے مشہور دعا 'لب پہ آتی ہے دعا بن کے تمنا میری' لکھی۔"
+                ];
+                concEn = "In conclusion, Allama Iqbal passed away on 21st April 1938 and is buried near the Badshahi Mosque in Lahore. His poetry continues to guide and inspire generations.";
+                concUr = "حاصلِ کلام یہ کہ علامہ اقبال 21 اپریل 1938ء کو وفات پا گئے اور لاہور میں بادشاہی مسجد کے پہلو میں مدفون ہیں۔ آپ کا کلام آج بھی ہماری رہنمائی کرتا ہے۔";
+            } else if (lowerQ.includes("pakistan")) {
+                topicTitle = "My Beloved Country Pakistan";
+                urduTitle = "میرا پیارا وطن پاکستان";
+                introEn = "Pakistan is our dear homeland that came into being on 14th August 1947 under the heroic leadership of Quaid-e-Azam Muhammad Ali Jinnah. Its official name is the Islamic Republic of Pakistan, and its capital city is Islamabad.";
+                introUr = "پاکستان ہمارا پیارا وطن ہے جو قائدِ اعظم محمد علی جناح کی ولولہ انگیز قیادت میں 14 اگست 1947ء کو معرضِ وجود میں آیا۔ اس کا سرکاری نام اسلامی جمہوریہ پاکستان ہے اور اس کا دارالحکومت اسلام آباد ہے۔";
+                bodyEn = "Pakistan is blessed with four seasons, fertile plains, mighty rivers like the Indus, high snow-covered mountains including K2 (the second-highest peak in the world), deserts, and the Arabian Sea coastline. It has four provinces—Punjab, Sindh, Khyber Pakhtunkhwa, and Balochistan—along with Gilgit-Baltistan and Azad Jammu & Kashmir.";
+                bodyUr = "اللہ تعالیٰ نے پاکستان کو چار موسموں، زرخیز میدانوں، دریائے سندھ جیسے عظیم دریاؤں، دنیا کی دوسری بلند ترین چوٹی کے-ٹو (K2) سمیت برف پوش پہاڑوں، صحراؤں اور بحیرہ عرب کے ساحل سے نوازا ہے۔ اس کے چار صوبے پنجاب، سندھ، خیبر پختونخوا اور بلوچستان ہیں، جبکہ گلگت بلتستان اور آزاد جموں و کشمیر بھی اس کا حصہ ہیں۔";
+                pointsEn = [
+                    "1. National Symbols: Urdu is our national language, Jasmine is our national flower, and Markhor is our national animal.",
+                    "2. Brave & Generous People: The people of Pakistan are hardworking, hospitable, and patriotic.",
+                    "3. Rich Culture: Every province has unique traditions, delicious food, and historical landmarks."
+                ];
+                pointsUr = [
+                    "۱۔ قومی علامات: اردو ہماری قومی زبان، چنبیلی قومی پھول اور مارخور ہمارا قومی جانور ہے۔",
+                    "۲۔ بہادر اور مہمان نواز عوام: پاکستان کے لوگ محنتی، مہمان نواز اور محبِ وطن ہیں۔",
+                    "۳۔ شاندار ثقافت: ہر صوبے کی اپنی خوبصورت روایات، لذیذ کھانے اور تاریخی مقامات ہیں۔"
+                ];
+                concEn = "In conclusion, we are proud to be citizens of Pakistan. We should study hard, obey the law, and serve our country with honesty and love.";
+                concUr = "حاصلِ کلام یہ کہ ہمیں پاکستانی ہونے پر فخر ہے۔ ہمیں چاہیے کہ ہم دل لگا کر تعلیم حاصل کریں، قانون کا احترام کریں اور ایمانداری سے اپنے وطن کی خدمت کریں۔";
+            }
+
+            return `
+                <div style="border-bottom: 2px solid #ffe082; padding-bottom: 10px; margin-bottom: 14px;">
+                    <div style="font-size: 23px; font-weight: 900; color: #fff59d;">${topicTitle}</div>
+                    <div class="gk-urdu-line" lang="ur" style="font-size: 25px; font-weight: 700;">${urduTitle}</div>
+                </div>
+
+                <div style="margin-bottom: 14px;">
+                    <div style="font-weight: 900; color: #84ffff; font-size: 18px;">1. Introduction (تعارف):</div>
+                    <div class="gk-english-line">${introEn}</div>
+                    <div class="gk-urdu-line" lang="ur">${introUr}</div>
+                </div>
+
+                <div style="margin-bottom: 14px;">
+                    <div style="font-weight: 900; color: #84ffff; font-size: 18px;">2. Key Facts &amp; Details (اہم معلومات اور تفصیلات):</div>
+                    <div class="gk-english-line">${bodyEn}</div>
+                    <div class="gk-urdu-line" lang="ur">${bodyUr}</div>
+                </div>
+
+                <div style="margin-bottom: 14px;">
+                    <div style="font-weight: 900; color: #84ffff; font-size: 18px;">3. Important Highlights (اہم نکات):</div>
+                    <div class="gk-english-line">${pointsEn.join("<br>")}</div>
+                    <div class="gk-urdu-line" lang="ur" style="margin-top: 8px;">${pointsUr.join("<br>")}</div>
+                </div>
+
+                <div>
+                    <div style="font-weight: 900; color: #ccff90; font-size: 18px;">4. Conclusion (حاصلِ کلام):</div>
+                    <div class="gk-english-line">${concEn}</div>
+                    <div class="gk-urdu-line" lang="ur">${concUr}</div>
+                </div>
+            `;
+        }
+
+        function formatAiReplyWithLanguageFonts(rawReply) {
+            const lines = rawReply.split(/\r?\n/);
+            return lines.map(line => {
+                const trimmed = line.trim();
+                if (!trimmed) return `<div style="height: 8px;"></div>`;
+                const hasUrdu = /[\u0600-\u06FF]/.test(trimmed);
+                if (hasUrdu) {
+                    return `<div class="gk-urdu-line" lang="ur">${trimmed}</div>`;
+                }
+                return `<div class="gk-english-line">${trimmed}</div>`;
+            }).join("");
+        }
+
+        const askTeacherForm = document.getElementById("askTeacherForm");
+        if (askTeacherForm) {
+            askTeacherForm.addEventListener("submit", async function (e) {
+                e.preventDefault();
+                const input = document.getElementById("studentQuestionInput");
+                const btn = document.getElementById("askTeacherBtn");
+                const replyBox = document.getElementById("aiReplyBox");
+                const replyText = document.getElementById("aiReplyText");
+
+                const question = input ? input.value.trim() : "";
+                if (!question) return;
+
+                if (btn) {
+                    btn.disabled = true;
+                    btn.textContent = "Generating Essay...";
+                }
+                if (replyBox && replyText) {
+                    replyBox.style.display = "block";
+                    replyText.innerHTML = `<div class="gk-english-line" style="color:#fff59d;">AI is preparing a detailed English &amp; Urdu essay for "${question}"...</div>`;
+                }
+
+                try {
+                    const formData = new URLSearchParams();
+                    formData.append("student_question", question);
+                    formData.append("format", "detailed_essay_bilingual");
+
+                    const response = await fetch("/ask-teacher", {
+                        method: "POST",
+                        headers: {
+                            "Accept": "application/json",
+                            "Content-Type": "application/x-www-form-urlencoded"
+                        },
+                        body: formData.toString()
+                    });
+
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data && data.reply && data.reply.trim().length > 40) {
+                            replyText.innerHTML = formatAiReplyWithLanguageFonts(data.reply);
+                        } else {
+                            replyText.innerHTML = buildStructuredEssayFallback(question);
+                        }
+                    } else {
+                        replyText.innerHTML = buildStructuredEssayFallback(question);
+                    }
+                } catch (err) {
+                    replyText.innerHTML = buildStructuredEssayFallback(question);
+                } finally {
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.textContent = "Click for AI Essay / Answer";
+                    }
+                }
+            });
+        }
+
+        /* =========================================================================
+           9. LIVE TRANSLATION (ENGLISH <-> URDU)
            ========================================================================= */
         let translateTimer = null;
         function handleLiveTranslation(direction) {
@@ -4854,153 +5118,85 @@
                     return;
                 }
 
+                outEl.value = "Translating...";
                 try {
-                    const bodyData = new URLSearchParams();
-                    bodyData.append("text", text);
-                    bodyData.append("direction", direction);
+                    const formData = new URLSearchParams();
+                    formData.append("text", text);
+                    formData.append("direction", direction);
 
                     const res = await fetch("/api/translate", {
                         method: "POST",
-                        cache: "no-store",
                         headers: { "Content-Type": "application/x-www-form-urlencoded" },
-                        body: bodyData.toString()
+                        body: formData.toString()
                     });
+
                     if (res.ok) {
                         const data = await res.json();
                         if (srcEl.value.trim() === text) {
                             outEl.value = data.translation || "";
                         }
+                    } else {
+                        outEl.value = "Translation error. Please try again.";
                     }
-                } catch (err) {}
-            }, 220);
-        }
-
-        const headerQuotes = [
-            { text: "Knowledge is power.\nInformation is liberating.", author: "— Kofi Annan", color: "#ffffff", glow: "rgba(255, 255, 255, 0.75)", boxBg: "linear-gradient(135deg, #4a148c 0%, #7b1fa2 52%, #9c27b0 100%)", boxBorder: "#ea80fc", boxGlow: "rgba(224, 64, 251, 0.55)" },
-            { text: "Education is the most powerful weapon\nwhich you can use to change the world.", author: "— Nelson Mandela", color: "#fff59d", glow: "rgba(255, 245, 157, 0.75)", boxBg: "linear-gradient(135deg, #0d47a1 0%, #1565c0 52%, #0277bd 100%)", boxBorder: "#80d8ff", boxGlow: "rgba(128, 216, 255, 0.55)" },
-            { text: "The roots of education are bitter,\nbut the fruit is sweet.", author: "— Aristotle", color: "#ccff90", glow: "rgba(204, 255, 144, 0.75)", boxBg: "linear-gradient(135deg, #1b5e20 0%, #2e7d32 52%, #00695c 100%)", boxBorder: "#69f0ae", boxGlow: "rgba(105, 240, 174, 0.55)" },
-            { text: "An investment in knowledge\npays the best interest.", author: "— Benjamin Franklin", color: "#ffd180", glow: "rgba(255, 209, 128, 0.75)", boxBg: "linear-gradient(135deg, #880e4f 0%, #ad1457 52%, #6a1b9a 100%)", boxBorder: "#ff80ab", boxGlow: "rgba(255, 128, 171, 0.55)" },
-            { text: "Live as if you were to die tomorrow.\nLearn as if you were to live forever.", author: "— Mahatma Gandhi", color: "#84ffff", glow: "rgba(132, 255, 255, 0.75)", boxBg: "linear-gradient(135deg, #004d40 0%, #00695c 52%, #00838f 100%)", boxBorder: "#84ffff", boxGlow: "rgba(132, 255, 255, 0.55)" },
-            { text: "Education is not preparation for life;\neducation is life itself.", author: "— John Dewey", color: "#f8bbd0", glow: "rgba(248, 187, 208, 0.75)", boxBg: "linear-gradient(135deg, #311b92 0%, #4527a0 52%, #512da8 100%)", boxBorder: "#b388ff", boxGlow: "rgba(179, 136, 255, 0.55)" }
-        ];
-
-        const slideTextEl = document.getElementById("quoteSlideText");
-        const authorTextEl = document.getElementById("quoteAuthorText");
-        const quoteStageBoxEl = document.getElementById("quoteStageBox");
-        let currentQuoteIndex = 0;
-
-        function renderQuote(index) {
-            if (!slideTextEl) return;
-            const item = headerQuotes[index];
-            slideTextEl.classList.remove("is-visible");
-            slideTextEl.classList.add("is-hiding");
-            setTimeout(() => {
-                slideTextEl.textContent = item.text;
-                slideTextEl.style.setProperty("--quote-color", item.color);
-                slideTextEl.style.setProperty("--quote-glow", item.glow);
-                if (authorTextEl) authorTextEl.textContent = item.author;
-                if (quoteStageBoxEl) {
-                    quoteStageBoxEl.style.setProperty("--box-bg", item.boxBg);
-                    quoteStageBoxEl.style.setProperty("--box-border", item.boxBorder);
-                    quoteStageBoxEl.style.setProperty("--box-glow", item.boxGlow);
+                } catch (err) {
+                    outEl.value = "Network error while translating.";
                 }
-                slideTextEl.classList.remove("is-hiding");
-                void slideTextEl.offsetWidth;
-                slideTextEl.classList.add("is-visible");
-            }, 320);
+            }, 300);
         }
 
-        if (slideTextEl && headerQuotes.length > 0) {
-            slideTextEl.textContent = headerQuotes[0].text;
-            slideTextEl.style.setProperty("--quote-color", headerQuotes[0].color);
-            slideTextEl.style.setProperty("--quote-glow", headerQuotes[0].glow);
-            if (authorTextEl) authorTextEl.textContent = headerQuotes[0].author;
-            if (quoteStageBoxEl) {
-                quoteStageBoxEl.style.setProperty("--box-bg", headerQuotes[0].boxBg);
-                quoteStageBoxEl.style.setProperty("--box-border", headerQuotes[0].boxBorder);
-                quoteStageBoxEl.style.setProperty("--box-glow", headerQuotes[0].boxGlow);
+        /* =========================================================================
+           10. UPLOAD BOOK / PDF STUDY ITEMS GENERATOR
+           ========================================================================= */
+        async function generateStudyItems(itemType) {
+            const answerBox = document.getElementById("uploadAnswerBox");
+            const answerText = document.getElementById("uploadAnswerText");
+            const buttons = document.querySelectorAll(".gen-btn");
+
+            if (!answerBox || !answerText) return;
+
+            buttons.forEach(b => b.disabled = true);
+            answerBox.style.display = "block";
+            answerText.textContent = "AI is reading your uploaded book/photo and preparing questions & answers...";
+
+            try {
+                const formData = new URLSearchParams();
+                formData.append("item_type", itemType);
+
+                const res = await fetch("/api/generate-study-items", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                    body: formData.toString()
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    answerText.textContent = data.result || "No items generated.";
+                } else {
+                    answerText.textContent = "Please upload a PDF or take a photo first.";
+                }
+            } catch (err) {
+                answerText.textContent = "Error generating study material. Please check your connection.";
+            } finally {
+                buttons.forEach(b => b.disabled = false);
             }
-            requestAnimationFrame(() => slideTextEl.classList.add("is-visible"));
-            setInterval(() => {
-                currentQuoteIndex = (currentQuoteIndex + 1) % headerQuotes.length;
-                renderQuote(currentQuoteIndex);
-            }, 6000);
         }
 
-        const nameMorphWordEl = document.getElementById("nameMorphWord");
-        if (nameMorphWordEl) {
-            const nameWords = [
-                { text: "ANZISH", isAin: false },
-                { text: "AIN", isAin: true }
-            ];
-            let nameWordIndex = 0;
-
-            function playBouncingNameCycle() {
-                const current = nameWords[nameWordIndex];
-                nameMorphWordEl.textContent = current.text;
-                nameMorphWordEl.classList.toggle("is-ain", current.isAin);
-                nameMorphWordEl.animate(
-                    [
-                        { transform: "translateY(0px) scale(0.92)", opacity: 0.2 },
-                        { transform: "translateY(-14px) scale(1.12)", opacity: 1, offset: 0.25 },
-                        { transform: "translateY(0px) scale(0.98)", opacity: 1, offset: 0.48 },
-                        { transform: "translateY(-6px) scale(1.04)", opacity: 1, offset: 0.68 },
-                        { transform: "translateY(0px) scale(1)", opacity: 1, offset: 1 }
-                    ],
-                    { duration: 950, easing: "cubic-bezier(0.28, 0.84, 0.42, 1)", fill: "forwards" }
-                );
-                setTimeout(() => {
-                    nameMorphWordEl.animate(
-                        [
-                            { transform: "translateY(0px) scale(1)", opacity: 1 },
-                            { transform: "translateY(10px) scale(0.9)", opacity: 0 }
-                        ],
-                        { duration: 420, easing: "ease-in", fill: "forwards" }
-                    );
-                }, 4400);
-                nameWordIndex = (nameWordIndex + 1) % nameWords.length;
-            }
-            playBouncingNameCycle();
-            setInterval(playBouncingNameCycle, 4900);
-        }
-
-        const cameraInput = document.getElementById("cameraInput");
-        const photoForm = document.getElementById("photoForm");
-        if (cameraInput && photoForm) {
-            cameraInput.addEventListener("change", function () {
-                if (this.files && this.files[0]) {
-                    const previewBox = document.getElementById("photoPreviewBox");
-                    const previewImg = document.getElementById("photoPreviewImg");
-                    if (previewBox && previewImg) {
-                        previewImg.src = URL.createObjectURL(this.files[0]);
-                        previewBox.style.display = "block";
-                    }
-                    photoForm.submit();
-                }
-            });
-        }
-
-        const listeningCameraInput = document.getElementById("listeningCameraInput");
-        if (listeningCameraInput && listeningCameraInput.form) {
-            listeningCameraInput.addEventListener("change", function () {
-                if (this.files && this.files[0]) {
-                    listeningCameraInput.form.submit();
-                }
-            });
-        }
-
+        /* =========================================================================
+           11. LISTENING TEST (MIC & STOP COMPARISON)
+           ========================================================================= */
         let listeningRecognizer = null;
-        let spokenTranscriptBuffer = "";
+        let spokenListeningText = "";
 
         function startMicListening() {
             const statusEl = document.getElementById("listeningStatusText");
             const errorBox = document.getElementById("listeningErrorBox");
-            spokenTranscriptBuffer = "";
+
+            spokenListeningText = "";
             if (errorBox) errorBox.value = "";
 
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
             if (!SpeechRecognition) {
-                if (statusEl) statusEl.textContent = "Speech recognition is browser mein supported nahi hai (Chrome use karein).";
+                if (statusEl) statusEl.textContent = "Speech recognition not supported in this browser.";
                 return;
             }
 
@@ -5011,224 +5207,141 @@
                 listeningRecognizer.lang = "en-US";
 
                 listeningRecognizer.onstart = function () {
-                    if (statusEl) statusEl.textContent = "Listening... Ab parhna shuru karein, mukammal hone par Stop dabayein.";
+                    if (statusEl) statusEl.textContent = "🔴 Listening... Read aloud now, then press Stop.";
                 };
 
                 listeningRecognizer.onresult = function (event) {
-                    let finalChunk = "";
+                    let transcript = "";
                     for (let i = 0; i < event.results.length; i++) {
-                        finalChunk += event.results[i][0].transcript + " ";
+                        transcript += event.results[i][0].transcript + " ";
                     }
-                    spokenTranscriptBuffer = finalChunk.trim();
+                    spokenListeningText = transcript.trim();
                 };
 
                 listeningRecognizer.onerror = function (event) {
-                    if (statusEl) statusEl.textContent = "Mic error: " + (event.error || "Check microphone permission");
+                    if (statusEl) statusEl.textContent = "Mic Error: " + (event.error || "Check microphone permission.");
                 };
 
                 listeningRecognizer.start();
             } catch (err) {
-                if (statusEl) statusEl.textContent = "Mic start nahi ho saka.";
+                if (statusEl) statusEl.textContent = "Could not start microphone.";
             }
         }
 
         async function stopMicListening() {
             const statusEl = document.getElementById("listeningStatusText");
             const errorBox = document.getElementById("listeningErrorBox");
-            const sourceStore = document.getElementById("listeningSourceTextStore");
+            const sourceEl = document.getElementById("listeningSourceTextStore");
 
             if (listeningRecognizer) {
                 try { listeningRecognizer.stop(); } catch (e) {}
                 listeningRecognizer = null;
             }
 
-            if (statusEl) statusEl.textContent = "Checking errors...";
+            if (statusEl) statusEl.textContent = "Checking your reading...";
 
-            const sourceText = sourceStore ? sourceStore.value.trim() : "";
-            const spokenText = spokenTranscriptBuffer.trim();
+            const sourceText = sourceEl ? sourceEl.value.trim() : "";
+            const spoken = spokenListeningText.trim();
 
-            try {
-                const bodyData = new URLSearchParams();
-                bodyData.append("spoken_text", spokenText);
-                bodyData.append("source_text", sourceText);
-
-                const res = await fetch("/check-reading", {
-                    method: "POST",
-                    cache: "no-store",
-                    headers: {
-                        "Content-Type": "application/x-www-form-urlencoded",
-                        "X-Requested-With": "XMLHttpRequest"
-                    },
-                    body: bodyData.toString()
-                });
-
-                if (res.ok) {
-                    const data = await res.json();
-                    if (errorBox) errorBox.value = data.errors_report || "No errors found.";
-                    if (statusEl) statusEl.textContent = "Check completed.";
-                } else {
-                    if (errorBox) errorBox.value = "Error checking speech. Please try again.";
-                    if (statusEl) statusEl.textContent = "";
-                }
-            } catch (err) {
-                if (errorBox) errorBox.value = "Connection error while checking speech.";
-                if (statusEl) statusEl.textContent = "";
+            if (!spoken) {
+                if (errorBox) errorBox.value = "No speech was recorded. Please press Mic, read aloud, and then press Stop.";
+                if (statusEl) statusEl.textContent = "Ready";
+                return;
             }
-        }
-
-        async function generateStudyItems(itemType) {
-            const answerBox = document.getElementById("uploadAnswerBox");
-            const answerText = document.getElementById("uploadAnswerText");
-            const buttons = document.querySelectorAll(".gen-btn");
-            if (!answerBox || !answerText) return;
-
-            buttons.forEach(btn => btn.disabled = true);
-            answerBox.style.display = "block";
-            answerText.textContent = "Generating from uploaded file... please wait...";
 
             try {
-                const bodyData = new URLSearchParams();
-                bodyData.append("item_type", itemType);
+                const formData = new URLSearchParams();
+                formData.append("spoken_text", spoken);
+                formData.append("source_text", sourceText);
 
-                const res = await fetch("/generate-study-items", {
+                const res = await fetch("/check-listening", {
                     method: "POST",
-                    cache: "no-store",
-                    headers: {
-                        "Content-Type": "application/x-www-form-urlencoded",
-                        "X-Requested-With": "XMLHttpRequest"
-                    },
-                    body: bodyData.toString()
+                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                    body: formData.toString()
                 });
 
                 if (res.ok) {
                     const data = await res.json();
-                    answerText.textContent = data.content || "No content generated.";
+                    if (errorBox) errorBox.value = data.result || "No mistakes found!";
                 } else {
-                    answerText.textContent = "Error generating items. Please upload a PDF or Photo first.";
+                    if (errorBox) errorBox.value = `You said:\n${spoken}`;
                 }
             } catch (err) {
-                answerText.textContent = "Connection error. Please try again.";
+                if (errorBox) errorBox.value = `You said:\n${spoken}`;
             } finally {
-                buttons.forEach(btn => btn.disabled = false);
+                if (statusEl) statusEl.textContent = "✅ Check complete.";
             }
         }
 
-        function buildStructuredEssayFallback(question) {
-            const q = question.trim();
-            return (
-                `AI Tutor Notice for "${q}":\n\n` +
-                `Google AI server is currently busy (temporary 503 high demand). Please wait 3–5 seconds and click "Click for AI Essay / Answer" again to get the full AI essay with headings.`
-            );
-        }
-            return (
-                `DETAILED AI OVERVIEW & ESSAY: ${q.toUpperCase()}\n\n` +
-                `1. Introduction:\n` +
-                `${q} is an important topic in general knowledge and education. Understanding its background and key facts helps students build strong knowledge.\n\n` +
-                `2. Key Highlights & Importance:\n` +
-                `• Plays a meaningful role in learning, history, science, or society.\n` +
-                `• Helps students connect classroom concepts with real-world awareness.\n\n` +
-                `3. Summary:\n` +
-                `By studying ${q} carefully, students improve both their general awareness and essay-writing skills.`
-            );
-        }
-
-        function formatAiReplyWithMixedFonts(rawText) {
-            const box = document.getElementById("aiReplyText");
-            if (!box) return;
-            box.innerHTML = "";
-            const lines = (rawText || "").split("\n");
-            const urduRegex = /[\u0600-\u06FF]/;
-
-            lines.forEach(line => {
-                const trimmed = line.trim();
-                if (!trimmed) {
-                    const spacer = document.createElement("div");
-                    spacer.style.height = "8px";
-                    box.appendChild(spacer);
-                    return;
-                }
-                const div = document.createElement("div");
-                div.textContent = line;
-                if (urduRegex.test(line)) {
-                    div.className = "gk-urdu-line urdu-nastaliq-text";
-                    div.setAttribute("dir", "rtl");
-                    div.setAttribute("lang", "ur");
-                } else {
-                    div.className = "gk-english-line";
-                    div.setAttribute("dir", "ltr");
-                }
-                box.appendChild(div);
-            });
-        }
-
-        const askTeacherForm = document.getElementById("askTeacherForm");
-        if (askTeacherForm) {
-            askTeacherForm.addEventListener("submit", async function (e) {
-                e.preventDefault();
-                const inputEl = document.getElementById("studentQuestionInput");
-                const btnEl = document.getElementById("askTeacherBtn");
-                const replyBox = document.getElementById("aiReplyBox");
-                const replyText = document.getElementById("aiReplyText");
-                if (!inputEl || !replyBox || !replyText) return;
-
-                const question = inputEl.value.trim();
-                if (!question) return;
-
-                btnEl.disabled = true;
-                btnEl.textContent = "Collecting Data & Writing Essay...";
-                replyBox.style.display = "block";
-                replyText.textContent = "AI data collect kar ke headings ke sath essay tayyar kar raha hai...";
-
-                try {
-                    const bodyData = new URLSearchParams();
-                    bodyData.append("student_question", question);
-                    bodyData.append("format", "essay_with_headings");
-
-                    const res = await fetch("/ask-teacher", {
-                        method: "POST",
-                        cache: "no-store",
-                        headers: {
-                            "Content-Type": "application/x-www-form-urlencoded",
-                            "X-Requested-With": "XMLHttpRequest"
-                        },
-                        body: bodyData.toString()
-                    });
-
-                    if (res.ok) {
-                        const data = await res.json();
-                        formatAiReplyWithMixedFonts(data.ai_reply || buildStructuredEssayFallback(question));
-                    } else {
-                        formatAiReplyWithMixedFonts(buildStructuredEssayFallback(question));
+        /* =========================================================================
+           12. CAMERA INPUT AUTO-PREVIEW & ESCAPE KEY HANDLER
+           ========================================================================= */
+        const camInput = document.getElementById("cameraInput");
+        if (camInput) {
+            camInput.addEventListener("change", function () {
+                const file = this.files && this.files[0];
+                if (file) {
+                    const previewBox = document.getElementById("photoPreviewBox");
+                    const previewImg = document.getElementById("photoPreviewImg");
+                    if (previewBox && previewImg) {
+                        previewImg.src = URL.createObjectURL(file);
+                        previewBox.style.display = "block";
                     }
-                } catch (err) {
-                    formatAiReplyWithMixedFonts(buildStructuredEssayFallback(question));
-                } finally {
-                    btnEl.disabled = false;
-                    btnEl.textContent = "Click for AI Essay / Answer";
+                    const photoForm = document.getElementById("photoForm");
+                    if (photoForm) photoForm.submit();
                 }
             });
         }
 
-        document.addEventListener("DOMContentLoaded", function () {
-            if (document.getElementById("puzzle-q-easy")) {
-                loadRandomPuzzlesSet();
+        const listCamInput = document.getElementById("listeningCameraInput");
+        if (listCamInput) {
+            listCamInput.addEventListener("change", function () {
+                if (this.files && this.files[0] && this.form) {
+                    this.form.submit();
+                }
+            });
+        }
+
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape") {
+                if (document.getElementById("puzzle-q-easy")) {
+                    loadRandomPuzzles();
+                }
+                document.querySelectorAll(".math-clearable").forEach(el => {
+                    if ("value" in el) el.value = "";
+                    else el.innerHTML = "";
+                });
+                document.querySelectorAll(".word-clearable").forEach(el => {
+                    if ("value" in el) el.value = "";
+                });
             }
-            const srvComp = document.getElementById("serverComputerDetailCard");
-            const srvCompInject = document.getElementById("serverComputerVisualInject");
-            if (srvComp && srvCompInject) {
-                const slug = srvComp.getAttribute("data-slug") || "history";
-                const info = VISUAL_TOPICS_DB.computer[slug] || VISUAL_TOPICS_DB.device[slug];
-                if (info) {
-                    srvCompInject.innerHTML = buildCardsGridHtml(info.cards) + (info.showDeviceLinks ? `<div style="margin-top:14px;">${buildDeviceListsHtml()}</div>` : "");
+        });
+
+        window.addEventListener("DOMContentLoaded", function () {
+            if (document.getElementById("puzzle-q-easy")) {
+                loadRandomPuzzles();
+            }
+
+            const sciCard = document.getElementById("serverScienceDetailCard");
+            const sciInject = document.getElementById("serverScienceVisualInject");
+            if (sciCard && sciInject) {
+                const slug = sciCard.getAttribute("data-slug");
+                const item = VISUAL_TOPICS_DB.science[slug];
+                if (item && item.cards) {
+                    sciInject.innerHTML = buildCardsGridHtml(item.cards);
                 }
             }
-            const srvSci = document.getElementById("serverScienceDetailCard");
-            const srvSciInject = document.getElementById("serverScienceVisualInject");
-            if (srvSci && srvSciInject) {
-                const slug = srvSci.getAttribute("data-slug") || "";
-                const info = VISUAL_TOPICS_DB.science[slug];
-                if (info) {
-                    srvSciInject.innerHTML = buildCardsGridHtml(info.cards);
+
+            const compCard = document.getElementById("serverComputerDetailCard");
+            const compInject = document.getElementById("serverComputerVisualInject");
+            if (compCard && compInject) {
+                const slug = compCard.getAttribute("data-slug");
+                const item = VISUAL_TOPICS_DB.computer[slug] || VISUAL_TOPICS_DB.device[slug];
+                if (item) {
+                    let extraHtml = "";
+                    if (item.cards) extraHtml += buildCardsGridHtml(item.cards);
+                    if (item.showDeviceLinks) extraHtml += `<div style="margin-top:14px;">${buildDeviceListsHtml()}</div>`;
+                    compInject.innerHTML = extraHtml;
                 }
             }
         });
