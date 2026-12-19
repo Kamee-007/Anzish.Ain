@@ -3205,13 +3205,85 @@ def your_stars_page():
 @app.route("/word-guess-game")
 def word_guess_game_page():
     return render_dashboard(active_module="word-guess")
-def api_translate():
-    payload = request.get_json(silent=True) or {}
-    text = _extract_input_value("text", payload)
-    direction = _extract_input_value("direction", payload) or "en-to-ur"
-    translated = translate_text_live(text, direction)
-    return jsonify({"translation": translated, "quota": get_quota_status()})
+@app.route("/games")
+def games_hub_page():
+    return render_dashboard(active_module="games-hub")
+@app.route("/api/word-guess-batch", methods=["POST"])
+def api_word_guess_batch():
+    if get_quota_status()["stopped"]:
+        return _quota_stopped_response()
 
+    payload = request.get_json(silent=True) or {}
+    mode = (_extract_input_value("mode", payload) or "easy").strip().lower()
+    if mode not in {"easy", "difficult"}:
+        mode = "easy"
+
+    exclude_raw = payload.get("exclude") or []
+    exclude_words = [
+        str(w).strip().upper() for w in exclude_raw if str(w).strip()
+    ][:60]
+
+    level_desc = (
+        "5 to 7 letter common school English words"
+        if mode == "easy"
+        else "7 to 10 letter challenging English vocabulary words"
+    )
+    exclude_note = (
+        f"Do NOT repeat these words: {', '.join(exclude_words)}."
+        if exclude_words
+        else ""
+    )
+
+    prompt = (
+        f"Generate 10 {level_desc} for a Word Guess game. {exclude_note} "
+        "Return ONLY a valid JSON array of 10 objects. Each object must have: "
+        '"word" (UPPERCASE single English word, A-Z only, no spaces/hyphens), '
+        '"hint" (short clue), "meaning_ur" (short Urdu meaning), '
+        '"example" (short English sentence using the word).'
+    )
+    ai_raw, _ = _call_gemini_text(
+        prompt,
+        system_instruction="Output strictly valid JSON array without markdown fences.",
+    )
+
+    words = []
+    if ai_raw:
+        cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", ai_raw.strip())
+        match = re.search(r"\[.*\]", cleaned, re.DOTALL)
+        candidate = match.group(0) if match else cleaned
+        try:
+            parsed = json.loads(candidate)
+            if isinstance(parsed, list):
+                seen = set(exclude_words)
+                for item in parsed:
+                    if not isinstance(item, dict):
+                        continue
+                    w = re.sub(r"[^A-Za-z]", "", str(item.get("word") or "")).upper()
+                    if len(w) < 4 or w in seen:
+                        continue
+                    seen.add(w)
+                    words.append(
+                        {
+                            "word": w,
+                            "hint": str(item.get("hint") or "Vocabulary clue").strip(),
+                            "meaning_ur": str(item.get("meaning_ur") or "اردو معنی").strip(),
+                            "example": str(item.get("example") or f"Use {w.lower()} in a sentence.").strip(),
+                        }
+                    )
+        except Exception as exc:
+            app.logger.warning("Word guess JSON parse failed: %s", exc)
+
+    return jsonify({"mode": mode, "words": words[:10], "quota": get_quota_status()})
+
+
+@app.route("/games/word-guess/easy")
+def word_guess_easy_page():
+    return render_dashboard(active_module="word-guess-easy")
+
+
+@app.route("/games/word-guess/difficult")
+def word_guess_difficult_page():
+    return render_dashboard(active_module="word-guess-difficult")
 
 @app.errorhandler(413)
 def file_too_large(_err):

@@ -1987,7 +1987,6 @@
                 height: 180px;
                 margin: 0 auto;
             }
-            }
             .corner-avatar {
                 width: 135px;
                 height: 135px;
@@ -2138,7 +2137,7 @@
                     <a href="/words-meanings" class="module-link-heading">Words &amp; Meanings</a>
                     <a href="/speak-with-ai" class="module-link-heading">🎤 Speak in English with AI</a>
                     <a href="/your-stars" class="module-link-heading">Your Stars</a>
-                    <a href="/word-guess-game" class="module-link-heading">Word Guess Game</a>
+                    <a href="/word-guess-game" class="module-link-heading">Games</a>
                 </div>
             </div>
 
@@ -2202,33 +2201,25 @@
             </div>
             {% endif %}
 
-            <!-- Word Guess Game Page (2 Boxes: Easy Mode & Difficult Mode) -->
+            <!-- Words Game Page (Heading + 2 Mode Links -> Single Box on Click) -->
             {% if active_module == 'word-guess' %}
-            <div id="wgGridWrap" style="width:100%; max-width:100%; margin:0; padding:0; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; align-items:stretch;">
-                <div class="translation-page-box wg-edge-card" id="wgCardEasy" data-mode="easy" style="width:100%; max-width:none; margin:0; margin-left:0; min-height:504px; padding:14px 14px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:space-between;"></div>
-                <div class="translation-page-box wg-edge-card" id="wgCardDifficult" data-mode="difficult" style="width:100%; max-width:none; margin:0; margin-right:0; min-height:504px; padding:14px 14px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:space-between;"></div>
-            </div>
-            {% endif %}
-
-            <!-- Algebra: HCF Page -->
-            {% if active_module == 'algebra-hcf' %}
-            <h2 class="table-top-center-heading" style="color:#fff59d;">ALGEBRA — HCF (HIGHEST COMMON FACTOR)</h2>
-            <div class="algebra-card">
-                <div class="algebra-card-header">Algebraic HCF Method &amp; Examples</div>
-                <div class="algebra-formula-banner">
-                    HCF = Product of Common Factors with Lowest Powers
+            <div id="wordsGameMenuWrap" style="width:100%; max-width:760px; margin:0 auto; text-align:center;">
+                <h2 class="table-top-center-heading" style="color:#fff59d;">Words Game</h2>
+                <div style="display:flex; flex-direction:column; align-items:center; gap:14px; margin-top:16px;">
+                    <button type="button" class="table-card-btn" style="width:100%; max-width:420px;" onclick="openWordGameMode('easy')">
+                        Easy Mode
+                    </button>
+                    <button type="button" class="table-card-btn" style="width:100%; max-width:420px;" onclick="openWordGameMode('difficult')">
+                        Difficult Mode
+                    </button>
                 </div>
-                <div class="algebra-proof-title">Step-by-Step Examples:</div>
-                <div class="algebra-proof-steps">
-                    <div><strong>Example 1:</strong> Find HCF of <code>12x³y²</code> and <code>18x²y⁴</code></div>
-                    <div>• Numerical HCF of 12 and 18 = <strong>6</strong></div>
-                    <div>• Common variable powers: <code>x²</code> and <code>y²</code></div>
-                    <div>• <strong>Answer:</strong> <code>6x²y²</code></div>
-                    <hr style="border-color:rgba(255,255,255,0.2); margin:10px 0;">
-                    <div><strong>Example 2:</strong> Find HCF of <code>(x² - 9)</code> and <code>(x² + 6x + 9)</code></div>
-                    <div>• <code>x² - 9 = (x - 3)(x + 3)</code></div>
-                    <div>• <code>x² + 6x + 9 = (x + 3)(x + 3)</code></div>
-                    <div>• Common Factor = <strong><code>(x + 3)</code></strong></div>
+            </div>
+
+            <div id="wgGridWrap" style="display:none; width:100%; max-width:960px; margin:0 auto; padding:0;">
+                <div class="translation-page-box wg-edge-card" id="wgCardEasy" data-mode="easy" style="display:none; width:100%; max-width:none; margin:0; min-height:504px; padding:14px 14px; box-sizing:border-box; flex-direction:column; justify-content:space-between;"></div>
+                <div class="translation-page-box wg-edge-card" id="wgCardDifficult" data-mode="difficult" style="display:none; width:100%; max-width:none; margin:0; min-height:504px; padding:14px 14px; box-sizing:border-box; flex-direction:column; justify-content:space-between;"></div>
+                <div style="text-align:center; margin-top:14px;">
+                    <button type="button" class="back-main-btn" onclick="backToWordGameModes()">← Back to Easy / Difficult Mode</button>
                 </div>
             </div>
             {% endif %}
@@ -5524,6 +5515,32 @@ function addStarPoint(points) {
             difficult: { index: 0, guessed: [], wrongList: [], maxAttempts: 5, attemptsLeft: 5, solved: false }
         };
 
+function openWordGameMode(mode) {
+            const menuWrap = document.getElementById("wordsGameMenuWrap");
+            const gridWrap = document.getElementById("wgGridWrap");
+            const easyCard = document.getElementById("wgCardEasy");
+            const diffCard = document.getElementById("wgCardDifficult");
+            if (menuWrap) menuWrap.style.display = "none";
+            if (gridWrap) gridWrap.style.display = "block";
+
+            if (easyCard) easyCard.style.display = mode === "easy" ? "flex" : "none";
+            if (diffCard) diffCard.style.display = mode === "difficult" ? "flex" : "none";
+
+            syncMobileSubpageHeader(mode === "easy" ? "Easy Mode" : "Difficult Mode", true);
+            initWordGuessCard(mode);
+        }
+
+        function backToWordGameModes() {
+            const menuWrap = document.getElementById("wordsGameMenuWrap");
+            const gridWrap = document.getElementById("wgGridWrap");
+            const easyCard = document.getElementById("wgCardEasy");
+            const diffCard = document.getElementById("wgCardDifficult");
+            if (gridWrap) gridWrap.style.display = "none";
+            if (easyCard) easyCard.style.display = "none";
+            if (diffCard) diffCard.style.display = "none";
+            if (menuWrap) menuWrap.style.display = "block";
+            syncMobileSubpageHeader("Words Game", true);
+        }
         function initWordGuessCard(mode) {
             const container = document.getElementById(mode === "easy" ? "wgCardEasy" : "wgCardDifficult");
             if (!container) return;
@@ -5550,7 +5567,7 @@ function addStarPoint(points) {
             const item = WORD_GUESS_DATA[mode][state.index];
             const targetWord = item.word.toUpperCase();
             const isEasy = mode === "easy";
-            const titleText = isEasy ? "1. EASY (5-6)" : "2. DIFFICULT (9-14)";
+            const titleText = isEasy ? "1. Easy Mode" : "2. Difficult Mode";
             const badgeColor = isEasy ? "#ccff90" : "#ff8a80";
 
             const maskedChars = targetWord.split("").map((ch, i) => {
@@ -5677,10 +5694,6 @@ function addStarPoint(points) {
          renderWordGuessCard(mode);
         }
         window.addEventListener("DOMContentLoaded", function () {
-            if (document.getElementById("puzzle-q-easy")) {
-                loadRandomPuzzles();
-            }
-
             if (document.getElementById("wgCardEasy")) {
                 initWordGuessCard("easy");
                 initWordGuessCard("difficult");
