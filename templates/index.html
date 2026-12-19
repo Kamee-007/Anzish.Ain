@@ -2003,6 +2003,18 @@
                 grid-template-columns: 1fr;
             }
         }
+        .wg-letter-box {
+            background: rgba(0, 0, 0, 0.35);
+            border: 1.5px dashed #84ffff;
+            color: #fff59d;
+            font-weight: 900;
+            display: inline-block;
+        }
+        .wg-letter-box.revealed {
+            border-style: solid;
+            border-color: #ccff90;
+            background: rgba(204, 255, 144, 0.16);
+        }
 
         @media (max-width: 600px) {
             .container {
@@ -2071,6 +2083,21 @@
                 grid-template-columns: 1fr !important;
             }
         }
+        @media (max-width: 600px) {
+    #wgCardEasy,
+    #wgCardDifficult,
+    #wgCardEasy > div,
+    #wgCardDifficult > div {
+        padding-left: 6px !important;
+        padding-right: 6px !important;
+        box-sizing: border-box;
+        max-width: 100%;
+    }
+
+    .wg-letter-box {
+        min-width: 0 !important;
+    }
+}
     </style>
 </head>
 <body
@@ -2135,7 +2162,7 @@
                     <a href="/math/puzzles" class="module-link-heading">Puzzles</a>
                     <a href="/translate" class="module-link-heading">Translation</a>
                     <a href="/words-meanings" class="module-link-heading">Words &amp; Meanings</a>
-                    <a href="/speak-with-ai" class="module-link-heading">🎤 Speak in English with AI</a>
+                    <a href="/speak-with-ai" class="module-link-heading">Speak in English with AI</a>
                     <a href="/your-stars" class="module-link-heading">Your Stars</a>
                     <a href="/word-guess-game" class="module-link-heading">Games</a>
                 </div>
@@ -5541,15 +5568,45 @@ function openWordGameMode(mode) {
             if (menuWrap) menuWrap.style.display = "block";
             syncMobileSubpageHeader("Words Game", true);
         }
-        function initWordGuessCard(mode) {
+        async function initWordGuessCard(mode) {
             const container = document.getElementById(mode === "easy" ? "wgCardEasy" : "wgCardDifficult");
             if (!container) return;
 
-            const list = WORD_GUESS_DATA[mode];
-            const idx = Math.floor(Math.random() * list.length);
             const maxTries = mode === "easy" ? 6 : 5;
+            container.innerHTML = `<div style="text-align:center; padding:40px 12px; color:#fff59d; font-weight:800;">AI se ${mode} word aa raha hai...</div>`;
+
+            let chosenItem = null;
+            let chosenIndex = 0;
+
+            try {
+                const bodyData = new URLSearchParams();
+                bodyData.append("mode", mode);
+                const res = await fetch("/api/word-guess-word", {
+                    method: "POST",
+                    cache: "no-store",
+                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                    body: bodyData.toString()
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.word && data.hint) {
+                        const list = WORD_GUESS_DATA[mode];
+                        chosenIndex = list.length;
+                        list.push({ word: String(data.word).toUpperCase(), hint: String(data.hint) });
+                        chosenItem = list[chosenIndex];
+                    }
+                }
+            } catch (err) {
+                // Network error par fallback use hoga
+            }
+
+            if (!chosenItem) {
+                const list = WORD_GUESS_DATA[mode];
+                chosenIndex = Math.floor(Math.random() * list.length);
+            }
+
             wgState[mode] = {
-                index: idx,
+                index: chosenIndex,
                 guessed: [],
                 wrongList: [],
                 maxAttempts: maxTries,
@@ -5569,6 +5626,12 @@ function openWordGameMode(mode) {
             const isEasy = mode === "easy";
             const titleText = isEasy ? "1. Easy Mode" : "2. Difficult Mode";
             const badgeColor = isEasy ? "#ccff90" : "#ff8a80";
+            const wordLen = targetWord.length;
+            const isMobile = window.innerWidth <= 600;
+            const slotGap = isMobile ? (wordLen >= 12 ? "1px" : wordLen >= 9 ? "2px" : "4px") : "6px";
+            const slotFont = isMobile ? (wordLen >= 13 ? "11px" : wordLen >= 10 ? "13px" : "15px") : "20px";
+            const slotHeight = isMobile ? (wordLen >= 12 ? "28px" : wordLen >= 9 ? "32px" : "38px") : "44px";
+            const slotRadius = isMobile && wordLen >= 11 ? "5px" : "8px";
 
             const maskedChars = targetWord.split("").map((ch, i) => {
                 if (state.solved || state.attemptsLeft <= 0) return ch;
@@ -5578,7 +5641,23 @@ function openWordGameMode(mode) {
                 return "_";
             });
 
-            // Total chances ke mutabiq start se hi chote wrong-letter boxes
+            const slotsHtml = maskedChars.map((ch) => {
+                const isRevealed = ch !== "_";
+                return `
+                    <span class="wg-letter-box${isRevealed ? " revealed" : ""}" style="
+                        flex: 1 1 0;
+                        min-width: 0;
+                        height: ${slotHeight};
+                        line-height: ${slotHeight};
+                        font-size: ${slotFont};
+                        border-radius: ${slotRadius};
+                        padding: 0;
+                        text-align: center;
+                        box-sizing: border-box;
+                    ">${isRevealed ? ch : ""}</span>
+                `;
+            }).join("");
+
             const wrongBoxesHtml = Array.from({ length: state.maxAttempts }, (_, i) => {
                 const letter = state.wrongList[i] || "";
                 const filledClass = letter ? " filled" : "";
@@ -5608,8 +5687,20 @@ function openWordGameMode(mode) {
                         <span style="color:#ffffff;">${item.hint}</span>
                     </div>
 
-                    <div style="text-align:center; font-size:24px; font-weight:900; letter-spacing:5px; color:#fff59d; background:rgba(0,0,0,0.32); padding:14px 8px; border-radius:10px; border:1.5px dashed #84ffff; margin-bottom:12px; word-break:break-word;">
-                        ${maskedChars.join(" ")}
+                    <div class="wg-word-row" style="
+                        display: flex;
+                        flex-wrap: nowrap;
+                        align-items: center;
+                        justify-content: center;
+                        gap: ${slotGap};
+                        width: 100%;
+                        max-width: 100%;
+                        box-sizing: border-box;
+                        overflow: hidden;
+                        padding: 10px 2px;
+                        margin-bottom: 12px;
+                    ">
+                        ${slotsHtml}
                     </div>
 
                     <div style="margin-bottom:12px;">
@@ -5694,11 +5785,7 @@ function openWordGameMode(mode) {
          renderWordGuessCard(mode);
         }
         window.addEventListener("DOMContentLoaded", function () {
-            if (document.getElementById("wgCardEasy")) {
-                initWordGuessCard("easy");
-                initWordGuessCard("difficult");
-            }
-
+            
             const hasServerModule = {{ 'true' if active_module else 'false' }};
             if (hasServerModule) {
                 const h2 = document.querySelector("#serverSubpageShell h2");

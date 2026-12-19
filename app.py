@@ -3116,7 +3116,37 @@ def tense_kind_page(main_tense, kind):
 def words_meanings_page():
     return render_dashboard(active_module="words-meanings")
 
+@app.route("/api/word-guess-word", methods=["POST"])
+def api_word_guess_word():
+    payload = request.get_json(silent=True) or request.form or {}
+    mode = (_extract_input_value("mode", payload) or "easy").strip().lower()
+    if mode not in ("easy", "difficult"):
+        mode = "easy"
 
+    # Agar quota stop ho to frontend apne local fallback words use karega
+    quota = get_quota_status()
+    if quota.get("stopped"):
+        return jsonify({"stopped": True, "quota": quota}), 200
+
+    prompt = (
+        "Generate ONE English vocabulary word for a Grade 5 student "
+        + ("(4 to 6 letters, simple everyday word)" if mode == "easy" else "(8 to 14 letters, academic/science/GK word)")
+        + " and a short 1-line clue without using the word itself. "
+        + 'Reply ONLY as JSON: {"word":"EXAMPLE","hint":"short clue"}'
+    )
+    try:
+        raw = _call_gemini_text(prompt) or ""
+        cleaned = raw.strip().replace("```json", "").replace("```", "").strip()
+        import json, re
+        data = json.loads(cleaned)
+        word = re.sub(r"[^A-Za-z]", "", str(data.get("word", ""))).upper()
+        hint = str(data.get("hint", "")).strip()
+        if word and hint:
+            return jsonify({"word": word, "hint": hint, "source": "ai"})
+    except Exception:
+        pass
+
+    return jsonify({"source": "fallback"}), 200
 @app.route("/api/words-meanings", methods=["POST"])
 def api_words_meanings():
     if get_quota_status()["stopped"]:
