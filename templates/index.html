@@ -2493,7 +2493,7 @@ body.is-zodiac-page [lang="ur"] {
             </div>
             {% endif %}
 
-            <!-- Words Game Page (Heading + 2 Mode Links -> Single Box on Click) -->
+            <!-- Words Game Page (Heading + 2 Mode Links + Mind Game -> Single Box on Click) -->
             {% if active_module == 'word-guess' %}
             <div id="wordsGameMenuWrap" style="width:100%; max-width:760px; margin:0 auto; text-align:center;">
                 <h2 class="table-top-center-heading" style="color:#fff59d;">Words Game</h2>
@@ -2504,6 +2504,9 @@ body.is-zodiac-page [lang="ur"] {
                     <button type="button" class="table-card-btn" style="width:100%; max-width:420px;" onclick="openWordGameMode('difficult')">
                         Difficult Mode
                     </button>
+                    <a href="/mind-game" class="table-card-btn" style="width:100%; max-width:420px; text-decoration:none;">
+                        Mind Game
+                    </a>
                 </div>
             </div>
 
@@ -2514,6 +2517,272 @@ body.is-zodiac-page [lang="ur"] {
                     <button type="button" class="back-main-btn" onclick="backToWordGameModes()">← Back to Easy / Difficult Mode</button>
                 </div>
             </div>
+            {% endif %}
+
+            <div id="wgGridWrap" style="display:none; width:100%; max-width:960px; margin:0 auto; padding:0;">
+                <div class="translation-page-box wg-edge-card" id="wgCardEasy" data-mode="easy" style="display:none; width:100%; max-width:none; margin:0; min-height:504px; padding:14px 14px; box-sizing:border-box; flex-direction:column; justify-content:space-between;"></div>
+                <div class="translation-page-box wg-edge-card" id="wgCardDifficult" data-mode="difficult" style="display:none; width:100%; max-width:none; margin:0; min-height:504px; padding:14px 14px; box-sizing:border-box; flex-direction:column; justify-content:space-between;"></div>
+                <div style="text-align:center; margin-top:14px;">
+                    <button type="button" class="back-main-btn" onclick="backToWordGameModes()">← Back to Easy / Difficult Mode</button>
+                </div>
+            </div>
+            {% endif %}
+            <!-- Mind Game Page (20 Questions + 5 Chances + Brief Summary) -->
+            {% if active_module == 'mind-game' %}
+            <div style="width:100%; max-width:1080px; margin:0 auto;">
+                <h2 class="table-top-center-heading" style="color:#fff59d;">
+                    MIND GAME <span id="mgCategoryBadge" style="font-size:16px; color:#84ffff;">(Thinking...)</span>
+                </h2>
+
+                <div id="mgStatusBanner" style="display:none; text-align:center; padding:12px 16px; border-radius:12px; font-size:19px; font-weight:900; margin-bottom:14px;"></div>
+
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(310px, 1fr)); gap:18px; align-items:stretch;">
+                    <!-- Left Box: Your Word, Chances Left, Ask About Anything, Questions Left -->
+                    <div class="translation-page-box" style="width:100%; max-width:none; margin:0;">
+                        <div style="margin-bottom:14px;">
+                            <label for="mgWordGuessInput" class="trans-field-label" style="font-size:17px;">Your Word</label>
+                            <div class="form-row" style="margin-top:4px; gap:8px;">
+                                <input type="text" id="mgWordGuessInput" value="?" onfocus="if(this.value==='?') this.value='';" placeholder="Type secret name..." style="font-weight:900;">
+                                <button type="button" id="mgGuessBtn" class="action-btn" onclick="submitMindWordGuess()">Guess</button>
+                            </div>
+                        </div>
+
+                        <div style="margin-bottom:16px; display:flex; align-items:center; gap:10px;">
+                            <label for="mgChancesLeftBox" class="trans-field-label" style="font-size:16px; margin:0; white-space:nowrap;">Your Chance Left</label>
+                            <input type="text" id="mgChancesLeftBox" value="5" readonly style="max-width:80px; text-align:center; font-weight:900; font-size:18px; color:#b71c1c;">
+                        </div>
+
+                        <hr class="math-divider">
+
+                        <div style="margin-bottom:14px;">
+                            <label for="mgQuestionInput" class="trans-field-label" style="font-size:17px;">Ask About Anything</label>
+                            <div class="form-row" style="margin-top:4px; gap:8px;">
+                                <input type="text" id="mgQuestionInput" placeholder="Ask a hint question (e.g. Is it in Asia?)..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); askMindGameQuestion(); }">
+                                <button type="button" id="mgAskBtn" class="action-btn btn-secondary" onclick="askMindGameQuestion()">Ask</button>
+                            </div>
+                        </div>
+
+                        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <label for="mgQuestionsLeftBox" class="trans-field-label" style="font-size:16px; margin:0; white-space:nowrap;">Your Question Left</label>
+                                <input type="text" id="mgQuestionsLeftBox" value="20" readonly style="max-width:80px; text-align:center; font-weight:900; font-size:18px; color:#1a237e;">
+                            </div>
+                            <button type="button" class="action-btn" onclick="initMindGame()">New Game</button>
+                        </div>
+                    </div>
+
+                    <!-- Right Box: Numbered Brief Summary of Questions & Answers -->
+                    <div class="translation-page-box" style="width:100%; max-width:none; margin:0; display:flex; flex-direction:column;">
+                        <h3 style="margin:0 0 10px 0; font-size:19px; color:#84ffff; border-bottom:1.5px solid rgba(132,255,255,0.4); padding-bottom:6px;">
+                            Questions &amp; Hints Summary
+                        </h3>
+                        <div id="mgSummaryList" style="flex:1; max-height:340px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; font-size:15px; line-height:1.45;">
+                            <div style="color:#e0f7fa; font-style:italic;">Abhi koi sawal nahi poocha gaya. Left box mein sawal poochein!</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <script>
+            const mgState = {
+                secretName: "",
+                category: "",
+                hints: [],
+                questionsAsked: 0,
+                maxQuestions: 20,
+                chancesLeft: 5,
+                gameOver: false,
+                history: []
+            };
+
+            function updateMindGameUI() {
+                const qLeftEl = document.getElementById("mgQuestionsLeftBox");
+                const cLeftEl = document.getElementById("mgChancesLeftBox");
+                const catEl = document.getElementById("mgCategoryBadge");
+                const sumEl = document.getElementById("mgSummaryList");
+
+                if (qLeftEl) qLeftEl.value = String(Math.max(0, mgState.maxQuestions - mgState.questionsAsked));
+                if (cLeftEl) cLeftEl.value = String(Math.max(0, mgState.chancesLeft));
+                if (catEl) catEl.textContent = mgState.category ? `(Hint Category: ${mgState.category})` : "";
+
+                if (sumEl) {
+                    if (mgState.history.length === 0) {
+                        sumEl.innerHTML = `<div style="color:#e0f7fa; font-style:italic;">Abhi koi sawal nahi poocha gaya. Left box mein sawal poochein!</div>`;
+                    } else {
+                        sumEl.innerHTML = mgState.history.map((item, idx) => `
+                            <div style="background:rgba(255,255,255,0.1); border-left:3px solid #ffe082; padding:7px 10px; border-radius:6px;">
+                                <strong style="color:#fff59d;">${idx + 1}.</strong>
+                                <span style="color:#e1f5fe;">${item.q}</span>
+                                <span style="color:#ffe082; font-weight:900;"> → </span>
+                                <span style="color:#ccff90; font-weight:800;">${item.a}</span>
+                            </div>
+                        `).join("");
+                        sumEl.scrollTop = sumEl.scrollHeight;
+                    }
+                }
+            }
+
+            function endMindGame(won, customMsg) {
+                mgState.gameOver = true;
+                const banner = document.getElementById("mgStatusBanner");
+                const wordInp = document.getElementById("mgWordGuessInput");
+                const guessBtn = document.getElementById("mgGuessBtn");
+                if (wordInp) wordInp.disabled = true;
+                if (guessBtn) guessBtn.disabled = true;
+
+                if (banner) {
+                    banner.style.display = "block";
+                    if (won) {
+                        banner.style.background = "rgba(0, 200, 83, 0.28)";
+                        banner.style.border = "2px solid #00e676";
+                        banner.style.color = "#ccff90";
+                        banner.textContent = customMsg || `🎉 Congratulations! Sahi jawab "${mgState.secretName}" hai!`;
+                        if (typeof addStarPoint === "function") addStarPoint(2);
+                    } else {
+                        banner.style.background = "rgba(255, 23, 68, 0.28)";
+                        banner.style.border = "2px solid #ff5252";
+                        banner.style.color = "#ffcdd2";
+                        banner.textContent = customMsg || `You lost! Try again next time. (Secret Word was: ${mgState.secretName})`;
+                    }
+                }
+            }
+
+            async function initMindGame() {
+                mgState.secretName = "";
+                mgState.category = "Thinking...";
+                mgState.hints = [];
+                mgState.questionsAsked = 0;
+                mgState.chancesLeft = 5;
+                mgState.gameOver = false;
+                mgState.history = [];
+
+                const banner = document.getElementById("mgStatusBanner");
+                const wordInp = document.getElementById("mgWordGuessInput");
+                const qInp = document.getElementById("mgQuestionInput");
+                const guessBtn = document.getElementById("mgGuessBtn");
+                const askBtn = document.getElementById("mgAskBtn");
+
+                if (banner) banner.style.display = "none";
+                if (wordInp) { wordInp.value = "?"; wordInp.disabled = false; }
+                if (qInp) { qInp.value = ""; qInp.disabled = false; }
+                if (guessBtn) guessBtn.disabled = false;
+                if (askBtn) askBtn.disabled = false;
+                updateMindGameUI();
+
+                try {
+                    const res = await fetch("/api/mind-game/new", { method: "POST", cache: "no-store" });
+                    if (res.ok) {
+                        const data = await res.json();
+                        mgState.secretName = String(data.secret_name || "Pakistan").trim();
+                        mgState.category = String(data.category || "Country").trim();
+                        mgState.hints = Array.isArray(data.hints) ? data.hints : [];
+                    }
+                } catch (e) {
+                    mgState.secretName = "Pakistan";
+                    mgState.category = "Country";
+                    mgState.hints = ["Located in South Asia", "Capital is Islamabad"];
+                }
+                updateMindGameUI();
+            }
+
+            function submitMindWordGuess() {
+                if (mgState.gameOver || !mgState.secretName) return;
+                const wordInp = document.getElementById("mgWordGuessInput");
+                if (!wordInp) return;
+
+                const guess = wordInp.value.trim();
+                if (!guess || guess === "?") return;
+
+                const cleanGuess = guess.toLowerCase().replace(/[^a-z0-9]/g, "");
+                const cleanSecret = mgState.secretName.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+                if (cleanGuess === cleanSecret) {
+                    wordInp.value = mgState.secretName;
+                    endMindGame(true, `🎉 Congratulations! "${mgState.secretName}" bilkul sahi jawab hai!`);
+                } else {
+                    mgState.chancesLeft = Math.max(0, mgState.chancesLeft - 1);
+                    wordInp.value = "?";
+                    updateMindGameUI();
+
+                    if (mgState.chancesLeft <= 0) {
+                        endMindGame(false, `You lost! Try again next time. (Secret Word was: ${mgState.secretName})`);
+                    } else {
+                        const banner = document.getElementById("mgStatusBanner");
+                        if (banner) {
+                            banner.style.display = "block";
+                            banner.style.background = "rgba(255, 152, 0, 0.28)";
+                            banner.style.border = "2px solid #ffe082";
+                            banner.style.color = "#fff59d";
+                            banner.textContent = `❌ "${guess}" galat hai! Ab ${mgState.chancesLeft} chances baqi hain.`;
+                        }
+                    }
+                }
+            }
+
+            async function askMindGameQuestion() {
+                if (!mgState.secretName) return;
+                const qInp = document.getElementById("mgQuestionInput");
+                const askBtn = document.getElementById("mgAskBtn");
+                if (!qInp) return;
+
+                const question = qInp.value.trim();
+                if (!question) return;
+
+                // Agar 20 sawal poore ho chuke hon aur 21st sawal kare, ya game pehle hi khatam ho
+                if (mgState.gameOver || mgState.questionsAsked >= mgState.maxQuestions) {
+                    qInp.value = "";
+                    endMindGame(false, `You lost! Try again next time. (Secret Word was: ${mgState.secretName})`);
+                    return;
+                }
+
+                mgState.questionsAsked += 1;
+                qInp.value = "";
+                if (askBtn) { askBtn.disabled = true; askBtn.textContent = "..."; }
+
+                let shortAns = "Hint unavailable.";
+                try {
+                    const bodyData = new URLSearchParams();
+                    bodyData.append("secret_name", mgState.secretName);
+                    bodyData.append("category", mgState.category);
+                    bodyData.append("question", question);
+                    bodyData.append("hints", JSON.stringify(mgState.hints));
+
+                    const res = await fetch("/api/mind-game/ask", {
+                        method: "POST",
+                        cache: "no-store",
+                        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                        body: bodyData.toString()
+                    });
+                    if (res.ok) {
+                        const data = await res.json();
+                        shortAns = data.answer || shortAns;
+                    }
+                } catch (e) {}
+
+                mgState.history.push({ q: question, a: shortAns });
+                updateMindGameUI();
+
+                if (askBtn) { askBtn.disabled = false; askBtn.textContent = "Ask"; }
+
+                // Agar 20th sawal bhi ho gaya aur abhi tak sahi guess nahi kiya
+                if (mgState.questionsAsked >= mgState.maxQuestions && !mgState.gameOver) {
+                    const banner = document.getElementById("mgStatusBanner");
+                    if (banner) {
+                        banner.style.display = "block";
+                        banner.style.background = "rgba(255, 152, 0, 0.28)";
+                        banner.style.border = "2px solid #ffe082";
+                        banner.style.color = "#fff59d";
+                        banner.textContent = "20 questions poore ho gaye! Ab upar 'Your Word' mein apna final guess likhein.";
+                    }
+                }
+            }
+
+            window.addEventListener("DOMContentLoaded", function () {
+                if (document.getElementById("mgWordGuessInput")) {
+                    initMindGame();
+                }
+            });
+            </script>
             {% endif %}
 
             <!-- Algebra: Factorization Page -->
@@ -3460,9 +3729,7 @@ body.is-zodiac-page [lang="ur"] {
                 {% endif %}
                 <a href="/" class="back-main-btn">← Back to Main Page</a>
             </div>
-        </div>
-        {% endif %}
-    </div>
+           </div>
 
     <script>
         function addCommas(val) {

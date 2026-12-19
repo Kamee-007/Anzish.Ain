@@ -5,7 +5,6 @@ import threading
 import time
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
 from datetime import date, datetime, timedelta, timezone
 from flask import (
     Flask,
@@ -3264,12 +3263,205 @@ def tense_kind_page(main_tense, kind):
 def words_meanings_page():
     return render_dashboard(active_module="words-meanings")
 
+import random
+
+MIND_GAME_BANK = [
+    {"name": "Pakistan", "category": "Country", "hints": ["Located in South Asia", "Capital is Islamabad", "Founded in 1947", "Home to K2 mountain", "National language is Urdu"]},
+    {"name": "Japan", "category": "Country", "hints": ["An island nation in East Asia", "Known as the Land of the Rising Sun", "Capital is Tokyo", "Famous for bullet trains and Mount Fuji", "Uses the Yen currency"]},
+    {"name": "Egypt", "category": "Country", "hints": ["Located mostly in North Africa", "Famous for ancient pyramids and the Sphinx", "The Nile River flows through it", "Capital is Cairo", "Arabic is the official language"]},
+    {"name": "Quaid-e-Azam", "category": "Famous Personality", "hints": ["Founder of Pakistan", "Born in Karachi on 25 December 1876", "A famous barrister and statesman", "Given the title Baba-e-Qaum", "Motto: Unity, Faith, Discipline"]},
+    {"name": "Allama Iqbal", "category": "Famous Writer & Poet", "hints": ["National Poet of Pakistan", "Known as Shair-e-Mashriq (Poet of the East)", "Born in Sialkot in 1877", "Wrote Bang-e-Dra and Lab Pe Aati Hai Dua", "Presented the idea of a separate homeland in 1930"]},
+    {"name": "William Shakespeare", "category": "Famous Writer", "hints": ["Famous English playwright and poet", "Born in Stratford-upon-Avon, England", "Wrote Hamlet, Macbeth, and Romeo and Juliet", "Lived during the 16th and 17th centuries", "Often called the Bard of Avon"]},
+    {"name": "Albert Einstein", "category": "Famous Scientist", "hints": ["World-famous theoretical physicist", "Born in Germany in 1879", "Developed the Theory of Relativity (E = mc²)", "Won the Nobel Prize in Physics in 1921", "Known for his wild white hair"]},
+    {"name": "Lahore", "category": "Famous City", "hints": ["Capital of Punjab province in Pakistan", "Known as the Heart of Pakistan", "Famous for Badshahi Mosque and Shalimar Gardens", "Located near the Ravi River", "Famous for its rich food and history"]},
+    {"name": "Istanbul", "category": "Famous City", "hints": ["Largest city in Turkey", "Spans two continents: Europe and Asia", "Famous for Hagia Sophia and Blue Mosque", "Located on the Bosphorus Strait", "Formerly known as Constantinople"]},
+    {"name": "Paris", "category": "Famous City", "hints": ["Capital city of France", "Known as the City of Light", "Home to the Eiffel Tower and Louvre Museum", "The Seine River flows through it", "Located in Western Europe"]},
+]
+
+
 @app.route("/api/word-guess-word", methods=["POST"])
 def api_word_guess_word():
     payload = request.get_json(silent=True) or request.form or {}
     mode = (_extract_input_value("mode", payload) or "easy").strip().lower()
     if mode not in ("easy", "difficult"):
         mode = "easy"
+
+    quota = get_quota_status()
+    if quota.get("stopped"):
+        return jsonify({"stopped": True, "quota": quota}), 200
+
+    prompt = (
+        "Generate ONE English vocabulary word for a Grade 5 student "
+        + ("(4 to 6 letters, simple everyday word)" if mode == "easy" else "(8 to 14 letters, academic/science/GK word)")
+        + " and a short 1-line clue without using the word itself. "
+        + 'Reply ONLY as JSON: {"word":"EXAMPLE","hint":"short clue"}'
+    )
+    try:
+        raw, _ = _call_gemini_text(prompt)
+        cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", (raw or "").strip()).strip()
+        data = json.loads(cleaned)
+        word = re.sub(r"[^A-Za-z]", "", str(data.get("word", ""))).upper()
+        hint = str(data.get("hint", "")).strip()
+        if word and hint:
+            return jsonify({"word": word, "hint": hint, "source": "ai"})
+    except Exception:
+        pass
+
+    return jsonify({"source": "fallback"}), 200
+
+
+@app.route("/mind-game")
+def mind_game_page():
+    return render_dashboard(active_module="mind-game")
+
+
+@app.route("/api/mind-game/new", methods=["POST", "GET"])
+def api_mind_game_new():
+    item = random.choice(MIND_GAME_BANK)
+    try:
+        prompt = (
+            "Pick ONE random famous country, city, historical personality, scientist, or writer. "
+            "Reply strictly in JSON with keys: name, category, hints (list of 5 short factual clues without saying the name). "
+            'Example: {"name":"Turkey","category":"Country","hints":["Spans Europe and Asia","Capital is Ankara","Famous for Istanbul","Uses Turkish Lira","Flag has a white crescent and star"]}'
+        )
+        raw, _ = _call_gemini_text(prompt)
+        match = re.search(r"\{.*\}", raw or "", re.DOTALL)
+        if match:
+            parsed = json.loads(match.group(0))
+            if parsed.get("name") and parsed.get("category") and isinstance(parsed.get("hints"), list):
+                item = parsed
+    except Exception:
+        pass
+
+    return jsonify({
+        "secret_name": item["name"],
+        "category": item["category"],
+        "hints": item.get("hints", []),
+    })
+
+
+@app.route("/api/mind-game/ask", methods=["POST"])
+def api_mind_game_ask():
+    secret_name = (request.form.get("secret_name") or "").strip()
+    category = (request.form.get("category") or "").strip()
+    question = (request.form.get("question") or "").strip()
+    hints_raw = (request.form.get("hints") or "[]").strip()
+
+    try:
+        hints_list = json.loads(hints_raw)
+    except Exception:
+        hints_list = []
+
+    if not secret_name or not question:
+        return jsonify({"answer": "Please ask a question first."})
+
+    answer_text = ""
+    try:
+        prompt = (
+            f"We are playing a 20-questions guessing game. The secret {category} is '{secret_name}'. "
+            f"The player asked: '{question}'. "
+            "Reply with a VERY BRIEF helpful hint (maximum 6 to 10 words, e.g. 'Yes, it is in Asia.' or 'No, he was a poet.'). "
+            f"STRICT RULE: NEVER reveal or write '{secret_name}' or any part of its name in your answer."
+        )
+        reply, _ = _call_gemini_text(prompt)
+        reply = (reply or "").strip()
+        for part in re.split(r"[\s\-]+", secret_name):
+            if len(part) >= 3:
+                reply = re.sub(re.escape(part), "****", reply, flags=re.IGNORECASE)
+        if reply:
+            answer_text = reply
+    except Exception:
+        pass
+
+    if not answer_text:
+        if hints_list:
+            answer_text = random.choice(hints_list)
+        else:
+            answer_text = f"It is a famous {category}."
+
+    return jsonify({"answer": answer_text})
+    secret_name = (request.form.get("secret_name") or "").strip()
+    category = (request.form.get("category") or "").strip()
+    question = (request.form.get("question") or "").strip()
+    hints_raw = (request.form.get("hints") or "[]").strip()
+
+    try:
+        hints_list = json.loads(hints_raw)
+    except Exception:
+        hints_list = []
+
+    if not secret_name or not question:
+        return jsonify({"answer": "Please ask a question first."})
+
+    answer_text = ""
+    try:
+        if "generate_ai_teacher_reply" in globals():
+            prompt = (
+                f"We are playing a 20-questions guessing game. The secret {category} is '{secret_name}'. "
+                f"The player asked: '{question}'. "
+                f"Reply with a VERY BRIEF helpful hint (maximum 6 to 10 words, e.g. 'Yes, it is in Asia.' or 'No, he was a poet.'). "
+                f"STRICT RULE: NEVER reveal or write '{secret_name}' or any part of its name in your answer."
+            )
+            reply = (generate_ai_teacher_reply(prompt) or "").strip()
+            for part in re.split(r"[\s\-]+", secret_name):
+                if len(part) >= 3:
+                    reply = re.sub(re.escape(part), "****", reply, flags=re.IGNORECASE)
+            if reply:
+                answer_text = reply
+    except Exception:
+        pass
+
+    if not answer_text:
+        if hints_list:
+            import random
+            answer_text = random.choice(hints_list)
+        else:
+            answer_text = f"It is a famous {category}."
+
+    return jsonify({"answer": answer_text})
+def api_mind_game_ask():
+    secret_name = (request.form.get("secret_name") or "").strip()
+    category = (request.form.get("category") or "").strip()
+    question = (request.form.get("question") or "").strip()
+    hints_raw = (request.form.get("hints") or "[]").strip()
+
+    try:
+        hints_list = json.loads(hints_raw)
+    except Exception:
+        hints_list = []
+
+    if not secret_name or not question:
+        return jsonify({"answer": "Please ask a question first."})
+
+    # Pehle AI se short hint jawab try karein
+    answer_text = ""
+    try:
+        if "generate_ai_teacher_reply" in globals():
+            prompt = (
+                f"We are playing a 20-questions guessing game. The secret {category} is '{secret_name}'. "
+                f"The player asked: '{question}'. "
+                f"Reply with a VERY BRIEF helpful hint (maximum 6 to 10 words, e.g. 'Yes, it is in Asia.' or 'No, he was a poet.'). "
+                f"STRICT RULE: NEVER reveal or write '{secret_name}' or any part of its name in your answer."
+            )
+            reply = (generate_ai_teacher_reply(prompt) or "").strip()
+            # Safety check: agar AI ne galti se exact naam likh diya to mask kar dein
+            for part in re.split(r"[\s\-]+", secret_name):
+                if len(part) >= 3:
+                    reply = re.sub(re.escape(part), "****", reply, flags=re.IGNORECASE)
+            if reply:
+                answer_text = reply
+    except Exception:
+        pass
+
+    # Fallback agar AI offline/busy ho
+    if not answer_text:
+        if hints_list:
+            import random
+            answer_text = random.choice(hints_list)
+        else:
+            answer_text = f"It is a famous {category}."
+
+    return jsonify({"answer": answer_text})
 
     # Agar quota stop ho to frontend apne local fallback words use karega
     quota = get_quota_status()
