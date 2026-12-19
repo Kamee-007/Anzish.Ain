@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+(<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -2098,10 +2098,168 @@
         min-width: 0 !important;
     }
 }
-    </style>
+.zodiac-list-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    width: 920px;
+    max-width: 95vw;
+    margin-top: 14px;
+}
+.zodiac-item-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    border-radius: 12px;
+    background: rgba(24, 10, 48, 0.72);
+    border: 2px solid #ea80fc;
+    color: #fff59d;
+    text-decoration: none;
+    font-weight: 800;
+}
+.zodiac-item-card:hover {
+    background: rgba(234, 128, 252, 0.2);
+    transform: translateY(-2px);
+}
+.zodiac-dates {
+    font-size: 13px;
+    color: #84ffff;
+    font-weight: 700;
+}
+.zodiac-detail-card {
+    width: 820px;
+    max-width: 95vw;
+    margin-top: 14px;
+    padding: 24px;
+    border-radius: 16px;
+    background: rgba(20, 12, 48, 0.74);
+    border: 2px solid #84ffff;
+    text-align: center;
+}
+.zodiac-symbol-box {
+    font-size: 64px;
+    line-height: 1.1;
+    color: #ffe082;
+    margin: 10px 0 14px;
+}
+.zodiac-week-label {
+    display: inline-block;
+    margin: 8px 0 18px;
+    padding: 10px 22px;
+    border-radius: 12px;
+    background: rgba(255, 224, 130, 0.16);
+    border: 2px solid #ffe082;
+    color: #fff59d;
+    text-decoration: none;
+    font-family: 'Jameel Noori Nastaleeq', 'Noori Nastaleeq', 'Noto Nastaliq Urdu', serif !important;
+    direction: rtl;
+    font-size: 26px;
+    line-height: 1.8;
+}
+.zodiac-traits-box {
+    text-align: left;
+    margin-top: 10px;
+}
+.zodiac-traits-box h3 {
+    margin: 14px 0 6px;
+    color: #84ffff;
+    font-size: 18px;
+}
+.zodiac-traits-box p {
+    margin: 0;
+    color: #ffffff;
+    font-size: 16px;
+    line-height: 1.6;
+}
+.zodiac-list-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    max-width: 720px;
+    margin: 0 auto;
+}
+
+.zodiac-dual-avatars {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin: 14px 0;
+    flex-wrap: wrap;
+}
+
+.zodiac-dual-avatars img {
+    width: 120px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 14px;
+    border: 2px solid #84ffff;
+}
+
+/* Zodiac pages: main header/banner/quotes upar ya neeche kahin bhi na aayein */
+body.is-zodiac-page .header,
+body.is-zodiac-page .hero-banner,
+body.is-zodiac-page .quotes-section,
+body.is-zodiac-page .site-footer-banner {
+    display: none !important;
+}
+
+/* Sign detail card aur khususiyat ko ~1 inch left/right margin */
+body.is-zodiac-page .zodiac-detail-card {
+    margin: 20px auto 32px !important;
+    padding: 24px 28px !important;
+    max-width: 820px;
+    width: calc(100% - 2in);
+    min-width: 300px;
+    box-sizing: border-box;
+}
+
+body.is-zodiac-page .zodiac-traits-box {
+    margin-left: 0.5in !important;
+    margin-right: 0.5in !important;
+    padding-left: 16px;
+}
+
+@media (max-width: 768px) {
+    body.is-zodiac-page .zodiac-detail-card {
+        width: calc(100% - 32px) !important;
+        margin: 16px auto !important;
+        padding: 18px !important;
+    }
+    body.is-zodiac-page .zodiac-traits-box {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+}
+/* Zodiac ke sab pages (list, detail, weekly/next page): English = Arial, Urdu = Noori Nastaleeq */
+body.is-zodiac-page .zodiac-list-grid,
+body.is-zodiac-page .zodiac-list-grid *,
+body.is-zodiac-page .zodiac-detail-card,
+body.is-zodiac-page .zodiac-detail-card *,
+body.is-zodiac-page #zodiacWeekRange,
+body.is-zodiac-page #zodiacWeekBody {
+    font-family: Arial, Helvetica, sans-serif !important;
+}
+
+body.is-zodiac-page .urdu-nastaliq-text,
+body.is-zodiac-page .zodiac-week-label,
+body.is-zodiac-page [lang="ur"] {
+    font-family: 'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', serif !important;
+    direction: rtl;
+    unicode-bidi: isolate;
+    line-height: 2;
+}
+/* Mobile par zimal.jpg / library banner hide, desktop par jaisa tha waisa hi */
+@media (max-width: 900px) {
+    .header .header-mid-row,
+    .header .education-banner {
+        display: none !important;
+    }
+}
+  </style>
 </head>
 <body
-    class="{% if active_module %}is-subpage{% endif %}"
+    class="{% if active_module %}is-subpage{% endif %} {% if active_module in ['zodiac-list', 'zodiac-detail', 'zodiac-weekly'] %}is-zodiac-page{% endif %}"
     {% if active_module == 'table' and table_theme %}
         style="background-color: {{ table_theme.bg }}; background-image: {{ table_theme.texture }}; background-size: {{ table_theme.tex_size }}; color: {{ table_theme.fg }};"
     {% endif %}
@@ -2163,7 +2321,7 @@
                     <a href="/translate" class="module-link-heading">Translation</a>
                     <a href="/words-meanings" class="module-link-heading">Words &amp; Meanings</a>
                     <a href="/speak-with-ai" class="module-link-heading">Speak in English with AI</a>
-                    <a href="/your-stars" class="module-link-heading">Your Stars</a>
+                    <a href="/your-zodiac-sign" class="module-link-heading">Your Zodiac Sign</a>
                     <a href="/word-guess-game" class="module-link-heading">Games</a>
                 </div>
             </div>
@@ -2193,9 +2351,116 @@
         <!-- Dynamic Client-Side View Container (Tables 1-20, Computer & Science Rich Visual Pages) -->
         <div id="clientDynamicSubpage" class="center-subpage-shell" style="display:none;"></div>
 
-        <!-- Centered Server Sub-Pages -->
+       <!-- Centered Server Sub-Pages -->
         {% if active_module %}
         <div class="center-subpage-shell" id="serverSubpageShell">
+
+            <!-- Zodiac List Page -->
+            {% if active_module == 'zodiac-list' %}
+            <h2 class="table-top-center-heading" style="color:#fff59d;">YOUR ZODIAC SIGN (12 SIGNS)</h2>
+            <div class="zodiac-list-grid">
+                {% for z in zodiac_signs %}
+                <a href="/zodiac/{{ z.slug }}" class="zodiac-item-card">
+                    <span>{{ loop.index }}. {{ z.name_en }} ({{ z.name_ur }})</span>
+                    <span class="zodiac-dates">{{ z.date_range }}</span>
+                </a>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Zodiac Detail Page -->
+            {% if active_module == 'zodiac-detail' and zodiac_info %}
+            <div class="zodiac-detail-card">
+                <h2 style="margin:0; font-size:32px; color:#fff59d;">
+                    {{ zodiac_info.name_en }} (<span class="urdu-nastaliq-text" lang="ur">{{ zodiac_info.name_ur }}</span>)
+                </h2>
+                <div style="color:#84ffff; font-weight:800; margin-top:4px;">{{ zodiac_info.date_range }}</div>
+                <div class="zodiac-symbol-box">{{ zodiac_info.symbol }}</div>
+
+                <div class="zodiac-dual-avatars">
+                    <img src="{{ zodiac_info.boy_img }}" alt="{{ zodiac_info.name_en }} boy portrait" onerror="this.style.display='none'">
+                    <img src="{{ zodiac_info.girl_img }}" alt="{{ zodiac_info.name_en }} girl portrait" onerror="this.style.display='none'">
+                </div>
+
+                <a href="/zodiac/{{ zodiac_info.slug }}/weekly" class="zodiac-week-label" lang="ur">
+                    آپ کا یہ ہفتہ کیسا رہے گا؟
+                </a>
+
+                <div class="zodiac-traits-box">
+                    <h3>Lucky Stone (موافق پتھر)</h3>
+                    <p>{{ zodiac_info.stone }}</p>
+
+                    <h3>Mizaj & Wafadari (مزاج اور وفاداری)</h3>
+                    <p>{{ zodiac_info.temperament }} — {{ zodiac_info.loyalty }}</p>
+
+                    <h3>Element (عنصر)</h3>
+                    <p>{{ zodiac_info.element }}</p>
+
+                    <h3>Ruling Planet (حاکم سیارہ)</h3>
+                    <p>{{ zodiac_info.ruler }}</p>
+
+                    <h3>Personality (شخصیت)</h3>
+                    <p>{{ zodiac_info.personality }}</p>
+
+                    <h3>Khubiyaan / Strengths (خوبیاں)</h3>
+                    <p>{{ zodiac_info.strengths }}</p>
+
+                    <h3>Khamiyaan / Challenges (خامیاں / چیلنجز)</h3>
+                    <p>{{ zodiac_info.challenges }}</p>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Zodiac Weekly Page -->
+            {% if active_module == 'zodiac-weekly' and zodiac_info %}
+            <div class="zodiac-detail-card" style="text-align:left;">
+                <h2 style="margin:0 0 6px; font-size:28px; color:#fff59d; text-align:center;">
+                    {{ zodiac_info.name_en }} ({{ zodiac_info.name_ur }}) — Next Week Prediction
+                </h2>
+                <div id="zodiacWeekRange" style="text-align:center; color:#84ffff; font-weight:800; margin-bottom:14px;">
+                    Loading live next-week forecast...
+                </div>
+                <div id="zodiacWeekBody" class="feedback-box" style="white-space:pre-line;">
+                    Fetching live data from the net...
+                </div>
+                <div style="margin-top:16px; text-align:center;">
+                    <a href="/zodiac/{{ zodiac_info.slug }}" class="back-main-btn">← Back to {{ zodiac_info.name_en }}</a>
+                </div>
+            </div>
+            <script>
+            (async function () {
+                const slug = "{{ zodiac_info.slug }}";
+                const rangeEl = document.getElementById("zodiacWeekRange");
+                const bodyEl = document.getElementById("zodiacWeekBody");
+
+                function formatBilingualText(text) {
+                    const escaped = String(text || "")
+                        .replace(/&/g, "&amp;")
+                        .replace(/</g, "&lt;")
+                        .replace(/>/g, "&gt;");
+                    return escaped.replace(/([\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF][\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF\s،۔؟!؛:"'()\-0-9]*)/g, function (match) {
+                        if (!/[\u0600-\u06FF]/.test(match)) return match;
+                        return '<span class="urdu-nastaliq-text" lang="ur">' + match + '</span>';
+                    });
+                }
+
+                try {
+                    const res = await fetch(`/api/zodiac-weekly/${slug}`, { cache: "no-store" });
+                    const data = await res.json();
+                    if (rangeEl && data.next_week_range) {
+                        rangeEl.innerHTML = formatBilingualText(`Next Week: ${data.next_week_range}`);
+                    }
+                    if (bodyEl) {
+                        bodyEl.innerHTML = formatBilingualText(data.prediction || "Live forecast unavailable.");
+                    }
+                } catch (e) {
+                    if (bodyEl) {
+                        bodyEl.textContent = "Live net forecast fetch nahi ho saka. Internet/API connection check karein.";
+                    }
+                }
+            })();
+            </script>
+            {% endif %}
 
             <!-- Tables List Page (1 to 20) -->
             {% if active_module == 'tables' %}
@@ -5590,10 +5855,13 @@ function openWordGameMode(mode) {
                 if (res.ok) {
                     const data = await res.json();
                     if (data && data.word && data.hint) {
-                        const list = WORD_GUESS_DATA[mode];
-                        chosenIndex = list.length;
-                        list.push({ word: String(data.word).toUpperCase(), hint: String(data.hint) });
-                        chosenItem = list[chosenIndex];
+                        const cleanWord = String(data.word).toUpperCase().replace(/[^A-Z]/g, "");
+                        if (cleanWord.length >= 2) {
+                            const list = WORD_GUESS_DATA[mode];
+                            chosenIndex = list.length;
+                            list.push({ word: cleanWord, hint: String(data.hint).trim() });
+                            chosenItem = list[chosenIndex];
+                        }
                     }
                 }
             } catch (err) {
@@ -5622,7 +5890,7 @@ function openWordGameMode(mode) {
 
             const state = wgState[mode];
             const item = WORD_GUESS_DATA[mode][state.index];
-            const targetWord = item.word.toUpperCase();
+            const targetWord = item.word.toUpperCase().replace(/[^A-Z]/g, "");
             const isEasy = mode === "easy";
             const titleText = isEasy ? "1. Easy Mode" : "2. Difficult Mode";
             const badgeColor = isEasy ? "#ccff90" : "#ff8a80";
@@ -5635,7 +5903,7 @@ function openWordGameMode(mode) {
 
             const maskedChars = targetWord.split("").map((ch, i) => {
                 if (state.solved || state.attemptsLeft <= 0) return ch;
-                if (i === 0 || (isEasy && i === targetWord.length - 1) || state.guessed.includes(ch)) {
+                if (i === 0 || i === targetWord.length - 1 || state.guessed.includes(ch)) {
                     return ch;
                 }
                 return "_";
@@ -5763,7 +6031,7 @@ function openWordGameMode(mode) {
                     }
                 }
                 const allRevealed = targetWord.split("").every((ch, i) =>
-                    i === 0 || (isEasy && i === targetWord.length - 1) || state.guessed.includes(ch)
+                    i === 0 || i === targetWord.length - 1 || state.guessed.includes(ch)
                 );
                 if (allRevealed) {
                     state.solved = true;
@@ -5785,6 +6053,7 @@ function openWordGameMode(mode) {
          renderWordGuessCard(mode);
         }
         window.addEventListener("DOMContentLoaded", function () {
+            loadRandomPuzzles();
             
             const hasServerModule = {{ 'true' if active_module else 'false' }};
             if (hasServerModule) {
@@ -5824,4 +6093,4 @@ function openWordGameMode(mode) {
         });
     </script>
 </body>
-</html>
+</html>)

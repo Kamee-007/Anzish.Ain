@@ -6,6 +6,7 @@ import time
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from flask import (
     Flask,
     jsonify,
@@ -200,6 +201,153 @@ def _call_gemini_text(prompt, system_instruction=None, pdf_path=None):
 
     refund_free_quota()
     return "", {"stopped": False, "ai_configured": True, "quota": get_quota_status()}
+ZODIAC_SIGNS = [
+    {
+        "slug": "aries", "name_en": "Aries", "name_ur": "حمل", "symbol": "♈",
+        "date_range": "Mar 21 – Apr 19", "element": "Fire", "ruler": "Mars",
+        "stone": "Bloodstone / Diamond (عقیقِ احمر / ہیرا)",
+        "temperament": "Joshiila, seedhi baat karne wala, jaldi faisla karne wala.",
+        "loyalty": "Wafadar aur protect karne wala, lekin gusse mein jaldi react kar sakta hai.",
+        "personality": "Energetic, bold, and action-oriented.",
+        "strengths": "Leadership, courage, initiative, wafadari.",
+        "challenges": "Impatience, impulsiveness, jaldbazi.",
+        "boy_img": "/static/images/zodiac/aries-boy.png",
+        "girl_img": "/static/images/zodiac/aries-girl.png",
+    },
+    {
+        "slug": "taurus", "name_en": "Taurus", "name_ur": "ثور", "symbol": "♉",
+        "date_range": "Apr 20 – May 20", "element": "Earth", "ruler": "Venus",
+        "stone": "Emerald / Jade (زمرد / یشب)",
+        "temperament": "Pur-sakoon, zameeni, bharosemand.",
+        "loyalty": "Intehai wafadar aur qaim rehne wala; dhoka pasand nahi.",
+        "personality": "Grounded, practical, and dependable.",
+        "strengths": "Patience, loyalty, consistency.",
+        "challenges": "Stubbornness, resistance to change.",
+        "boy_img": "/static/images/zodiac/taurus-boy.png",
+        "girl_img": "/static/images/zodiac/taurus-girl.png",
+    },
+    {
+        "slug": "gemini", "name_en": "Gemini", "name_ur": "جوزا", "symbol": "♊",
+        "date_range": "May 21 – Jun 20", "element": "Air", "ruler": "Mercury",
+        "stone": "Agate / Pearl (عقیق / موتی)",
+        "temperament": "Tez-zehan, baatoni, har mahol mein dhalne wala.",
+        "loyalty": "Dil se acha, lekin boriyat ho to focus badal sakta hai.",
+        "personality": "Curious, adaptable, and communicative.",
+        "strengths": "Quick learning, wit, versatility.",
+        "challenges": "Indecision, scattered focus, double-mindedness.",
+        "boy_img": "/static/images/zodiac/gemini-boy.png",
+        "girl_img": "/static/images/zodiac/gemini-girl.png",
+    },
+    {
+        "slug": "cancer", "name_en": "Cancer", "name_ur": "سرطان", "symbol": "♋",
+        "date_range": "Jun 21 – Jul 22", "element": "Water", "ruler": "Moon",
+        "stone": "Moonstone / Pearl (چندرا مانی / موتی)",
+        "temperament": "Jazbati, ghar-parivar se jura, khayal rakhne wala.",
+        "loyalty": "Bohat wafadar; chot lage to khol mein band ho jata hai.",
+        "personality": "Protective, intuitive, and caring.",
+        "strengths": "Empathy, devotion, memory.",
+        "challenges": "Moodiness, over-sensitivity, narazgi.",
+        "boy_img": "/static/images/zodiac/cancer-boy.png",
+        "girl_img": "/static/images/zodiac/cancer-girl.png",
+    },
+    {
+        "slug": "leo", "name_en": "Leo", "name_ur": "اسد", "symbol": "♌",
+        "date_range": "Jul 23 – Aug 22", "element": "Fire", "ruler": "Sun",
+        "stone": "Ruby / Peridot (یاقوت / زبرجد)",
+        "temperament": "Pur-aitmad, shandar, leader type.",
+        "loyalty": "Izzat aur wafadari par qaim, bas tareef aur tawajjo chahta hai.",
+        "personality": "Confident, warm, and expressive.",
+        "strengths": "Generosity, charisma, pride in craft.",
+        "challenges": "Ego, seeking approval, zid.",
+        "boy_img": "/static/images/zodiac/leo-boy.png",
+        "girl_img": "/static/images/zodiac/leo-girl.png",
+    },
+    {
+        "slug": "virgo", "name_en": "Virgo", "name_ur": "سنبلہ", "symbol": "♍",
+        "date_range": "Aug 23 – Sep 22", "element": "Earth", "ruler": "Mercury",
+        "stone": "Sapphire / Sardonyx (نیلم / سلیمانی عقیق)",
+        "temperament": "Munazzam, barik-been, madadgar.",
+        "loyalty": "Amali aur sache dil se wafadar; choti ghalti bhi yaad rakhta hai.",
+        "personality": "Analytical, organized, and helpful.",
+        "strengths": "Precision, problem-solving, diligence.",
+        "challenges": "Perfectionism, overthinking, tanqeed.",
+        "boy_img": "/static/images/zodiac/virgo-boy.png",
+        "girl_img": "/static/images/zodiac/virgo-girl.png",
+    },
+    {
+        "slug": "libra", "name_en": "Libra", "name_ur": "میزان", "symbol": "♎",
+        "date_range": "Sep 23 – Oct 22", "element": "Air", "ruler": "Venus",
+        "stone": "Opal / Diamond (دودھیا پتھر / ہیرا)",
+        "temperament": "Muwazin, narm-mizaj, insaf pasand.",
+        "loyalty": "Rishton ko bachane wala, lekin faisle mein dair kar sakta hai.",
+        "personality": "Balanced, diplomatic, and aesthetic.",
+        "strengths": "Fairness, harmony, teamwork.",
+        "challenges": "Avoidance of conflict, delay.",
+        "boy_img": "/static/images/zodiac/libra-boy.png",
+        "girl_img": "/static/images/zodiac/libra-girl.png",
+    },
+    {
+        "slug": "scorpio", "name_en": "Scorpio", "name_ur": "عقرب", "symbol": "♏",
+        "date_range": "Oct 23 – Nov 21", "element": "Water", "ruler": "Pluto / Mars",
+        "stone": "Topaz / Aquamarine (پکھراج / زبرجدِ بحری)",
+        "temperament": "Gehra, khamosh-taba, mazboot irade wala.",
+        "loyalty": "Aakhri had tak wafadar; dhoka mile to kabhi maaf nahi karta.",
+        "personality": "Focused, intense, and resilient.",
+        "strengths": "Determination, depth, loyalty.",
+        "challenges": "Secrecy, suspicion, badla lene ka rujhan.",
+        "boy_img": "/static/images/zodiac/scorpio-boy.png",
+        "girl_img": "/static/images/zodiac/scorpio-girl.png",
+    },
+    {
+        "slug": "sagittarius", "name_en": "Sagittarius", "name_ur": "قوس", "symbol": "♐",
+        "date_range": "Nov 22 – Dec 21", "element": "Fire", "ruler": "Jupiter",
+        "stone": "Turquoise / Topaz (فیروزہ / پکھراج)",
+        "temperament": "Khush-mizaj, safar pasand, be-baak.",
+        "loyalty": "Dil ka saaf aur sach bolne wala; pabandi pasand nahi.",
+        "personality": "Optimistic, adventurous, and honest.",
+        "strengths": "Vision, humor, open-mindedness.",
+        "challenges": "Restlessness, bluntness, waade bhoolna.",
+        "boy_img": "/static/images/zodiac/sagittarius-boy.png",
+        "girl_img": "/static/images/zodiac/sagittarius-girl.png",
+    },
+    {
+        "slug": "capricorn", "name_en": "Capricorn", "name_ur": "جدی", "symbol": "♑",
+        "date_range": "Dec 22 – Jan 19", "element": "Earth", "ruler": "Saturn",
+        "stone": "Garnet / Onyx (لعل / جزع)",
+        "temperament": "Sanjeeda, mehnat-kash, zimmedar.",
+        "loyalty": "Lambe arsay tak qaim rehne wala; bharosa jeetne mein waqt leta hai.",
+        "personality": "Ambitious, disciplined, and structured.",
+        "strengths": "Responsibility, endurance, planning.",
+        "challenges": "Rigidity, overwork, jazbat chhupana.",
+        "boy_img": "/static/images/zodiac/capricorn-boy.png",
+        "girl_img": "/static/images/zodiac/capricorn-girl.png",
+    },
+    {
+        "slug": "aquarius", "name_en": "Aquarius", "name_ur": "دلو", "symbol": "♒",
+        "date_range": "Jan 20 – Feb 18", "element": "Air", "ruler": "Uranus / Saturn",
+        "stone": "Amethyst / Sapphire (جامنی پتھر / نیلم)",
+        "temperament": "Alag soch wala, azaad-khayal, insaniyat dost.",
+        "loyalty": "Dosti mein mukhlis, lekin zaati space zaroori samajhta hai.",
+        "personality": "Independent, inventive, and humane.",
+        "strengths": "Originality, fairness, foresight.",
+        "challenges": "Detachment, contrarianism, zid.",
+        "boy_img": "/static/images/zodiac/aquarius-boy.png",
+        "girl_img": "/static/images/zodiac/aquarius-girl.png",
+    },
+    {
+        "slug": "pisces", "name_en": "Pisces", "name_ur": "حوت", "symbol": "♓",
+        "date_range": "Feb 19 – Mar 20", "element": "Water", "ruler": "Neptune / Jupiter",
+        "stone": "Aquamarine / Moonstone (زبرجدِ بحری / چندرا مانی)",
+        "temperament": "Narm-dil, takhayyulati, hamdard.",
+        "loyalty": "Qurbani dene wala aur wafadar; asani se dhoka kha sakta hai.",
+        "personality": "Imaginative, gentle, and perceptive.",
+        "strengths": "Compassion, creativity, adaptability.",
+        "challenges": "Escapism, boundaries, kamzor faisle.",
+        "boy_img": "/static/images/zodiac/pisces-boy.png",
+        "girl_img": "/static/images/zodiac/pisces-girl.png",
+    },
+]
+ZODIAC_BY_SLUG = {z["slug"]: z for z in ZODIAC_SIGNS}
 
 
 children = []
@@ -3314,7 +3462,62 @@ def word_guess_easy_page():
 @app.route("/games/word-guess/difficult")
 def word_guess_difficult_page():
     return render_dashboard(active_module="word-guess-difficult")
+@app.route("/your-zodiac-sign")
+def your_zodiac_sign():
+    return render_template("index.html", active_module="zodiac-list", zodiac_signs=ZODIAC_SIGNS)
 
+@app.route("/zodiac/<slug>")
+def zodiac_detail(slug):
+    info = ZODIAC_BY_SLUG.get(slug.lower())
+    if not info:
+        return "Zodiac sign not found", 404
+    return render_template("index.html", active_module="zodiac-detail", zodiac_info=info)
+
+@app.route("/zodiac/<slug>/weekly")
+def zodiac_weekly(slug):
+    info = ZODIAC_BY_SLUG.get(slug.lower())
+    if not info:
+        return "Zodiac sign not found", 404
+    return render_template("index.html", active_module="zodiac-weekly", zodiac_info=info)
+
+@app.route("/api/zodiac-weekly/<slug>")
+def api_zodiac_weekly(slug):
+    info = ZODIAC_BY_SLUG.get((slug or "").lower())
+    if not info:
+        return jsonify({"error": "Not found"}), 404
+
+    today = date.today()
+    days_until_next_monday = (7 - today.weekday()) % 7 or 7
+    next_mon = today + timedelta(days=days_until_next_monday)
+    next_sun = next_mon + timedelta(days=6)
+    range_str = f"{next_mon.strftime('%b %d, %Y')} – {next_sun.strftime('%b %d, %Y')}"
+
+    prediction_text = ""
+    try:
+        url = f"https://ohmanda.com/api/horoscope/{info['slug']}/"
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+            raw_text = (payload.get("horoscope") or "").strip()
+            if raw_text:
+                prediction_text = f"Live Forecast ({info['name_en']}):\n{raw_text}\n\n"
+    except Exception:
+        prediction_text = ""
+
+    prediction_text += (
+        f"Next Week Summary ({range_str}) — {info['name_en']} ({info['name_ur']}):\n"
+        f"• Mizaj: {info.get('temperament', info['personality'])}\n"
+        f"• Wafadari: {info.get('loyalty', 'Bharosemand aur sanjeeda.')}\n"
+        f"• Khubiyaan: {info['strengths']}\n"
+        f"• Khamiyaan / Ehtiyat: {info['challenges']}\n"
+        f"• Lucky Stone: {info.get('stone', 'N/A')}"
+    )
+
+    return jsonify({
+        "slug": info["slug"],
+        "next_week_range": range_str,
+        "prediction": prediction_text,
+    })
 @app.errorhandler(413)
 def file_too_large(_err):
     if request.headers.get("X-Requested-With") == "XMLHttpRequest" or request.is_json:
