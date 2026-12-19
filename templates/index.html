@@ -9,9 +9,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         * {
-    font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
-    box-sizing: border-box;
-}
+            font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
+            box-sizing: border-box;
+        }
         html {
             scroll-behavior: smooth;
             font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
@@ -61,6 +61,9 @@
         }
         input, button, textarea, select {
             font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
+        }
+        .mobile-subpage-topbar {
+            display: none;
         }
         .header {
             background: rgba(0, 0, 0, 0.22);
@@ -423,6 +426,24 @@
             text-align: left;
             line-height: 1.28;
             transition: transform 0.18s ease, opacity 0.18s ease, color 0.18s ease;
+        }
+        .box-modules .module-links-row .module-link-heading {
+            font-size: 15.5px !important;
+            font-weight: 800 !important;
+            color: #e1f5fe !important;
+            text-transform: none !important;
+            text-decoration: underline !important;
+            text-underline-offset: 3px !important;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45) !important;
+            background: none !important;
+            border: none !important;
+            padding: 1px 0 !important;
+            margin: 0 !important;
+            display: inline-block !important;
+        }
+        .box-modules .module-links-row .module-link-heading:hover {
+            color: #fff59d !important;
+            transform: translateX(3px);
         }
         .module-link-heading:hover {
             transform: translateX(3px);
@@ -1897,7 +1918,7 @@
         }
 
         /* Tablet & Mobile Responsive Rules */
-        @media (max-width: 1200px) {
+       @media (max-width: 1200px) {
             .dashboard-five-col {
                 grid-template-columns: repeat(3, minmax(0, 1fr));
             }
@@ -1909,6 +1930,48 @@
                 align-items: center;
                 text-align: center;
                 padding: 16px 14px;
+            }
+            body.is-subpage .header,
+            html.is-subpage .header {
+                display: none !important;
+            }
+            body.is-subpage .container,
+            html.is-subpage .container {
+                margin-top: 0 !important;
+                padding-top: 12px !important;
+            }
+            body.is-subpage .mobile-subpage-topbar,
+            html.is-subpage .mobile-subpage-topbar {
+                display: flex !important;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                background: rgba(0, 0, 0, 0.35);
+                border-bottom: 1.5px solid rgba(255, 255, 255, 0.28);
+                padding: 12px 14px;
+                position: sticky;
+                top: 0;
+                z-index: 100;
+                backdrop-filter: blur(6px);
+            }
+            .mobile-subpage-title {
+                margin: 0;
+                font-size: 18px;
+                font-weight: 900;
+                text-transform: uppercase;
+                color: #fff59d;
+                line-height: 1.2;
+            }
+            .mobile-subpage-back {
+                background: #ffe082;
+                color: #3b0a24;
+                font-weight: 900;
+                font-size: 13px;
+                text-decoration: none;
+                padding: 6px 12px;
+                border-radius: 8px;
+                white-space: nowrap;
+                flex-shrink: 0;
             }
             .header-left,
             .header-right-quote-wrap {
@@ -1923,6 +1986,7 @@
             .education-banner {
                 height: 180px;
                 margin: 0 auto;
+            }
             }
             .corner-avatar {
                 width: 135px;
@@ -2011,6 +2075,7 @@
     </style>
 </head>
 <body
+    class="{% if active_module %}is-subpage{% endif %}"
     {% if active_module == 'table' and table_theme %}
         style="background-color: {{ table_theme.bg }}; background-image: {{ table_theme.texture }}; background-size: {{ table_theme.tex_size }}; color: {{ table_theme.fg }};"
     {% endif %}
@@ -2050,24 +2115,30 @@
         </div>
     </div>
 
+    <div class="mobile-subpage-topbar" id="mobileSubpageTopbar">
+        <h2 class="mobile-subpage-title" id="mobileSubpageTitle">
+            {% if active_module %}{{ active_module|replace('-', ' ')|upper }}{% else %}DASHBOARD{% endif %}
+        </h2>
+        <a href="/" class="mobile-subpage-back">← Main</a>
+    </div>
+
     <div class="container">
         {% if not active_module %}
         <div id="mainFiveColDashboard" class="dashboard-five-col">
-            
-                    <!-- Box 1: Special Features -->
+            <!-- Box 1: Special Features -->
             <div class="section-equal-box box-modules">
                 <h2 class="main-cap-heading module-main-heading">Special Features</h2>
                 <div class="module-links-row">
-                    <a href="/child-profile" class="module-link-heading link-child">Child Profile</a>
-                    <a href="/upload-book" class="module-link-heading link-upload">Upload Book / PDF</a>
-                    <a href="/listening-test" class="module-link-heading link-listening">Listening Test</a>
-                    <a href="/general-knowledge" class="module-link-heading link-teacher">General Knowledge</a>
-                    <a href="/math/puzzles" class="module-link-heading link-child">Puzzles</a>
-                    <a href="/translate" class="module-link-heading eng-section-heading" style="margin-top:4px;">Translation</a>
-                    <a href="/words-meanings" class="module-link-heading words-meanings-link">Words &amp; Meanings</a>
-                    <a href="/speak-with-ai" class="module-link-heading speak-ai-link">🎤 Speak in English with AI</a>
-                    <a href="/your-stars" class="module-link-heading link-child">Your Stars</a>
-                    <a href="/word-guess-game" class="module-link-heading link-upload">Word Guess Game</a>
+                    <a href="/child-profile" class="module-link-heading">Child Profile</a>
+                    <a href="/upload-book" class="module-link-heading">Upload Book / PDF</a>
+                    <a href="/listening-test" class="module-link-heading">Listening Test</a>
+                    <a href="/general-knowledge" class="module-link-heading">General Knowledge</a>
+                    <a href="/math/puzzles" class="module-link-heading">Puzzles</a>
+                    <a href="/translate" class="module-link-heading">Translation</a>
+                    <a href="/words-meanings" class="module-link-heading">Words &amp; Meanings</a>
+                    <a href="/speak-with-ai" class="module-link-heading">🎤 Speak in English with AI</a>
+                    <a href="/your-stars" class="module-link-heading">Your Stars</a>
+                    <a href="/word-guess-game" class="module-link-heading">Word Guess Game</a>
                 </div>
             </div>
 
@@ -2133,11 +2204,12 @@
 
             <!-- Word Guess Game Page (2 Boxes: Easy Mode & Difficult Mode) -->
             {% if active_module == 'word-guess' %}
-<div id="wgGridWrap" style="width:100%; max-width:100%; margin:0; padding:0; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; align-items:stretch;">
-    <div class="translation-page-box wg-edge-card" id="wgCardEasy" data-mode="easy" style="width:100%; max-width:none; margin:0; margin-left:0; min-height:504px; padding:14px 14px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:space-between;"></div>
-    <div class="translation-page-box wg-edge-card" id="wgCardDifficult" data-mode="difficult" style="width:100%; max-width:none; margin:0; margin-right:0; min-height:504px; padding:14px 14px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:space-between;"></div>
-</div>
-{% endif %}
+            <div id="wgGridWrap" style="width:100%; max-width:100%; margin:0; padding:0; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; align-items:stretch;">
+                <div class="translation-page-box wg-edge-card" id="wgCardEasy" data-mode="easy" style="width:100%; max-width:none; margin:0; margin-left:0; min-height:504px; padding:14px 14px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:space-between;"></div>
+                <div class="translation-page-box wg-edge-card" id="wgCardDifficult" data-mode="difficult" style="width:100%; max-width:none; margin:0; margin-right:0; min-height:504px; padding:14px 14px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:space-between;"></div>
+            </div>
+            {% endif %}
+
             <!-- Algebra: HCF Page -->
             {% if active_module == 'algebra-hcf' %}
             <h2 class="table-top-center-heading" style="color:#fff59d;">ALGEBRA — HCF (HIGHEST COMMON FACTOR)</h2>
@@ -3108,15 +3180,39 @@
         </div>
         {% endif %}
     </div>
+
     <script>
         function addCommas(val) {
-    if (val === null || val === undefined) return '';
-    let str = String(val).trim();
-    // Agar decimal point (.) ho to sirf left side par commas lagayega
-    let parts = str.split('.');
-    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-    return parts.join('.');
-}
+            if (val === null || val === undefined) return '';
+            let str = String(val).trim();
+            let parts = str.split('.');
+            parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+            return parts.join('.');
+        }
+
+        function syncMobileSubpageHeader(titleText, isSubpage) {
+            const titleEl = document.getElementById("mobileSubpageTitle");
+            if (titleText && titleEl) {
+                titleEl.textContent = titleText;
+            }
+            document.body.classList.toggle("is-subpage", Boolean(isSubpage));
+            document.documentElement.classList.toggle("is-subpage", Boolean(isSubpage));
+        }
+
+        function showDynamicShell(htmlContent, pageTitle = "SECTION") {
+            const dash = document.getElementById("mainFiveColDashboard");
+            const srv = document.getElementById("serverSubpageShell");
+            const dyn = document.getElementById("clientDynamicSubpage");
+            if (dash) dash.style.display = "none";
+            if (srv) srv.style.display = "none";
+            if (dyn) {
+                dyn.innerHTML = htmlContent;
+                dyn.style.display = "flex";
+                syncMobileSubpageHeader(pageTitle, true);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+        }
+
         function openSubjectMenu(subject) {
             const menus = {
                 math: `
@@ -3199,24 +3295,21 @@
                         </div>
                     </div>`
             };
-            showDynamicShell(menus[subject] + '<div><a href="/" class="back-main-btn">← Back to Main Page</a></div>');
+            const titles = {
+                math: "Mathematics",
+                english: "ENGLISH",
+                science: "SCIENCE",
+                computer: "COMPUTER"
+            };
+            showDynamicShell(
+                menus[subject] + '<div><a href="/" class="back-main-btn">← Back to Main Page</a></div>',
+                titles[subject] || subject.toUpperCase()
+            );
         }
+
         /* =========================================================================
            1. TABLES (1 TO 20) & TWO-BOX VIEW (1x1..1x10 LEFT, 1x11..1x20 RIGHT)
            ========================================================================= */
-        function showDynamicShell(htmlContent) {
-            const dash = document.getElementById("mainFiveColDashboard");
-            const srv = document.getElementById("serverSubpageShell");
-            const dyn = document.getElementById("clientDynamicSubpage");
-            if (dash) dash.style.display = "none";
-            if (srv) srv.style.display = "none";
-            if (dyn) {
-                dyn.innerHTML = htmlContent;
-                dyn.style.display = "flex";
-                window.scrollTo({ top: 0, behavior: "smooth" });
-            }
-        }
-
         function openClientTablesList(ev) {
             if (ev) ev.preventDefault();
             let cardsHtml = "";
@@ -3230,7 +3323,7 @@
                     <a href="/" class="back-main-btn">← Back to Main Page</a>
                 </div>
             `;
-            showDynamicShell(html);
+            showDynamicShell(html, "MULTIPLICATION TABLES");
             return false;
         }
 
@@ -3261,7 +3354,7 @@
                     <a href="/" class="back-main-btn">← Back to Main Page</a>
                 </div>
             `;
-            showDynamicShell(html);
+            showDynamicShell(html, "TABLE OF " + num);
             return false;
         }
 
@@ -3655,7 +3748,7 @@
                     <a href="/" class="back-main-btn">← Back to Main Page</a>
                 </div>
             `;
-            showDynamicShell(html);
+           showDynamicShell(html, item.title);
             return false;
         }
 
@@ -5581,7 +5674,7 @@ function addStarPoint(points) {
                 }
             }
 
-            renderWordGuessCard(mode);
+         renderWordGuessCard(mode);
         }
         window.addEventListener("DOMContentLoaded", function () {
             if (document.getElementById("puzzle-q-easy")) {
@@ -5591,6 +5684,13 @@ function addStarPoint(points) {
             if (document.getElementById("wgCardEasy")) {
                 initWordGuessCard("easy");
                 initWordGuessCard("difficult");
+            }
+
+            const hasServerModule = {{ 'true' if active_module else 'false' }};
+            if (hasServerModule) {
+                const h2 = document.querySelector("#serverSubpageShell h2");
+                const fallbackTitle = h2 ? h2.textContent.trim() : "{{ (active_module or '')|replace('-', ' ')|upper }}";
+                syncMobileSubpageHeader(fallbackTitle, true);
             }
 
             const starsEl = document.getElementById("starsTotalDisplay");
