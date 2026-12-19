@@ -9,9 +9,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         * {
-            font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
-            box-sizing: border-box;
-        }
+    font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
+    box-sizing: border-box;
+}
         html {
             scroll-behavior: smooth;
             font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
@@ -398,7 +398,7 @@
             flex: 0 0 49%;
             min-width: 0;
         }
-        .english-grammer-subcol {
+        .english-Grammar-subcol {
             flex: 1 1 51%;
             min-width: 0;
         }
@@ -1976,6 +1976,38 @@
                 width: 100%;
             }
         }
+        .wg-wrong-boxes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .wg-wrong-box {
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
+            border: 1.5px dashed rgba(255, 138, 128, 0.65);
+            background: rgba(0, 0, 0, 0.28);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 900;
+            color: #ff8a80;
+        }
+        .wg-wrong-box.filled {
+            border-style: solid;
+            border-color: #ff5252;
+            background: rgba(255, 23, 68, 0.25);
+        }
+        .container:has(#wgGridWrap) {
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+        }
+        @media (max-width: 768px) {
+            #wgGridWrap {
+                grid-template-columns: 1fr !important;
+            }
+        }
     </style>
 </head>
 <body
@@ -2021,123 +2053,42 @@
     <div class="container">
         {% if not active_module %}
         <div id="mainFiveColDashboard" class="dashboard-five-col">
-            <!-- Box 1: SELECT A MODULE -->
+            
+                    <!-- Box 1: Special Features -->
             <div class="section-equal-box box-modules">
-                <h2 class="main-cap-heading module-main-heading">SELECT A MODULE</h2>
+                <h2 class="main-cap-heading module-main-heading">Special Features</h2>
                 <div class="module-links-row">
                     <a href="/child-profile" class="module-link-heading link-child">Child Profile</a>
                     <a href="/upload-book" class="module-link-heading link-upload">Upload Book / PDF</a>
                     <a href="/listening-test" class="module-link-heading link-listening">Listening Test</a>
                     <a href="/general-knowledge" class="module-link-heading link-teacher">General Knowledge</a>
+                    <a href="/math/puzzles" class="module-link-heading link-child">Puzzles</a>
+                    <a href="/translate" class="module-link-heading eng-section-heading" style="margin-top:4px;">Translation</a>
+                    <a href="/words-meanings" class="module-link-heading words-meanings-link">Words &amp; Meanings</a>
+                    <a href="/speak-with-ai" class="module-link-heading speak-ai-link">🎤 Speak in English with AI</a>
+                    <a href="/your-stars" class="module-link-heading link-child">Your Stars</a>
+                    <a href="/word-guess-game" class="module-link-heading link-upload">Word Guess Game</a>
                 </div>
             </div>
 
-            <!-- Box 2: MATHEMATIC -->
-            <div class="section-equal-box box-math">
-                <h2 class="main-cap-heading section-top-heading">MATHEMATIC</h2>
-                <div class="module-links-row">
-                    <a href="/math/tables" onclick="return openClientTablesList(event)" class="module-link-heading math-link">Tables</a>
-                    <a href="/math/addition" class="module-link-heading math-link">Addition</a>
-                    <a href="/math/subtraction" class="module-link-heading math-link">Subtraction</a>
-                    <a href="/math/multiply" class="module-link-heading math-link">Multiply</a>
-                    <a href="/math/division" class="module-link-heading math-link">Division</a>
-                    <a href="/math/lcm" class="module-link-heading math-link">LCM</a>
-                    <a href="/math/hcf" class="module-link-heading math-link">HCF</a>
-
-                    <div class="module-link-heading math-extra-topic-link" style="cursor:default;margin-top:4px;">ALGEBRA</div>
-                    <a href="/math/algebra/formulas" class="module-link-heading math-sub-link math-sub-heading">Formulas</a>
-                    <a href="/math/algebra/hcf" class="module-link-heading math-sub-link math-sub-heading">HCF</a>
-                    <a href="/math/algebra/factorization" class="module-link-heading math-sub-link math-sub-heading">Factorization</a>
-
-                    <div class="module-link-heading math-extra-topic-link" style="cursor:default;margin-top:4px;">GEOMETRY</div>
-                    <a href="/math/geometry/angle-definition" class="module-link-heading math-sub-link math-sub-heading">Angles</a>
-                    <a href="/math/geometry/area" class="module-link-heading math-sub-link math-sub-heading">Area</a>
-                    <a href="/math/geometry/perimeter" class="module-link-heading math-sub-link math-sub-heading">Perimeter</a>
-                    <a href="/math/geometry/graph" class="module-link-heading math-sub-link math-sub-heading">Graph</a>
-                    <a href="/math/puzzles" class="module-link-heading math-sub-link math-sub-heading puzzles-under-perimeter">Puzzles</a>
-                </div>
+            <!-- Box 2: Mathematics -->
+            <div class="section-equal-box box-math" onclick="openSubjectMenu('math')" style="cursor:pointer; justify-content:center; align-items:center;">
+                <h2 class="main-cap-heading section-top-heading" style="font-size:28px; margin:0;">Mathematics</h2>
             </div>
 
             <!-- Box 3: ENGLISH -->
-            <div class="section-equal-box box-english">
-                <h2 class="main-cap-heading section-top-heading">ENGLISH</h2>
-                <div class="inner-two-col">
-                    <div class="english-tenses-subcol">
-                        <h3 class="sub-col-heading">TENSES</h3>
-                        <div class="main-tense-links">
-                            <a href="/tenses/present-tense" class="module-link-heading main-tense-link">Present Tense</a>
-                            <a href="/tenses/past-tense" class="module-link-heading main-tense-link">Past Tense</a>
-                            <a href="/tenses/future-tense" class="module-link-heading main-tense-link">Future Tense</a>
-                        </div>
-                    </div>
-
-                    <div class="english-grammer-subcol">
-                        <h3 class="sub-col-heading">GRAMMER</h3>
-                        <div class="extra-grammar-links">
-                            <a href="/grammar/active-voice" class="module-link-heading extra-grammar-link">Active Voice</a>
-                            <a href="/grammar/passive-voice" class="module-link-heading extra-grammar-link">Passive Voice</a>
-                            <a href="/grammar/direct-speech" class="module-link-heading extra-grammar-link">Direct Speech</a>
-                            <a href="/grammar/indirect-speech" class="module-link-heading extra-grammar-link">Indirect Speech</a>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="english-bottom-sections">
-                    <div>
-                        <h3 class="eng-section-heading">Translation</h3>
-                        <div class="translation-stack">
-                            <a href="/translate/en-to-ur" class="module-link-heading translation-link">English to Urdu</a>
-                            <a href="/translate/ur-to-en" class="module-link-heading translation-link">Urdu to English</a>
-                        </div>
-                    </div>
-
-                    <div>
-                        <a href="/words-meanings" class="module-link-heading words-meanings-link">Words &amp; Meanings</a>
-                    </div>
-
-                    <div>
-                        <a href="/speak-with-ai" class="module-link-heading speak-ai-link">🎤 Speak in English with AI</a>
-                    </div>
-                </div>
+            <div class="section-equal-box box-english" onclick="openSubjectMenu('english')" style="cursor:pointer; justify-content:center; align-items:center;">
+                <h2 class="main-cap-heading section-top-heading" style="font-size:28px; margin:0;">ENGLISH</h2>
             </div>
 
             <!-- Box 4: SCIENCE -->
-            <div class="section-equal-box box-science">
-                <h2 class="main-cap-heading section-top-heading">SCIENCE</h2>
-                <div class="module-links-row">
-                    <a href="/science/living-things" onclick="return openClientTopic(event, 'science', 'living-things')" class="module-link-heading link-science">1. Living Things &amp; Cells</a>
-                    <a href="/science/matter-energy" onclick="return openClientTopic(event, 'science', 'matter-energy')" class="module-link-heading link-science">2. Matter &amp; Energy</a>
-                    <a href="/science/solar-system" onclick="return openClientTopic(event, 'science', 'solar-system')" class="module-link-heading link-science">3. Solar System &amp; Earth</a>
-                    <a href="/science/digestive-system" onclick="return openClientTopic(event, 'science', 'digestive-system')" class="module-link-heading link-science">4. Digestive System</a>
-                    <a href="/science/respiratory-system" onclick="return openClientTopic(event, 'science', 'respiratory-system')" class="module-link-heading link-science">5. Respiratory System</a>
-                    <a href="/science/circulatory-system" onclick="return openClientTopic(event, 'science', 'circulatory-system')" class="module-link-heading link-science">6. Circulatory System</a>
-                    <a href="/science/plants-ecosystem" onclick="return openClientTopic(event, 'science', 'plants-ecosystem')" class="module-link-heading link-science">7. Plants &amp; Ecosystem</a>
-                    <a href="/science/photosynthesis" onclick="return openClientTopic(event, 'science', 'photosynthesis')" class="module-link-heading link-science">8. Photosynthesis</a>
-                    <a href="/science/chemical-physical-change" onclick="return openClientTopic(event, 'science', 'chemical-physical-change')" class="module-link-heading link-science">9. Chemical &amp; Physical Change</a>
-                </div>
+            <div class="section-equal-box box-science" onclick="openSubjectMenu('science')" style="cursor:pointer; justify-content:center; align-items:center;">
+                <h2 class="main-cap-heading section-top-heading" style="font-size:28px; margin:0;">SCIENCE</h2>
             </div>
 
             <!-- Box 5: COMPUTER -->
-            <div class="section-equal-box box-computer">
-                <h2 class="main-cap-heading section-top-heading">COMPUTER</h2>
-                <div class="module-links-row">
-                    <a href="/computer/history" onclick="return openClientTopic(event, 'computer', 'history')" class="module-link-heading link-computer">1. History of Computer</a>
-
-                    <div class="comp-sub-group-title">Input Devices</div>
-                    <a href="/computer/device/keyboard" onclick="return openClientTopic(event, 'device', 'keyboard')" class="module-link-heading comp-sub-device-link">• Keyboard</a>
-                    <a href="/computer/device/mouse" onclick="return openClientTopic(event, 'device', 'mouse')" class="module-link-heading comp-sub-device-link">• Mouse</a>
-                    <a href="/computer/device/scanner" onclick="return openClientTopic(event, 'device', 'scanner')" class="module-link-heading comp-sub-device-link">• Scanner</a>
-                    <a href="/computer/device/microphone" onclick="return openClientTopic(event, 'device', 'microphone')" class="module-link-heading comp-sub-device-link">• Microphone</a>
-
-                    <div class="comp-sub-group-title">Output Devices</div>
-                    <a href="/computer/device/monitor" onclick="return openClientTopic(event, 'device', 'monitor')" class="module-link-heading comp-sub-device-link">• Monitor</a>
-                    <a href="/computer/device/printer" onclick="return openClientTopic(event, 'device', 'printer')" class="module-link-heading comp-sub-device-link">• Printer</a>
-                    <a href="/computer/device/speakers" onclick="return openClientTopic(event, 'device', 'speakers')" class="module-link-heading comp-sub-device-link">• Speakers</a>
-                    <a href="/computer/device/projector" onclick="return openClientTopic(event, 'device', 'projector')" class="module-link-heading comp-sub-device-link">• Projector</a>
-
-                    <a href="/computer/hardware" onclick="return openClientTopic(event, 'computer', 'hardware')" class="module-link-heading link-computer" style="margin-top:4px;">2. Computer Hardware</a>
-                    <a href="/computer/software" onclick="return openClientTopic(event, 'computer', 'software')" class="module-link-heading link-computer">3. Computer Software</a>
-                </div>
+            <div class="section-equal-box box-computer" onclick="openSubjectMenu('computer')" style="cursor:pointer; justify-content:center; align-items:center;">
+                <h2 class="main-cap-heading section-top-heading" style="font-size:28px; margin:0;">COMPUTER</h2>
             </div>
         </div>
         {% endif %}
@@ -2151,7 +2102,7 @@
 
             <!-- Tables List Page (1 to 20) -->
             {% if active_module == 'tables' %}
-            <h2 class="table-top-center-heading" style="color:#fff59d;">MATHEMATIC — MULTIPLICATION TABLES (1 TO 20)</h2>
+            <h2 class="table-top-center-heading" style="color:#fff59d;">Mathematics — MULTIPLICATION TABLES (1 TO 20)</h2>
             <div class="tables-all-grid">
                 {% for n in range(1, 21) %}
                     <a href="/table/{{ n }}" onclick="return openClientSingleTable(event, {{ n }})" class="table-card-btn">Table of {{ n }}</a>
@@ -2159,6 +2110,34 @@
             </div>
             {% endif %}
 
+            <!-- Translation Menu Page (English to Urdu / Urdu to English) -->
+            {% if active_module == 'translate' and not translation_dir %}
+            <div class="translation-page-box">
+                <h2 style="margin:0 0 18px 0; font-size:28px; color:#fff59d; text-align:center;">Translation</h2>
+                <div class="translation-stack" style="gap:12px; padding-left:0;">
+                    <a href="/translate/en-to-ur" class="module-link-heading translation-link" style="font-size:20px;">English to Urdu</a>
+                    <a href="/translate/ur-to-en" class="module-link-heading translation-link" style="font-size:20px;">Urdu to English</a>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Your Stars Page -->
+            {% if active_module == 'your-stars' %}
+            <div class="translation-page-box" style="max-width:720px; width:100%;">
+                <h2 style="margin:0 0 14px 0; font-size:28px; color:#fff59d; text-align:center;">Your Stars</h2>
+                <p style="text-align:center; color:#fff; font-size:18px;">
+                    Total Stars Earned: <strong id="starsTotalDisplay" style="color:#69f0ae;">0</strong>
+                </p>
+            </div>
+            {% endif %}
+
+            <!-- Word Guess Game Page (2 Boxes: Easy Mode & Difficult Mode) -->
+            {% if active_module == 'word-guess' %}
+<div id="wgGridWrap" style="width:100%; max-width:100%; margin:0; padding:0; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; align-items:stretch;">
+    <div class="translation-page-box wg-edge-card" id="wgCardEasy" data-mode="easy" style="width:100%; max-width:none; margin:0; margin-left:0; min-height:504px; padding:14px 14px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:space-between;"></div>
+    <div class="translation-page-box wg-edge-card" id="wgCardDifficult" data-mode="difficult" style="width:100%; max-width:none; margin:0; margin-right:0; min-height:504px; padding:14px 14px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:space-between;"></div>
+</div>
+{% endif %}
             <!-- Algebra: HCF Page -->
             {% if active_module == 'algebra-hcf' %}
             <h2 class="table-top-center-heading" style="color:#fff59d;">ALGEBRA — HCF (HIGHEST COMMON FACTOR)</h2>
@@ -2325,7 +2304,7 @@
 
             <!-- Mathematics Puzzles Page -->
             {% if active_module == 'puzzles' %}
-            <h2 class="table-top-center-heading" style="color:#fff59d;">MATHEMATIC — PUZZLES (1,200 RANDOM POOL)</h2>
+            <h2 class="table-top-center-heading" style="color:#fff59d;">Mathematics — PUZZLES (1,200 RANDOM POOL)</h2>
             <div class="puzzle-esc-hint">
                 Press <strong>ESC (Escape)</strong> key to remove current puzzles and load new random puzzles from the 1,200 puzzle bank!
             </div>
@@ -3130,6 +3109,98 @@
         {% endif %}
     </div>
     <script>
+        function addCommas(val) {
+    if (val === null || val === undefined) return '';
+    let str = String(val).trim();
+    // Agar decimal point (.) ho to sirf left side par commas lagayega
+    let parts = str.split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return parts.join('.');
+}
+        function openSubjectMenu(subject) {
+            const menus = {
+                math: `
+                    <div class="section-equal-box box-math" style="width:420px; max-width:95vw; min-height:auto;">
+                        <h2 class="main-cap-heading section-top-heading">Mathematics</h2>
+                        <div class="module-links-row">
+                            <a href="/math/tables" onclick="return openClientTablesList(event)" class="module-link-heading math-link">Tables</a>
+                            <a href="/math/addition" class="module-link-heading math-link">Addition</a>
+                            <a href="/math/subtraction" class="module-link-heading math-link">Subtraction</a>
+                            <a href="/math/multiply" class="module-link-heading math-link">Multiply</a>
+                            <a href="/math/division" class="module-link-heading math-link">Division</a>
+                            <a href="/math/lcm" class="module-link-heading math-link">LCM</a>
+                            <a href="/math/hcf" class="module-link-heading math-link">HCF</a>
+                            <div class="module-link-heading math-extra-topic-link" style="cursor:default;margin-top:4px;">ALGEBRA</div>
+                            <a href="/math/algebra/formulas" class="module-link-heading math-sub-link math-sub-heading">Formulas</a>
+                            <a href="/math/algebra/hcf" class="module-link-heading math-sub-link math-sub-heading">HCF</a>
+                            <a href="/math/algebra/factorization" class="module-link-heading math-sub-link math-sub-heading">Factorization</a>
+                            <div class="module-link-heading math-extra-topic-link" style="cursor:default;margin-top:4px;">GEOMETRY</div>
+                            <a href="/math/geometry/angle-definition" class="module-link-heading math-sub-link math-sub-heading">Angles</a>
+                            <a href="/math/geometry/area" class="module-link-heading math-sub-link math-sub-heading">Area</a>
+                            <a href="/math/geometry/perimeter" class="module-link-heading math-sub-link math-sub-heading">Perimeter</a>
+                            <a href="/math/geometry/graph" class="module-link-heading math-sub-link math-sub-heading">Graph</a>
+                        </div>
+                    </div>`,
+                english: `
+                   <div class="section-equal-box box-english" style="width:480px; max-width:95vw; min-height:auto;">
+                        <h2 class="main-cap-heading section-top-heading">ENGLISH</h2>
+                        <div class="inner-two-col">
+                            <div class="english-tenses-subcol">
+                                <h3 class="sub-col-heading">TENSES</h3>
+                                <div class="main-tense-links">
+                                    <a href="/tenses/present-tense" class="module-link-heading main-tense-link">Present Tense</a>
+                                    <a href="/tenses/past-tense" class="module-link-heading main-tense-link">Past Tense</a>
+                                    <a href="/tenses/future-tense" class="module-link-heading main-tense-link">Future Tense</a>
+                                </div>
+                            </div>
+                            <div class="english-Grammar-subcol">
+                                <h3 class="sub-col-heading">Grammar</h3>
+                                <div class="extra-grammar-links">
+                                    <a href="/grammar/active-voice" class="module-link-heading extra-grammar-link">Active Voice</a>
+                                    <a href="/grammar/passive-voice" class="module-link-heading extra-grammar-link">Passive Voice</a>
+                                    <a href="/grammar/direct-speech" class="module-link-heading extra-grammar-link">Direct Speech</a>
+                                    <a href="/grammar/indirect-speech" class="module-link-heading extra-grammar-link">Indirect Speech</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`,
+                science: `
+                    <div class="section-equal-box box-science" style="width:440px; max-width:95vw; min-height:auto;">
+                        <h2 class="main-cap-heading section-top-heading">SCIENCE</h2>
+                        <div class="module-links-row">
+                            <a href="/science/living-things" onclick="return openClientTopic(event, 'science', 'living-things')" class="module-link-heading link-science">1. Living Things &amp; Cells</a>
+                            <a href="/science/matter-energy" onclick="return openClientTopic(event, 'science', 'matter-energy')" class="module-link-heading link-science">2. Matter &amp; Energy</a>
+                            <a href="/science/solar-system" onclick="return openClientTopic(event, 'science', 'solar-system')" class="module-link-heading link-science">3. Solar System &amp; Earth</a>
+                            <a href="/science/digestive-system" onclick="return openClientTopic(event, 'science', 'digestive-system')" class="module-link-heading link-science">4. Digestive System</a>
+                            <a href="/science/respiratory-system" onclick="return openClientTopic(event, 'science', 'respiratory-system')" class="module-link-heading link-science">5. Respiratory System</a>
+                            <a href="/science/circulatory-system" onclick="return openClientTopic(event, 'science', 'circulatory-system')" class="module-link-heading link-science">6. Circulatory System</a>
+                            <a href="/science/plants-ecosystem" onclick="return openClientTopic(event, 'science', 'plants-ecosystem')" class="module-link-heading link-science">7. Plants &amp; Ecosystem</a>
+                            <a href="/science/photosynthesis" onclick="return openClientTopic(event, 'science', 'photosynthesis')" class="module-link-heading link-science">8. Photosynthesis</a>
+                            <a href="/science/chemical-physical-change" onclick="return openClientTopic(event, 'science', 'chemical-physical-change')" class="module-link-heading link-science">9. Chemical &amp; Physical Change</a>
+                        </div>
+                    </div>`,
+                computer: `
+                    <div class="section-equal-box box-computer" style="width:440px; max-width:95vw; min-height:auto;">
+                        <h2 class="main-cap-heading section-top-heading">COMPUTER</h2>
+                        <div class="module-links-row">
+                            <a href="/computer/history" onclick="return openClientTopic(event, 'computer', 'history')" class="module-link-heading link-computer">1. History of Computer</a>
+                            <div class="comp-sub-group-title">Input Devices</div>
+                            <a href="/computer/device/keyboard" onclick="return openClientTopic(event, 'device', 'keyboard')" class="module-link-heading comp-sub-device-link">• Keyboard</a>
+                            <a href="/computer/device/mouse" onclick="return openClientTopic(event, 'device', 'mouse')" class="module-link-heading comp-sub-device-link">• Mouse</a>
+                            <a href="/computer/device/scanner" onclick="return openClientTopic(event, 'device', 'scanner')" class="module-link-heading comp-sub-device-link">• Scanner</a>
+                            <a href="/computer/device/microphone" onclick="return openClientTopic(event, 'device', 'microphone')" class="module-link-heading comp-sub-device-link">• Microphone</a>
+                            <div class="comp-sub-group-title">Output Devices</div>
+                            <a href="/computer/device/monitor" onclick="return openClientTopic(event, 'device', 'monitor')" class="module-link-heading comp-sub-device-link">• Monitor</a>
+                            <a href="/computer/device/printer" onclick="return openClientTopic(event, 'device', 'printer')" class="module-link-heading comp-sub-device-link">• Printer</a>
+                            <a href="/computer/device/speakers" onclick="return openClientTopic(event, 'device', 'speakers')" class="module-link-heading comp-sub-device-link">• Speakers</a>
+                            <a href="/computer/device/projector" onclick="return openClientTopic(event, 'device', 'projector')" class="module-link-heading comp-sub-device-link">• Projector</a>
+                            <a href="/computer/hardware" onclick="return openClientTopic(event, 'computer', 'hardware')" class="module-link-heading link-computer" style="margin-top:4px;">2. Computer Hardware</a>
+                            <a href="/computer/software" onclick="return openClientTopic(event, 'computer', 'software')" class="module-link-heading link-computer">3. Computer Software</a>
+                        </div>
+                    </div>`
+            };
+            showDynamicShell(menus[subject] + '<div><a href="/" class="back-main-btn">← Back to Main Page</a></div>');
+        }
         /* =========================================================================
            1. TABLES (1 TO 20) & TWO-BOX VIEW (1x1..1x10 LEFT, 1x11..1x20 RIGHT)
            ========================================================================= */
@@ -3153,7 +3224,7 @@
                 cardsHtml += `<a href="/table/${n}" onclick="return openClientSingleTable(event, ${n})" class="table-card-btn">Table of ${n}</a>`;
             }
             const html = `
-                <h2 class="table-top-center-heading" style="color:#fff59d;">MATHEMATIC — MULTIPLICATION TABLES (1 TO 20)</h2>
+                <h2 class="table-top-center-heading" style="color:#fff59d;">Mathematics — MULTIPLICATION TABLES (1 TO 20)</h2>
                 <div class="tables-all-grid">${cardsHtml}</div>
                 <div>
                     <a href="/" class="back-main-btn">← Back to Main Page</a>
@@ -3168,10 +3239,10 @@
             let leftRows = "";
             let rightRows = "";
             for (let i = 1; i <= 10; i++) {
-                leftRows += `<div>${num} × ${i} = ${num * i}</div>`;
+                leftRows += `<div>${num} × ${i} = ${addCommas(num * i)}</div>`;
             }
             for (let i = 11; i <= 20; i++) {
-                rightRows += `<div>${num} × ${i} = ${num * i}</div>`;
+                rightRows += `<div>${num} × ${i} = ${addCommas(num * i)}</div>`;
             }
             const html = `
                 <div class="table-page-center-wrap">
@@ -3907,7 +3978,7 @@
                 ansEl.value = "";
                 stepsEl.innerHTML = "";
             } else {
-                ansEl.value = fmt(result);
+                ansEl.value = addCommas(fmt(result));
                 stepsEl.innerHTML = stepsHtml;
             }
         }
@@ -4057,7 +4128,7 @@
             if (op === "addition") {
                 res = a + b;
                 const finalRes = Number(res.toFixed(6));
-                ansEl.value = finalRes;
+                ansEl.value = addCommas(finalRes);
 
                 if (Number.isInteger(a) && Number.isInteger(b) && a >= 0 && b >= 0) {
                     const s1 = String(Math.round(a));
@@ -4106,7 +4177,7 @@
             } else if (op === "subtraction" || op === "minus") {
                 res = a - b;
                 const finalRes = Number(res.toFixed(6));
-                ansEl.value = finalRes;
+                ansEl.value = addCommas(finalRes);
 
                 if (Number.isInteger(a) && Number.isInteger(b) && a >= b && b >= 0) {
                     const s1 = String(Math.round(a));
@@ -4163,7 +4234,7 @@
             } else if (op === "multiply") {
                 res = a * b;
                 const finalRes = Number(res.toFixed(6));
-                ansEl.value = finalRes;
+                ansEl.value = addCommas(finalRes);
 
                 if (Number.isInteger(a) && Number.isInteger(b) && a >= 0 && b >= 0) {
                     const s1 = String(Math.round(a));
@@ -4227,7 +4298,7 @@
                 }
                 res = a / b;
                 const finalRes = Number(res.toFixed(6));
-                ansEl.value = finalRes;
+                ansEl.value = addCommas(finalRes);
 
                 if (Number.isInteger(a) && Number.isInteger(b) && a >= 0 && b > 0) {
                     const dividendStr = String(Math.round(a));
@@ -4294,7 +4365,7 @@
                 return;
             }
             const res = nums.reduce((acc, val) => lcmTwo(acc, val));
-            ansEl.value = res;
+            ansEl.value = addCommas(res);
 
             const ladder = buildPrimeLadderHtml(nums);
             const factorExpr = ladder.factors.length ? ladder.factors.join(" × ") : "1";
@@ -4323,7 +4394,7 @@
                 return;
             }
             const res = gcdTwo(a, b);
-            ansEl.value = res;
+            ansEl.value = addCommas(res);
 
             const fA = getPrimeFactorsList(a);
             const fB = getPrimeFactorsList(b);
@@ -5316,10 +5387,216 @@
                 });
             }
         });
+/* =========================================================================
+           13. WORD GUESS GAME PATTERN (EASY MODE & DIFFICULT MODE + STARS)
+           ========================================================================= */
+        const WORD_GUESS_DATA = {
+            easy: [
+                { word: "APPLE", hint: "A sweet red or green fruit" },
+                { word: "SCHOOL", hint: "A place where students go to study" },
+                { word: "WATER", hint: "Clear liquid we drink every day" },
+                { word: "GARDEN", hint: "A place with flowers, grass, and trees" },
+                { word: "PENCIL", hint: "Used for writing and drawing on paper" },
+                { word: "TIGER", hint: "A large wild cat with orange and black stripes" },
+                { word: "PLANET", hint: "Earth is one of these orbiting the Sun" },
+                { word: "FRIEND", hint: "Someone you like and trust" },
+                { word: "CLOCK", hint: "Shows hours and minutes on the wall" },
+                { word: "RIVER", hint: "A large natural stream of flowing water" }
+            ],
+            difficult: [
+                { word: "KNOWLEDGE", hint: "Information and understanding gained through learning" },
+                { word: "DISCIPLINE", hint: "Self-control and following rules (Quaid-e-Azam's motto)" },
+                { word: "ATMOSPHERE", hint: "The layer of gases surrounding the Earth" },
+                { word: "PHOTOSYNTHESIS", hint: "Process by which green plants make their own food" },
+                { word: "GOVERNMENT", hint: "The group of people who rule and manage a country" },
+                { word: "MICROSCOPE", hint: "An instrument used to see tiny cells and germs" },
+                { word: "ELECTRICITY", hint: "Energy that powers lights, fans, and computers" },
+                { word: "IMAGINATION", hint: "Ability of the mind to create new ideas and pictures" },
+                { word: "ENVIRONMENT", hint: "Everything living and non-living around us" },
+                { word: "TEMPERATURE", hint: "Measure of how hot or cold something is" }
+            ]
+        };
 
+function addStarPoint(points) {
+            const current = parseInt(localStorage.getItem("anzish_total_stars") || "0", 10) || 0;
+            const updated = current + (points || 1);
+            localStorage.setItem("anzish_total_stars", String(updated));
+            const starsEl = document.getElementById("starsTotalDisplay");
+            if (starsEl) {
+                starsEl.textContent = addCommas(updated);
+            }
+        }
+        const wgState = {
+            easy: { index: 0, guessed: [], wrongList: [], maxAttempts: 6, attemptsLeft: 6, solved: false },
+            difficult: { index: 0, guessed: [], wrongList: [], maxAttempts: 5, attemptsLeft: 5, solved: false }
+        };
+
+        function initWordGuessCard(mode) {
+            const container = document.getElementById(mode === "easy" ? "wgCardEasy" : "wgCardDifficult");
+            if (!container) return;
+
+            const list = WORD_GUESS_DATA[mode];
+            const idx = Math.floor(Math.random() * list.length);
+            const maxTries = mode === "easy" ? 6 : 5;
+            wgState[mode] = {
+                index: idx,
+                guessed: [],
+                wrongList: [],
+                maxAttempts: maxTries,
+                attemptsLeft: maxTries,
+                solved: false
+            };
+            renderWordGuessCard(mode);
+        }
+
+        function renderWordGuessCard(mode) {
+            const container = document.getElementById(mode === "easy" ? "wgCardEasy" : "wgCardDifficult");
+            if (!container) return;
+
+            const state = wgState[mode];
+            const item = WORD_GUESS_DATA[mode][state.index];
+            const targetWord = item.word.toUpperCase();
+            const isEasy = mode === "easy";
+            const titleText = isEasy ? "1. EASY (5-6)" : "2. DIFFICULT (9-14)";
+            const badgeColor = isEasy ? "#ccff90" : "#ff8a80";
+
+            const maskedChars = targetWord.split("").map((ch, i) => {
+                if (state.solved || state.attemptsLeft <= 0) return ch;
+                if (i === 0 || (isEasy && i === targetWord.length - 1) || state.guessed.includes(ch)) {
+                    return ch;
+                }
+                return "_";
+            });
+
+            // Total chances ke mutabiq start se hi chote wrong-letter boxes
+            const wrongBoxesHtml = Array.from({ length: state.maxAttempts }, (_, i) => {
+                const letter = state.wrongList[i] || "";
+                const filledClass = letter ? " filled" : "";
+                return `<span class="wg-wrong-box${filledClass}">${letter}</span>`;
+            }).join("");
+
+            let statusHtml = "";
+            if (state.solved) {
+                statusHtml = `<div style="color:#00e676; font-weight:900; font-size:15px; margin-top:8px;">
+                    🎉 Sahi Word: <span style="color:#fff59d;">${targetWord}</span> (+${isEasy ? 1 : 2} ⭐)
+                </div>`;
+            } else if (state.attemptsLeft <= 0) {
+                statusHtml = `<div style="color:#ff8a80; font-weight:900; font-size:15px; margin-top:8px;">
+                    ❌ Word tha: <span style="color:#fff59d;">${targetWord}</span>
+                </div>`;
+            }
+
+            container.innerHTML = `
+                <div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid rgba(255,224,130,0.45); padding-bottom:6px; margin-bottom:10px;">
+                        <h3 style="margin:0; font-size:17px; color:${badgeColor};">${titleText}</h3>
+                        <span style="font-size:13px; font-weight:900; color:#84ffff;">Tries: ${state.attemptsLeft}/${state.maxAttempts}</span>
+                    </div>
+
+                    <div style="background:rgba(255,255,255,0.1); border:1px solid rgba(132,255,255,0.4); border-radius:8px; padding:8px 10px; margin-bottom:12px; font-size:14px;">
+                        <strong style="color:#ffe082;">Hint:</strong>
+                        <span style="color:#ffffff;">${item.hint}</span>
+                    </div>
+
+                    <div style="text-align:center; font-size:24px; font-weight:900; letter-spacing:5px; color:#fff59d; background:rgba(0,0,0,0.32); padding:14px 8px; border-radius:10px; border:1.5px dashed #84ffff; margin-bottom:12px; word-break:break-word;">
+                        ${maskedChars.join(" ")}
+                    </div>
+
+                    <div style="margin-bottom:12px;">
+                        <div style="font-size:12px; color:#ffcdd2; font-weight:700; margin-bottom:6px;">Wrong Letters (${state.wrongList.length}/${state.maxAttempts}):</div>
+                        <div class="wg-wrong-boxes">${wrongBoxesHtml}</div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="form-row" style="margin-top:6px; gap:6px; flex-wrap:wrap;">
+                        <input
+                            type="text"
+                            id="wgInput_${mode}"
+                            placeholder="Letter / Word..."
+                            style="text-transform:uppercase; font-weight:900; min-width:110px; flex:1 1 110px;"
+                            ${state.solved || state.attemptsLeft <= 0 ? "disabled" : ""}
+                            onkeydown="if(event.key==='Enter'){ event.preventDefault(); submitWordGuess('${mode}'); }"
+                        >
+                        <button
+                            type="button"
+                            class="action-btn"
+                            style="padding:8px 12px;"
+                            onclick="submitWordGuess('${mode}')"
+                            ${state.solved || state.attemptsLeft <= 0 ? "disabled" : ""}
+                        >Guess</button>
+                        <button
+                            type="button"
+                            class="action-btn btn-secondary"
+                            style="padding:8px 12px;"
+                            onclick="initWordGuessCard('${mode}')"
+                        >Next →</button>
+                    </div>
+                    ${statusHtml}
+                </div>
+            `;
+
+            const inp = document.getElementById(`wgInput_${mode}`);
+            if (inp && !inp.disabled) inp.focus();
+        }
+
+        function submitWordGuess(mode) {
+            const state = wgState[mode];
+            if (!state || state.solved || state.attemptsLeft <= 0) return;
+
+            const inp = document.getElementById(`wgInput_${mode}`);
+            if (!inp) return;
+
+            const val = inp.value.trim().toUpperCase().replace(/[^A-Z]/g, "");
+            if (!val) return;
+
+            const targetWord = WORD_GUESS_DATA[mode][state.index].word.toUpperCase();
+            const isEasy = mode === "easy";
+
+            if (val.length === 1) {
+                if (!state.guessed.includes(val)) {
+                    state.guessed.push(val);
+                    if (!targetWord.includes(val)) {
+                        state.wrongList.push(val);
+                        state.attemptsLeft = Math.max(0, state.attemptsLeft - 1);
+                    }
+                }
+                const allRevealed = targetWord.split("").every((ch, i) =>
+                    i === 0 || (isEasy && i === targetWord.length - 1) || state.guessed.includes(ch)
+                );
+                if (allRevealed) {
+                    state.solved = true;
+                    addStarPoint(isEasy ? 1 : 2);
+                }
+            } else {
+                if (val === targetWord) {
+                    state.solved = true;
+                    addStarPoint(isEasy ? 1 : 2);
+                } else {
+                    const tag = val.slice(0, 2);
+                    if (state.wrongList.length < state.maxAttempts) {
+                        state.wrongList.push(tag);
+                    }
+                    state.attemptsLeft = Math.max(0, state.attemptsLeft - 1);
+                }
+            }
+
+            renderWordGuessCard(mode);
+        }
         window.addEventListener("DOMContentLoaded", function () {
             if (document.getElementById("puzzle-q-easy")) {
                 loadRandomPuzzles();
+            }
+
+            if (document.getElementById("wgCardEasy")) {
+                initWordGuessCard("easy");
+                initWordGuessCard("difficult");
+            }
+
+            const starsEl = document.getElementById("starsTotalDisplay");
+            if (starsEl) {
+                const savedStars = parseInt(localStorage.getItem("anzish_total_stars") || "0", 10) || 0;
+                starsEl.textContent = addCommas(savedStars);
             }
 
             const sciCard = document.getElementById("serverScienceDetailCard");

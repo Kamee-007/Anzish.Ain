@@ -556,22 +556,10 @@ MAIN_TENSES = {
             "She is writing a letter now. — وہ ابھی خط لکھ رہی ہے۔",
         ],
         "kinds": [
-            {
-                "label": "Present Indefinite Tense",
-                "url": "/tenses/present-tense/indefinite",
-            },
-            {
-                "label": "Present Continuous Tense",
-                "url": "/tenses/present-tense/continuous",
-            },
-            {
-                "label": "Present Perfect Tense",
-                "url": "/tenses/present-tense/perfect",
-            },
-            {
-                "label": "Present Perfect Continuous Tense",
-                "url": "/tenses/present-tense/perfect-continuous",
-            },
+            {"label": "Present Indefinite Tense", "url": "/tenses/present-tense/indefinite"},
+            {"label": "Present Continuous Tense", "url": "/tenses/present-tense/continuous"},
+            {"label": "Present Perfect Tense", "url": "/tenses/present-tense/perfect"},
+            {"label": "Present Perfect Continuous Tense", "url": "/tenses/present-tense/perfect-continuous"},
         ],
     },
     "past-tense": {
@@ -591,22 +579,10 @@ MAIN_TENSES = {
             "He had finished his work. — وہ اپنا کام مکمل کر چکا تھا۔",
         ],
         "kinds": [
-            {
-                "label": "Past Indefinite Tense",
-                "url": "/tenses/past-tense/indefinite",
-            },
-            {
-                "label": "Past Continuous Tense",
-                "url": "/tenses/past-tense/continuous",
-            },
-            {
-                "label": "Past Perfect Tense",
-                "url": "/tenses/past-tense/perfect",
-            },
-            {
-                "label": "Past Perfect Continuous Tense",
-                "url": "/tenses/past-tense/perfect-continuous",
-            },
+            {"label": "Past Indefinite Tense", "url": "/tenses/past-tense/indefinite"},
+            {"label": "Past Continuous Tense", "url": "/tenses/past-tense/continuous"},
+            {"label": "Past Perfect Tense", "url": "/tenses/past-tense/perfect"},
+            {"label": "Past Perfect Continuous Tense", "url": "/tenses/past-tense/perfect-continuous"},
         ],
     },
     "future-tense": {
@@ -626,22 +602,10 @@ MAIN_TENSES = {
             "She will be studying at 6 PM. — وہ شام 6 بجے پڑھ رہی ہوگی۔",
         ],
         "kinds": [
-            {
-                "label": "Future Indefinite Tense",
-                "url": "/tenses/future-tense/indefinite",
-            },
-            {
-                "label": "Future Continuous Tense",
-                "url": "/tenses/future-tense/continuous",
-            },
-            {
-                "label": "Future Perfect Tense",
-                "url": "/tenses/future-tense/perfect",
-            },
-            {
-                "label": "Future Perfect Continuous Tense",
-                "url": "/tenses/future-tense/perfect-continuous",
-            },
+            {"label": "Future Indefinite Tense", "url": "/tenses/future-tense/indefinite"},
+            {"label": "Future Continuous Tense", "url": "/tenses/future-tense/continuous"},
+            {"label": "Future Perfect Tense", "url": "/tenses/future-tense/perfect"},
+            {"label": "Future Perfect Continuous Tense", "url": "/tenses/future-tense/perfect-continuous"},
         ],
     },
 }
@@ -679,13 +643,8 @@ TENSE_KINDS_DATA = {
     },
     ("present-tense", "perfect"): {
         "title": "Present Perfect Tense (فعلِ حال مکمل)",
-        "def_en": (
-            "Used for an action completed recently with its effect present now."
-        ),
-        "def_ur": (
-            "اردو فقرے کے آخر میں چکا ہے، چکی ہے، چکے ہیں یا لیا ہے، "
-            "دیا ہے آتا ہے۔"
-        ),
+        "def_en": "Used for an action completed recently with its effect present now.",
+        "def_ur": "اردو فقرے کے آخر میں چکا ہے، چکی ہے، چکے ہیں یا لیا ہے، دیا ہے آتا ہے۔",
         "helping_verb": "Has, Have",
         "verb_form": "3rd Form of Verb (Past Participle)",
         "pattern_aff": "Subject + has/have + V3 + Object",
@@ -699,25 +658,13 @@ TENSE_KINDS_DATA = {
     },
     ("present-tense", "perfect-continuous"): {
         "title": "Present Perfect Continuous Tense (فعلِ حال مکمل جاری)",
-        "def_en": (
-            "Used for an action started in the past and still continuing "
-            "with time."
-        ),
-        "def_ur": (
-            "اردو فقرے میں وقت کے ساتھ رہا ہے، رہی ہے، رہے ہیں آتا ہے "
-            "(Since / For کا استعمال)۔"
-        ),
+        "def_en": "Used for an action started in the past and still continuing with time.",
+        "def_ur": "اردو فقرے میں وقت کے ساتھ رہا ہے، رہی ہے، رہے ہیں آتا ہے (Since / For کا استعمال)۔",
         "helping_verb": "Has been, Have been (with Since / For)",
         "verb_form": "1st Form + ing",
-        "pattern_aff": (
-            "Subject + has/have + been + V1+ing + Object + since/for + time"
-        ),
-        "pattern_neg": (
-            "Subject + has/have + not + been + V1+ing + Object + since/for + time"
-        ),
-        "pattern_int": (
-            "Has/Have + Subject + been + V1+ing + Object + since/for + time ?"
-        ),
+        "pattern_aff": "Subject + has/have + been + V1+ing + Object + since/for + time",
+        "pattern_neg": "Subject + has/have + not + been + V1+ing + Object + since/for + time",
+        "pattern_int": "Has/Have + Subject + been + V1+ing + Object + since/for + time ?",
         "examples": [
             "It has been raining since morning. — صبح سے بارش ہو رہی ہے۔",
             "I have been studying for two hours. — میں دو گھنٹے سے پڑھ رہا ہوں۔",
@@ -726,14 +673,8 @@ TENSE_KINDS_DATA = {
     },
     ("past-tense", "indefinite"): {
         "title": "Past Indefinite Tense (فعلِ ماضی مطلق)",
-        "def_en": (
-            "Used for a completed action in the past at a definite or "
-            "implied time."
-        ),
-        "def_ur": (
-            "اردو فقرے کے آخر میں الف، چھوٹی یہ، بڑی یہ یا تا تھا، تی تھی، "
-            "تے تھے آتا ہے۔"
-        ),
+        "def_en": "Used for a completed action in the past at a definite or implied time.",
+        "def_ur": "اردو فقرے کے آخر میں الف، چھوٹی یہ، بڑی یہ یا تا تھا، تی تھی، تے تھے آتا ہے۔",
         "helping_verb": "Did (in Negative & Interrogative)",
         "verb_form": "2nd Form in Affirmative; 1st Form with Did",
         "pattern_aff": "Subject + V2 + Object",
@@ -747,9 +688,7 @@ TENSE_KINDS_DATA = {
     },
     ("past-tense", "continuous"): {
         "title": "Past Continuous Tense (فعلِ ماضی جاری)",
-        "def_en": (
-            "Used for an action that was going on at some point in the past."
-        ),
+        "def_en": "Used for an action that was going on at some point in the past.",
         "def_ur": "اردو فقرے کے آخر میں رہا تھا، رہی تھی، رہے تھے آتا ہے۔",
         "helping_verb": "Was, Were",
         "verb_form": "1st Form + ing",
@@ -764,9 +703,7 @@ TENSE_KINDS_DATA = {
     },
     ("past-tense", "perfect"): {
         "title": "Past Perfect Tense (فعلِ ماضی مکمل)",
-        "def_en": (
-            "Used for an action completed before another past action took place."
-        ),
+        "def_en": "Used for an action completed before another past action took place.",
         "def_ur": "اردو فقرے کے آخر میں چکا تھا، چکی تھی، چکے تھے آتا ہے۔",
         "helping_verb": "Had",
         "verb_form": "3rd Form of Verb",
@@ -781,44 +718,22 @@ TENSE_KINDS_DATA = {
     },
     ("past-tense", "perfect-continuous"): {
         "title": "Past Perfect Continuous Tense (فعلِ ماضی مکمل جاری)",
-        "def_en": (
-            "Used for an action continuing up to a point in the past with "
-            "duration."
-        ),
-        "def_ur": (
-            "اردو فقرے میں وقت کے ساتھ رہا تھا، رہی تھی، رہے تھے آتا ہے۔"
-        ),
+        "def_en": "Used for an action continuing up to a point in the past with duration.",
+        "def_ur": "اردو فقرے میں وقت کے ساتھ رہا تھا، رہی تھی، رہے تھے آتا ہے۔",
         "helping_verb": "Had been (with Since / For)",
         "verb_form": "1st Form + ing",
-        "pattern_aff": (
-            "Subject + had + been + V1+ing + Object + since/for + time"
-        ),
-        "pattern_neg": (
-            "Subject + had + not + been + V1+ing + Object + since/for + time"
-        ),
-        "pattern_int": (
-            "Had + Subject + been + V1+ing + Object + since/for + time ?"
-        ),
+        "pattern_aff": "Subject + had + been + V1+ing + Object + since/for + time",
+        "pattern_neg": "Subject + had + not + been + V1+ing + Object + since/for + time",
+        "pattern_int": "Had + Subject + been + V1+ing + Object + since/for + time ?",
         "examples": [
-            (
-                "He had been working there for five years. — "
-                "وہ وہاں پانچ سال سے کام کر رہا تھا۔"
-            ),
-            (
-                "It had been snowing since noon. — "
-                "دوپہر سے برف باری ہو رہی تھی۔"
-            ),
-            (
-                "Had they been practicing long? — "
-                "کیا وہ کافی دیر سے مشق کر رہے تھے؟"
-            ),
+            "He had been working there for five years. — وہ وہاں پانچ سال سے کام کر رہا تھا۔",
+            "It had been snowing since noon. — دوپہر سے برف باری ہو رہی تھی۔",
+            "Had they been practicing long? — کیا وہ کافی دیر سے مشق کر رہے تھے؟",
         ],
     },
     ("future-tense", "indefinite"): {
         "title": "Future Indefinite Tense (فعلِ مستقبل مطلق)",
-        "def_en": (
-            "Used for an action or decision that will take place in the future."
-        ),
+        "def_en": "Used for an action or decision that will take place in the future.",
         "def_ur": "اردو فقرے کے آخر میں گا، گی، گے آتا ہے۔",
         "helping_verb": "Will, Shall",
         "verb_form": "1st Form of Verb",
@@ -833,9 +748,7 @@ TENSE_KINDS_DATA = {
     },
     ("future-tense", "continuous"): {
         "title": "Future Continuous Tense (فعلِ مستقبل جاری)",
-        "def_en": (
-            "Used for an action that will be in progress at a future time."
-        ),
+        "def_en": "Used for an action that will be in progress at a future time.",
         "def_ur": "اردو فقرے کے آخر میں رہا ہوگا، رہی ہوگی، رہے ہوں گے آتا ہے۔",
         "helping_verb": "Will be, Shall be",
         "verb_form": "1st Form + ing",
@@ -843,23 +756,14 @@ TENSE_KINDS_DATA = {
         "pattern_neg": "Subject + will/shall + not + be + V1+ing + Object",
         "pattern_int": "Will/Shall + Subject + be + V1+ing + Object ?",
         "examples": [
-            (
-                "They will be playing in the evening. — "
-                "وہ شام کو کھیل رہے ہوں گے۔"
-            ),
-            (
-                "I shall not be sleeping then. — "
-                "میں اس وقت سو نہیں رہا ہوں گا۔"
-            ),
+            "They will be playing in the evening. — وہ شام کو کھیل رہے ہوں گے۔",
+            "I shall not be sleeping then. — میں اس وقت سو نہیں رہا ہوں گا۔",
             "Will she be singing a song? — کیا وہ گانا گا رہی ہوگی؟",
         ],
     },
     ("future-tense", "perfect"): {
         "title": "Future Perfect Tense (فعلِ مستقبل مکمل)",
-        "def_en": (
-            "Used for an action that will be completed before a specific "
-            "future time."
-        ),
+        "def_en": "Used for an action that will be completed before a specific future time.",
         "def_ur": "اردو فقرے کے آخر میں چکا ہوگا، چکی ہوگی، چکے ہوں گے آتا ہے۔",
         "helping_verb": "Will have, Shall have",
         "verb_form": "3rd Form of Verb",
@@ -867,50 +771,24 @@ TENSE_KINDS_DATA = {
         "pattern_neg": "Subject + will/shall + not + have + V3 + Object",
         "pattern_int": "Will/Shall + Subject + have + V3 + Object ?",
         "examples": [
-            (
-                "He will have completed the task. — "
-                "وہ کام مکمل کر چکا ہوگا۔"
-            ),
+            "He will have completed the task. — وہ کام مکمل کر چکا ہوگا۔",
             "We shall have reached home. — ہم گھر پہنچ چکے ہوں گے۔",
             "Will they have left by noon? — کیا وہ دوپہر تک جا چکے ہوں گے؟",
         ],
     },
     ("future-tense", "perfect-continuous"): {
         "title": "Future Perfect Continuous Tense (فعلِ مستقبل مکمل جاری)",
-        "def_en": (
-            "Used for an action continuing up to a future moment with "
-            "duration."
-        ),
-        "def_ur": (
-            "اردو فقرے میں وقت کے ساتھ رہا ہوگا، رہی ہوگی، رہے ہوں گے آتا ہے۔"
-        ),
+        "def_en": "Used for an action continuing up to a future moment with duration.",
+        "def_ur": "اردو فقرے میں وقت کے ساتھ رہا ہوگا، رہی ہوگی، رہے ہوں گے آتا ہے۔",
         "helping_verb": "Will have been, Shall have been (with Since / For)",
         "verb_form": "1st Form + ing",
-        "pattern_aff": (
-            "Subject + will/shall + have + been + V1+ing + Object + "
-            "since/for + time"
-        ),
-        "pattern_neg": (
-            "Subject + will/shall + not + have + been + V1+ing + Object + "
-            "since/for + time"
-        ),
-        "pattern_int": (
-            "Will/Shall + Subject + have + been + V1+ing + Object + "
-            "since/for + time ?"
-        ),
+        "pattern_aff": "Subject + will/shall + have + been + V1+ing + Object + since/for + time",
+        "pattern_neg": "Subject + will/shall + not + have + been + V1+ing + Object + since/for + time",
+        "pattern_int": "Will/Shall + Subject + have + been + V1+ing + Object + since/for + time ?",
         "examples": [
-            (
-                "She will have been teaching here for ten years. — "
-                "وہ یہاں دس سال سے پڑھا رہی ہوں گی۔"
-            ),
-            (
-                "They will have been living here since 2022. — "
-                "وہ 2022 سے یہاں رہ رہے ہوں گے۔"
-            ),
-            (
-                "Will he have been studying all night? — "
-                "کیا وہ ساری رات پڑھتا رہا ہوگا؟"
-            ),
+            "She will have been teaching here for ten years. — وہ یہاں دس سال سے پڑھا رہی ہوں گی۔",
+            "They will have been living here since 2022. — وہ 2022 سے یہاں رہ رہے ہوں گے۔",
+            "Will he have been studying all night? — کیا وہ ساری رات پڑھتا رہا ہوگا؟",
         ],
     },
 }
@@ -919,14 +797,8 @@ GRAMMAR_TOPICS_DATA = {
     "active-voice": {
         "title": "Active Voice (معروف)",
         "heading_color": HEADING_COLOR_PALETTE["present_tense_ref"],
-        "pehchan": (
-            "جب فقرے میں Subject (فاعل) خود کام کر رہا ہو تو وہ Active Voice "
-            "کہلاتا ہے۔"
-        ),
-        "helping_verb": (
-            "Tense کے مطابق (do/does, is/am/are, has/have, did, was/were, "
-            "had, will/shall)"
-        ),
+        "pehchan": "جب فقرے میں Subject (فاعل) خود کام کر رہا ہو تو وہ Active Voice کہلاتا ہے۔",
+        "helping_verb": "Tense کے مطابق (do/does, is/am/are, has/have, did, was/were, had, will/shall)",
         "verb_form": "Tense کے مطابق 1st, 2nd یا ing فارم استعمال ہوتی ہے۔",
         "examples": [
             "Ali eats an apple. (علی سیب کھاتا ہے)",
@@ -938,18 +810,9 @@ GRAMMAR_TOPICS_DATA = {
     "passive-voice": {
         "title": "Passive Voice (مجہول)",
         "heading_color": HEADING_COLOR_PALETTE["present_tense_ref"],
-        "pehchan": (
-            "جب فقرے میں Object (مفعول) پر زور ہو یا کام کرنے والا اہم نہ ہو "
-            "تو وہ Passive Voice کہلاتا ہے۔"
-        ),
-        "helping_verb": (
-            "is/am/are + being, has/have + been, was/were, was/were + being, "
-            "had + been, will/shall + be"
-        ),
-        "verb_form": (
-            "ہمیشہ 3rd Form of Verb (Past Participle) اور Object سے پہلے "
-            "by آتا ہے۔"
-        ),
+        "pehchan": "جب فقرے میں Object (مفعول) پر زور ہو یا کام کرنے والا اہم نہ ہو تو وہ Passive Voice کہلاتا ہے۔",
+        "helping_verb": "is/am/are + being, has/have + been, was/were, was/were + being, had + been, will/shall + be",
+        "verb_form": "ہمیشہ 3rd Form of Verb (Past Participle) اور Object سے پہلے by آتا ہے۔",
         "examples": [
             "An apple is eaten by Ali.",
             "A letter is written by Sara.",
@@ -960,17 +823,9 @@ GRAMMAR_TOPICS_DATA = {
     "direct-speech": {
         "title": "Direct Speech (براہِ راست کلام)",
         "heading_color": HEADING_COLOR_PALETTE["present_tense_ref"],
-        "pehchan": (
-            "جب بولنے والے کے اصل الفاظ بغیر تبدیلی کے Quotation Marks "
-            '(" ") میں بیان کیے جائیں۔'
-        ),
-        "helping_verb": (
-            "Reporting Verb (says, said, tells, asked) کے بعد عام طور پر "
-            "comma (,) آتا ہے۔"
-        ),
-        "verb_form": (
-            "Reported Speech کے اندر اصل جملے کی verb form برقرار رہتی ہے۔"
-        ),
+        "pehchan": 'جب بولنے والے کے اصل الفاظ بغیر تبدیلی کے Quotation Marks (" ") میں بیان کیے جائیں۔',
+        "helping_verb": "Reporting Verb (says, said, tells, asked) کے بعد عام طور پر comma (,) آتا ہے۔",
+        "verb_form": "Reported Speech کے اندر اصل جملے کی verb form برقرار رہتی ہے۔",
         "examples": [
             'He said, "I am busy."',
             'Ali said to me, "Where do you live?"',
@@ -981,18 +836,9 @@ GRAMMAR_TOPICS_DATA = {
     "indirect-speech": {
         "title": "Indirect Speech (بالواسطہ کلام)",
         "heading_color": HEADING_COLOR_PALETTE["present_tense_ref"],
-        "pehchan": (
-            "جب کسی کی بات کا مفہوم اپنے الفاظ میں بیان کیا جائے اور "
-            "Quotation Marks ہٹا دیے جائیں۔"
-        ),
-        "helping_verb": (
-            "that / if / whether اور Reporting Verb past میں ہو تو tense "
-            "بھی past میں بدلتا ہے۔"
-        ),
-        "verb_form": (
-            "Pronoun, Tense اور Time/Place words قاعدے کے مطابق تبدیل "
-            "ہوتے ہیں۔"
-        ),
+        "pehchan": "جب کسی کی بات کا مفہوم اپنے الفاظ میں بیان کیا جائے اور Quotation Marks ہٹا دیے جائیں۔",
+        "helping_verb": "that / if / whether اور Reporting Verb past میں ہو تو tense بھی past میں بدلتا ہے۔",
+        "verb_form": "Pronoun, Tense اور Time/Place words قاعدے کے مطابق تبدیل ہوتے ہیں۔",
         "examples": [
             "He said that he was busy.",
             "Ali asked me where I lived.",
@@ -1005,11 +851,7 @@ GRAMMAR_TOPICS_DATA = {
 ALGEBRA_SUBTOPICS = [
     {"slug": "formulas", "title": "Formulas", "url": "/math/algebra/formulas"},
     {"slug": "hcf", "title": "HCF", "url": "/math/algebra/hcf"},
-    {
-        "slug": "factorization",
-        "title": "Factorization",
-        "url": "/math/algebra/factorization",
-    },
+    {"slug": "factorization", "title": "Factorization", "url": "/math/algebra/factorization"},
 ]
 
 ALGEBRA_FORMULAS_DATA = [
@@ -1158,35 +1000,23 @@ GEOMETRY_ANGLES_DATA = [
         "urdu_name": "صفر زاویہ",
         "degree": "0°",
         "shape": "zero",
-        "definition_en": (
-            "An angle measuring exactly 0° where both rays lie on top of each "
-            "other."
-        ),
-        "definition_ur": (
-            "ایسا زاویہ جو بالکل 0 درجے کا ہو اور دونوں شعاعیں ایک ہی سمت "
-            "میں ہوں۔"
-        ),
+        "definition_en": "An angle measuring exactly 0° where both rays lie on top of each other.",
+        "definition_ur": "ایسا زاویہ جو بالکل 0 درجے کا ہو اور دونوں شعاعیں ایک ہی سمت میں ہوں۔",
     },
     {
         "name": "Acute Angle",
         "urdu_name": "حادہ زاویہ",
         "degree": "Less than 90°",
         "shape": "acute",
-        "definition_en": (
-            "An angle measuring greater than 0° and less than 90°."
-        ),
-        "definition_ur": (
-            "ایسا زاویہ جو 0 درجے سے بڑا اور 90 درجے سے کم ہو۔"
-        ),
+        "definition_en": "An angle measuring greater than 0° and less than 90°.",
+        "definition_ur": "ایسا زاویہ جو 0 درجے سے بڑا اور 90 درجے سے کم ہو۔",
     },
     {
         "name": "Right Angle",
         "urdu_name": "قائمہ زاویہ",
         "degree": "Exactly 90°",
         "shape": "right",
-        "definition_en": (
-            "An angle measuring exactly 90°, forming a square corner."
-        ),
+        "definition_en": "An angle measuring exactly 90°, forming a square corner.",
         "definition_ur": "ایسا زاویہ جو بالکل 90 درجے کا ہو۔",
     },
     {
@@ -1194,48 +1024,32 @@ GEOMETRY_ANGLES_DATA = [
         "urdu_name": "منفرجہ زاویہ",
         "degree": "90° to 180°",
         "shape": "obtuse",
-        "definition_en": (
-            "An angle measuring greater than 90° and less than 180°."
-        ),
-        "definition_ur": (
-            "ایسا زاویہ جو 90 درجے سے بڑا اور 180 درجے سے کم ہو۔"
-        ),
+        "definition_en": "An angle measuring greater than 90° and less than 180°.",
+        "definition_ur": "ایسا زاویہ جو 90 درجے سے بڑا اور 180 درجے سے کم ہو۔",
     },
     {
         "name": "Straight Angle",
         "urdu_name": "مستقیم زاویہ",
         "degree": "Exactly 180°",
         "shape": "straight",
-        "definition_en": (
-            "An angle measuring exactly 180°, forming a straight line."
-        ),
-        "definition_ur": (
-            "ایسا زاویہ جو بالکل 180 درجے کا ہو اور ایک سیدھی لکیر بنائے۔"
-        ),
+        "definition_en": "An angle measuring exactly 180°, forming a straight line.",
+        "definition_ur": "ایسا زاویہ جو بالکل 180 درجے کا ہو اور ایک سیدھی لکیر بنائے۔",
     },
     {
         "name": "Reflex Angle",
         "urdu_name": "منعکس زاویہ",
         "degree": "180° to 360°",
         "shape": "reflex",
-        "definition_en": (
-            "An angle measuring greater than 180° and less than 360°."
-        ),
-        "definition_ur": (
-            "ایسا زاویہ جو 180 درجے سے بڑا اور 360 درجے سے کم ہو۔"
-        ),
+        "definition_en": "An angle measuring greater than 180° and less than 360°.",
+        "definition_ur": "ایسا زاویہ جو 180 درجے سے بڑا اور 360 درجے سے کم ہو۔",
     },
     {
         "name": "Complete Angle",
         "urdu_name": "مکمل زاویہ",
         "degree": "Exactly 360°",
         "shape": "complete",
-        "definition_en": (
-            "An angle formed by one full rotation measuring 360°."
-        ),
-        "definition_ur": (
-            "ایک مکمل چکر سے بننے والا زاویہ جو 360 درجے کا ہوتا ہے۔"
-        ),
+        "definition_en": "An angle formed by one full rotation measuring 360°.",
+        "definition_ur": "ایک مکمل چکر سے بننے والا زاویہ جو 360 درجے کا ہوتا ہے۔",
     },
     {
         "name": "Complementary Angles",
@@ -1307,19 +1121,13 @@ SHAPE_SOLVER_CONFIG = {
     ("area", "square"): {
         "name": "Square",
         "formula": "Area = side × side (s²)",
-        "pattern": (
-            "Square کی ایک side کی لمبائی کو اسی سے ضرب دیں: "
-            "Area = side × side."
-        ),
+        "pattern": "Square کی ایک side کی لمبائی کو اسی سے ضرب دیں: Area = side × side.",
         "fields": [{"key": "side", "label": "Side"}],
     },
     ("area", "rectangle"): {
         "name": "Rectangle",
         "formula": "Area = length × width",
-        "pattern": (
-            "Rectangle کی length اور width کو آپس میں ضرب دیں: "
-            "Area = length × width."
-        ),
+        "pattern": "Rectangle کی length اور width کو آپس میں ضرب دیں: Area = length × width.",
         "fields": [
             {"key": "length", "label": "Length"},
             {"key": "width", "label": "Width"},
@@ -1328,10 +1136,7 @@ SHAPE_SOLVER_CONFIG = {
     ("area", "triangle"): {
         "name": "Triangle",
         "formula": "Area = ½ × base × height",
-        "pattern": (
-            "Base اور height کو ضرب دے کر 2 پر تقسیم کریں: "
-            "Area = 0.5 × base × height."
-        ),
+        "pattern": "Base اور height کو ضرب دے کر 2 پر تقسیم کریں: Area = 0.5 × base × height.",
         "fields": [
             {"key": "base", "label": "Base"},
             {"key": "height", "label": "Height"},
@@ -1340,19 +1145,13 @@ SHAPE_SOLVER_CONFIG = {
     ("area", "circle"): {
         "name": "Circle",
         "formula": "Area = π × r²",
-        "pattern": (
-            "Radius (r) کا مربع لے کر π (≈ 3.1416) سے ضرب دیں: "
-            "Area = π × r²."
-        ),
+        "pattern": "Radius (r) کا مربع لے کر π (≈ 3.1416) سے ضرب دیں: Area = π × r².",
         "fields": [{"key": "radius", "label": "Radius (r)"}],
     },
     ("area", "parallelogram"): {
         "name": "Parallelogram",
         "formula": "Area = base × height",
-        "pattern": (
-            "Base اور perpendicular height کو ضرب دیں: "
-            "Area = base × height."
-        ),
+        "pattern": "Base اور perpendicular height کو ضرب دیں: Area = base × height.",
         "fields": [
             {"key": "base", "label": "Base"},
             {"key": "height", "label": "Height"},
@@ -1361,10 +1160,7 @@ SHAPE_SOLVER_CONFIG = {
     ("area", "trapezium"): {
         "name": "Trapezium",
         "formula": "Area = ½ × (a + b) × h",
-        "pattern": (
-            "دونوں متوازی اضلاع (a + b) کو جمع کریں، height (h) سے ضرب دیں "
-            "اور 2 پر تقسیم کریں۔"
-        ),
+        "pattern": "دونوں متوازی اضلاع (a + b) کو جمع کریں، height (h) سے ضرب دیں اور 2 پر تقسیم کریں۔",
         "fields": [
             {"key": "a", "label": "Side a"},
             {"key": "b", "label": "Side b"},
@@ -1374,18 +1170,13 @@ SHAPE_SOLVER_CONFIG = {
     ("perimeter", "square"): {
         "name": "Square",
         "formula": "Perimeter = 4 × side",
-        "pattern": (
-            "Square کی چاروں سائیڈز برابر ہوتی ہیں، اس لیے ایک سائیڈ کو 4 سے "
-            "ضرب دیں۔"
-        ),
+        "pattern": "Square کی چاروں سائیڈز برابر ہوتی ہیں، اس لیے ایک سائیڈ کو 4 سے ضرب دیں۔",
         "fields": [{"key": "side", "label": "Side"}],
     },
     ("perimeter", "rectangle"): {
         "name": "Rectangle",
         "formula": "Perimeter = 2 × (length + width)",
-        "pattern": (
-            "Length اور width کو جمع کر کے حاصل شدہ رقم کو 2 سے ضرب دیں۔"
-        ),
+        "pattern": "Length اور width کو جمع کر کے حاصل شدہ رقم کو 2 سے ضرب دیں۔",
         "fields": [
             {"key": "length", "label": "Length"},
             {"key": "width", "label": "Width"},
@@ -2332,8 +2123,10 @@ def build_word_meaning_payload(word):
         )
         if ai_json_raw:
             cleaned_json = re.sub(r"^```(?:json)?\s*|\s*```$", "", ai_json_raw.strip())
+            match = re.search(r"\{.*\}", cleaned_json, re.DOTALL)
+            json_candidate = match.group(0) if match else cleaned_json
             try:
-                parsed = json.loads(cleaned_json)
+                parsed = json.loads(json_candidate)
                 if isinstance(parsed, dict):
                     en_val = (parsed.get("meaning_en") or "").strip()
                     ur_val = (parsed.get("meaning_ur") or "").strip()
@@ -2371,7 +2164,6 @@ def build_word_meaning_payload(word):
             except Exception as exc:
                 app.logger.warning("Failed to parse Gemini JSON for word '%s': %s", clean, exc)
 
-    # Agar AI 503/429 ki wajah se na chale toh extra AI calls kiye baghair fast local/dictionary fallback
     if not meaning_ur and clean:
         translated_ur = translate_text_live(clean, "en-to-ur")
         if translated_ur and translated_ur.lower() != low:
@@ -2514,15 +2306,12 @@ def translate_text_live(text, direction):
 def explain_future_indefinite():
     return (
         "Future Indefinite Tense (Simple Future):\n"
-        "• Kab istemal hota hai: Aane wale waqt mein kisi aam kaam, waade, ya "
-        "irade ke liye.\n"
+        "• Kab istemal hota hai: Aane wale waqt mein kisi aam kaam, waade, ya irade ke liye.\n"
         "• Positive Formula: Subject + will/shall + 1st form of verb + Object\n"
         "  - I will help you tomorrow. (Main kal aapki madad karunga.)\n"
-        "• Negative Formula: Subject + will/shall + not + 1st form of verb + "
-        "Object\n"
+        "• Negative Formula: Subject + will/shall + not + 1st form of verb + Object\n"
         "  - He will not come today. (Wo aaj nahi aayega.)\n"
-        "• Interrogative Formula: Will/Shall + Subject + 1st form of verb + "
-        "Object + ?\n"
+        "• Interrogative Formula: Will/Shall + Subject + 1st form of verb + Object + ?\n"
         "  - Will they play the match? (Kya wo match khelenge?)"
     )
 
@@ -2530,11 +2319,9 @@ def explain_future_indefinite():
 def explain_future_tense():
     return (
         "Future Tense (Aane Wala Waqt):\n"
-        "• Kab istemal hota hai: Jo kaam aage hoga ya karne ka irada/waada "
-        "ho.\n"
+        "• Kab istemal hota hai: Jo kaam aage hoga ya karne ka irada/waada ho.\n"
         "• Formula (Simple): Subject + will/shall + Verb (1st form) + Object\n"
-        "• Misaal: I will study for the test tonight. (Main aaj raat test ke "
-        "liye parhunga.)\n"
+        "• Misaal: I will study for the test tonight. (Main aaj raat test ke liye parhunga.)\n"
         "• Misaal: It will rain tomorrow. (Kal barish hogi.)"
     )
 
@@ -2542,11 +2329,9 @@ def explain_future_tense():
 def explain_past_tense():
     return (
         "Past Tense (Guzra Hua Waqt):\n"
-        "• Kab istemal hota hai: Jo kaam pehle ho chuka ho ya kal/kuch waqt "
-        "pehle hua ho.\n"
+        "• Kab istemal hota hai: Jo kaam pehle ho chuka ho ya kal/kuch waqt pehle hua ho.\n"
         "• Formula (Simple): Subject + Verb (2nd form) + Object\n"
-        "• Misaal: He finished his homework. (Us ne apna homework mukammal "
-        "kar liya.)\n"
+        "• Misaal: He finished his homework. (Us ne apna homework mukammal kar liya.)\n"
         "• Misaal: We visited the zoo yesterday. (Hum kal zoo gaye thay.)"
     )
 
@@ -2554,13 +2339,10 @@ def explain_past_tense():
 def explain_present_tense():
     return (
         "Present Tense (Maujooda Waqt):\n"
-        "• Kab istemal hota hai: Jo kaam abhi hota hai, rozana ki aadat ho, ya "
-        "haqeeqat ho.\n"
-        "• Formula (Simple): Subject + Verb (1st form + s/es for he/she/it) + "
-        "Object\n"
+        "• Kab istemal hota hai: Jo kaam abhi hota hai, rozana ki aadat ho, ya haqeeqat ho.\n"
+        "• Formula (Simple): Subject + Verb (1st form + s/es for he/she/it) + Object\n"
         "• Misaal: She writes neatly. (Wo saaf likhti hai.)\n"
-        "• Misaal: They play football every evening. (Wo har shaam football "
-        "khelte hain.)"
+        "• Misaal: They play football every evening. (Wo har shaam football khelte hain.)"
     )
 
 
@@ -2578,10 +2360,8 @@ def provinces_culture_guide():
         "Pakistan ke Soobay aur Saqafat:\n"
         "• Punjab: Bhangra, Dhamal, Basant/mela culture, Punjabi & Saraiki.\n"
         "• Sindh: Ajrak, Sindhi Topi, Sufi traditions, Sindhi.\n"
-        "• Khyber Pakhtunkhwa (KPK): Khattak dance, hospitality, Pashto & "
-        "Hindko.\n"
-        "• Balochistan: Balochi/Brahvi traditions, handicrafts, rich "
-        "landscapes."
+        "• Khyber Pakhtunkhwa (KPK): Khattak dance, hospitality, Pashto & Hindko.\n"
+        "• Balochistan: Balochi/Brahvi traditions, handicrafts, rich landscapes."
     )
 
 
@@ -2601,12 +2381,9 @@ def reply_by_topic(topic_key, uploaded_files):
     if topic_key == "urdu":
         return (
             "Urdu Grammar:\n"
-            "• Ism (Noun): Kisi shakhs, jagah ya cheez ka naam (kitab, Lahore, "
-            "Ali).\n"
-            "• Fail (Verb): Kisi kaam ka hona ya karna (parhna, likhna, "
-            "khelna).\n"
-            "• Harf: Jo ism aur fail ya do jumlon ko milaye (mein, par, se, "
-            "aur)."
+            "• Ism (Noun): Kisi shakhs, jagah ya cheez ka naam (kitab, Lahore, Ali).\n"
+            "• Fail (Verb): Kisi kaam ka hona ya karna (parhna, likhna, khelna).\n"
+            "• Harf: Jo ism aur fail ya do jumlon ko milaye (mein, par, se, aur)."
         )
     if topic_key == "english":
         return (
@@ -2641,9 +2418,7 @@ def _fetch_wikipedia_summary(query):
         if not titles:
             return ""
         best_title = urllib.parse.quote(titles[0])
-        sum_url = (
-            f"https://en.wikipedia.org/api/rest_v1/page/summary/{best_title}"
-        )
+        sum_url = f"https://en.wikipedia.org/api/rest_v1/page/summary/{best_title}"
         req2 = urllib.request.Request(
             sum_url, headers={"User-Agent": "AnzishTutorApp/1.0"}
         )
@@ -2666,23 +2441,12 @@ def _fetch_wikipedia_summary(query):
 
 def _build_structured_gk_response(topic_query, wiki_raw):
     clean_title = topic_query.title()
-    body_text = re.sub(r"^[^:]+:\s*•\s*", "", wiki_raw or "").strip()
-    sentences = [
-       s.strip()
-        for s in re.split(r"(?<=[.!?])\s+", body_text)
-        if len(s.strip()) > 8
-    ]
-    intro = " ".join(sentences[:2]) if sentences else (
-        f"{clean_title} is an important general knowledge topic."
-    )
-    extra_point = sentences[2] if len(sentences) > 2 else (
-        f"Studying {clean_title} builds strong awareness of history, science, and world affairs."
-    )
     return (
         f"AI Tutor Notice for '{clean_title}':\n\n"
-        f"Live AI response is currently unavailable (temporary high demand or server busy). "
-        f"Please wait 3–5 seconds and click 'Click for AI Essay / Answer' again."
+        "Live AI response is currently unavailable (temporary high demand or server busy). "
+        "Please wait 3–5 seconds and click 'Click for AI Essay / Answer' again."
     )
+
 
 def generate_ai_teacher_reply(question, uploaded_files):
     q = (question or "").strip()
@@ -2899,7 +2663,7 @@ def generate_voice_chat_reply(spoken_text):
             return f"{clean_wiki} What do you find most interesting about {cleaned_topic}?"
 
     return (
-        f"You said: \"{q}\". That is a great point to talk about! "
+        f'You said: "{q}". That is a great point to talk about! '
         "Could you share one example or tell me a bit more about it in English?"
     )
 
@@ -2988,6 +2752,12 @@ def api_quota():
 @app.route("/")
 def home():
     return render_dashboard(active_module=None)
+
+
+@app.route("/page/<subject>")
+def open_subject(subject):
+    clean = (subject or "").strip().lower()
+    return render_dashboard(active_module=clean or None)
 
 
 @app.route("/science/<topic>")
@@ -3403,6 +3173,11 @@ def api_word_relation():
     return jsonify({"answers": matches, "quota": get_quota_status()})
 
 
+@app.route("/translate")
+def translation_menu_page():
+    return render_dashboard(active_module="translate", translation_dir=None)
+
+
 @app.route("/translate/<direction>")
 def translation_page(direction):
     clean_dir = (direction or "").strip().lower()
@@ -3414,6 +3189,22 @@ def translation_page(direction):
 
 
 @app.route("/api/translate", methods=["POST"])
+def api_translate():
+    payload = request.get_json(silent=True) or {}
+    text = _extract_input_value("text", payload)
+    direction = _extract_input_value("direction", payload) or "en-to-ur"
+    translated = translate_text_live(text, direction)
+    return jsonify({"translation": translated, "quota": get_quota_status()})
+
+
+@app.route("/your-stars")
+def your_stars_page():
+    return render_dashboard(active_module="your-stars")
+
+
+@app.route("/word-guess-game")
+def word_guess_game_page():
+    return render_dashboard(active_module="word-guess")
 def api_translate():
     payload = request.get_json(silent=True) or {}
     text = _extract_input_value("text", payload)
