@@ -2359,7 +2359,6 @@ body.is-zodiac-page [lang="ur"] {
                     <a href="/upload-book" class="module-link-heading">Upload Book / PDF</a>
                     <a href="/listening-test" class="module-link-heading">Listening Test</a>
                     <a href="/general-knowledge" class="module-link-heading">General Knowledge</a>
-                    <a href="/math/puzzles" class="module-link-heading">Puzzles</a>
                     <a href="/translate" class="module-link-heading">Translation</a>
                     <a href="/words-meanings" class="module-link-heading">Words &amp; Meanings</a>
                     <a href="/speak-with-ai" class="module-link-heading">Speak in English with AI</a>
@@ -2579,35 +2578,55 @@ body.is-zodiac-page [lang="ur"] {
             </div>
             {% endif %}
 
-            <!-- Words Game & Mind Game Menu Page -->
+           <!-- Words Game & Mind Game Menu Page -->
             {% if active_module == 'word-guess' %}
-            <div id="wordsGameMenuWrap" style="width:100%; max-width:760px; margin:0 auto; text-align:center;">
+            <div id="wordsGameMenuWrap" style="width:100%; max-width:980px; margin:0 auto; text-align:center;">
                 <h2 class="table-top-center-heading" style="color:#fff59d;">Games</h2>
 
-                <!-- Words Game Label + 2 Modes -->
-                <div style="margin-top:14px;">
-                    <h3 style="margin:0 0 10px 0; font-size:24px; color:#84ffff; text-transform:uppercase;">Words Game</h3>
-                    <div style="display:flex; flex-direction:column; align-items:center; gap:12px;">
-                        <button type="button" class="table-card-btn" style="width:100%; max-width:420px;" onclick="openWordGameMode('easy')">
-                            Easy Mode
-                        </button>
-                        <button type="button" class="table-card-btn" style="width:100%; max-width:420px;" onclick="openWordGameMode('difficult')">
-                            Difficult Mode
-                        </button>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:18px; margin-top:16px; align-items:stretch;">
+                    
+                    <!-- Box 1: Words Game -->
+                    <div class="translation-page-box" style="width:100%; max-width:none; margin:0; padding:20px 16px; display:flex; flex-direction:column; align-items:center; justify-content:space-between;">
+                        <h3 style="margin:0 0 14px 0; font-size:24px; font-weight:900; color:#84ffff; text-transform:uppercase; border-bottom:1.5px solid rgba(132,255,255,0.35); width:100%; padding-bottom:8px;">
+                            Words Game
+                        </h3>
+                        <div style="display:flex; flex-direction:column; align-items:center; gap:10px; width:100%; margin:auto 0;">
+                            <span onclick="openWordGameMode('easy')" style="font-size:20px; font-weight:800; color:#ffffff; cursor:pointer; text-decoration:underline; text-underline-offset:4px;">
+                                Easy Mode
+                            </span>
+                            <span onclick="openWordGameMode('difficult')" style="font-size:20px; font-weight:800; color:#ffffff; cursor:pointer; text-decoration:underline; text-underline-offset:4px;">
+                                Difficult Mode
+                            </span>
+                        </div>
                     </div>
-                </div>
 
-                <!-- Mind Game Label + 2 Modes -->
-                <div style="margin-top:26px;">
-                    <h3 style="margin:0 0 10px 0; font-size:24px; color:#ffe082; text-transform:uppercase;">Mind Game</h3>
-                    <div style="display:flex; flex-direction:column; align-items:center; gap:12px;">
-                        <button type="button" class="table-card-btn" style="width:100%; max-width:420px;" onclick="openMindGameMode('easy')">
-                            Easy Mode
-                        </button>
-                        <button type="button" class="table-card-btn" style="width:100%; max-width:420px;" onclick="openMindGameMode('difficult')">
-                            Difficult Mode
-                        </button>
+                    <!-- Box 2: Mind Game -->
+                    <div class="translation-page-box" style="width:100%; max-width:none; margin:0; padding:20px 16px; display:flex; flex-direction:column; align-items:center; justify-content:space-between;">
+                        <h3 style="margin:0 0 14px 0; font-size:24px; font-weight:900; color:#ffe082; text-transform:uppercase; border-bottom:1.5px solid rgba(255,224,130,0.35); width:100%; padding-bottom:8px;">
+                            Mind Game
+                        </h3>
+                        <div style="display:flex; flex-direction:column; align-items:center; gap:10px; width:100%; margin:auto 0;">
+                            <span onclick="openMindGameMode('easy')" style="font-size:20px; font-weight:800; color:#ffffff; cursor:pointer; text-decoration:underline; text-underline-offset:4px;">
+                                Easy Mode
+                            </span>
+                            <span onclick="openMindGameMode('difficult')" style="font-size:20px; font-weight:800; color:#ffffff; cursor:pointer; text-decoration:underline; text-underline-offset:4px;">
+                                Difficult Mode
+                            </span>
+                        </div>
                     </div>
+
+                    <!-- Box 3: Puzzles -->
+                    <div class="translation-page-box" style="width:100%; max-width:none; margin:0; padding:20px 16px; display:flex; flex-direction:column; align-items:center; justify-content:space-between;">
+                        <h3 style="margin:0 0 14px 0; font-size:24px; font-weight:900; color:#ccff90; text-transform:uppercase; border-bottom:1.5px solid rgba(204,255,144,0.35); width:100%; padding-bottom:8px;">
+                            Puzzles
+                        </h3>
+                        <div style="display:flex; flex-direction:column; align-items:center; gap:10px; width:100%; margin:auto 0;">
+                            <a href="/math/puzzles" style="font-size:20px; font-weight:800; color:#ffffff; cursor:pointer; text-decoration:underline; text-underline-offset:4px;">
+                                🧩 Open Puzzles (1,200 Pool)
+                            </a>
+                        </div>
+                    </div>
+
                 </div>
             </div>
 
@@ -3702,7 +3721,7 @@ body.is-zodiac-page [lang="ur"] {
                                 </div>
                             </div>
                             <div class="english-Grammar-subcol">
-                                <h3 class="sub-col-heading">Grammar</h3>
+                                <a href="/grammar-topics" onclick="return openGrammarTopicsList(event)" class="module-link-heading extra-grammar-link" style="display:block; margin-bottom:6px;">Grammar</a>
                                 <div class="extra-grammar-links">
                                     <a href="/grammar/active-voice" class="module-link-heading extra-grammar-link">Active Voice</a>
                                     <a href="/grammar/passive-voice" class="module-link-heading extra-grammar-link">Passive Voice</a>
@@ -3775,20 +3794,19 @@ body.is-zodiac-page [lang="ur"] {
         }
 
         function closeConverterPage() {
-            const subpage = document.getElementById("converterSubpage");
-            const mainDash = document.getElementById("mainFiveColDashboard");
+    const mainDash = document.getElementById("mainFiveColDashboard");
+    if (!mainDash) {
+        window.location.href = "/";
+        return false;
+    }
+    const subpage = document.getElementById("converterSubpage");
+    if (subpage) subpage.style.display = "none";
+    mainDash.style.display = "";
 
-            if (subpage) subpage.style.display = "none";
-            if (mainDash) mainDash.style.display = "";
-
-            syncMobileSubpageHeader("DASHBOARD", false);
-            window.scrollTo({ top: 0, behavior: "smooth" });
-            return false;
-        }
-
-        function selectConverterTool(toolName) {
-            alert("Selected tool: " + toolName + "\nAb iska upload/convert box banayenge!");
-        }
+    syncMobileSubpageHeader("DASHBOARD", false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return false;
+}
        
         /* =========================================================================
            1. TABLES (1 TO 20) & TWO-BOX VIEW (1x1..1x10 LEFT, 1x11..1x20 RIGHT)
@@ -3844,6 +3862,208 @@ body.is-zodiac-page [lang="ur"] {
         /* =========================================================================
            2. COMPUTER & SCIENCE VISUAL DATA (ENGLISH + URDU + SVG PICTURES)
            ========================================================================= */
+        const GRAMMAR_TOPICS_DB = {
+            "nouns": {
+                title: "Nouns",
+                def_en: "A noun is a word that names a person, place, thing, or idea.",
+                ex_en: ["Ali is reading a book.", "Islamabad is a clean city."],
+                def_ur: "اسم وہ لفظ ہے جو کسی شخص، جگہ، چیز یا خیال کا نام ہو۔",
+                ex_ur: ["علی کتاب پڑھ رہا ہے۔", "اسلام آباد ایک صاف شہر ہے۔"]
+            },
+            "pronouns": {
+                title: "Pronouns",
+                def_en: "A pronoun is a word used in place of a noun to avoid repetition.",
+                ex_en: ["Sara is my sister. She plays tennis.", "They arrived on time."],
+                def_ur: "ضمیر وہ لفظ ہے جو اسم کی جگہ استعمال ہو تاکہ نام بار بار نہ دہرانا پڑے۔",
+                ex_ur: ["سارہ میری بہن ہے۔ وہ ٹینس کھیلتی ہے۔", "وہ وقت پر پہنچ گئے۔"]
+            },
+            "adjective": {
+                title: "Adjective",
+                def_en: "An adjective describes or modifies a noun or pronoun.",
+                ex_en: ["She wore a red dress.", "It is a tall tree."],
+                def_ur: "صفت وہ لفظ ہے جو اسم یا ضمیر کی خوبی، خامی یا حالت بیان کرے۔",
+                ex_ur: ["اس نے سرخ لباس پہنا۔", "یہ ایک لمبا درخت ہے۔"]
+            },
+            "articles": {
+                title: "Articles",
+                def_en: "Articles (a, an, the) are words placed before nouns to show specific or general reference.",
+                ex_en: ["I saw an elephant.", "The sun rises in the east."],
+                def_ur: "حروفِ تنکیر و تعریف (a, an, the) اسم سے پہلے آ کر عام یا خاص ہونے کو ظاہر کرتے ہیں۔",
+                ex_ur: ["میں نے ایک ہاتھی دیکھا۔", "سورج مشرق سے نکلتا ہے۔"]
+            },
+            "singular-forms": {
+                title: "Singular Forms",
+                def_en: "Singular form refers to one person, place, animal, or thing.",
+                ex_en: ["One child is playing.", "A cat sat on the mat."],
+                def_ur: "واحد سے مراد صرف ایک شخص، جگہ، جانور یا چیز ہے۔",
+                ex_ur: ["ایک بچہ کھیل رہا ہے۔", "ایک بلی چٹائی پر بیٹھی۔"]
+            },
+            "plural-forms": {
+                title: "Plural Forms",
+                def_en: "Plural form refers to more than one person, place, animal, or thing.",
+                ex_en: ["Children are playing.", "Cats sat on the mats."],
+                def_ur: "جمع سے مراد ایک سے زیادہ اشیاء، افراد یا مقامات ہیں۔",
+                ex_ur: ["بچے کھیل رہے ہیں۔", "بلیاں چٹائیوں پر بیٹھیں۔"]
+            },
+            "conjunctions": {
+                title: "Conjunctions",
+                def_en: "A conjunction joins words, phrases, or clauses together.",
+                ex_en: ["Tea and biscuits.", "Study hard or you will fail."],
+                def_ur: "حروفِ عطف دو الفاظ یا جملوں کو آپس میں جوڑتے ہیں۔",
+                ex_ur: ["چائے اور بسکٹ۔", "محنت کرو ورنہ فیل ہو جاؤ گے۔"]
+            },
+            "synonymous": {
+                title: "Synonymous",
+                def_en: "Synonyms are words that have the same or nearly the same meaning.",
+                ex_en: ["Happy = Joyful.", "Big = Large."],
+                def_ur: "مترادف الفاظ وہ ہیں جن کے معنی ایک جیسے یا قریب قریب ہوں۔",
+                ex_ur: ["خوش = مسرور۔", "بڑا = عظیم۔"]
+            },
+            "antonymous": {
+                title: "Antonymous",
+                def_en: "Antonyms are words that have opposite meanings.",
+                ex_en: ["Hot × Cold.", "Day × Night."],
+                def_ur: "متضاد الفاظ وہ ہیں جن کے معنی ایک دوسرے کے الٹ ہوں۔",
+                ex_ur: ["گرم × ٹھنڈا۔", "دن × رات۔"]
+            },
+            "homophones": {
+                title: "Homophones",
+                def_en: "Homophones are words that sound the same but have different spellings and meanings.",
+                ex_en: ["Sun and son.", "Write and right."],
+                def_ur: "ہم آواز الفاظ وہ ہیں جن کی آواز ایک جیسی ہو مگر املا اور معنی مختلف ہوں۔",
+                ex_ur: ["سورج اور بیٹا (Sun / Son)۔", "لکھنا اور درست (Write / Right)۔"]
+            },
+            "compound-words": {
+                title: "Compound Words",
+                def_en: "Compound words are formed by joining two or more words to make a new meaning.",
+                ex_en: ["Classroom.", "Notebook."],
+                def_ur: "مرکب الفاظ دو یا دو سے زیادہ الفاظ کو ملا کر بنتے ہیں۔",
+                ex_ur: ["کلاس روم (کمرہ جماعت)۔", "نوٹ بک (کاپی)۔"]
+            },
+            "suffixes": {
+                title: "Suffixes",
+                def_en: "A suffix is a letter or group of letters added at the end of a word to change its form or meaning.",
+                ex_en: ["Care + ful = Careful.", "Teach + er = Teacher."],
+                def_ur: "لاحقہ حروف کا وہ مجموعہ ہے جو لفظ کے آخر میں لگا کر نیا لفظ بناتا ہے۔",
+                ex_ur: ["دیکھ بھال + والا = محتاط۔", "پڑھانا + والا = استاد۔"]
+            },
+            "subject-verb-agreements": {
+                title: "Subject Verb Agreements",
+                def_en: "Subject-verb agreement means the verb must match the subject in number (singular or plural).",
+                ex_en: ["He runs fast.", "They run fast."],
+                def_ur: "فاعل و فعل کی مطابقت یہ ہے کہ فعل، فاعل کے واحد یا جمع ہونے کے مطابق آئے۔",
+                ex_ur: ["وہ تیز دوڑتا ہے۔", "وہ سب تیز دوڑتے ہیں۔"]
+            },
+            "adverbs": {
+                title: "Adverbs",
+                def_en: "An adverb modifies a verb, adjective, or another adverb, often showing how, when, or where.",
+                ex_en: ["She speaks softly.", "He came early."],
+                def_ur: "متعلقِ فعل وہ لفظ ہے جو فعل، صفت یا کسی دوسرے حال کے بارے میں بتائے۔",
+                ex_ur: ["وہ نرمی سے بولتی ہے۔", "وہ جلدی آیا۔"]
+            },
+            "modal-verbs": {
+                title: "Modal Verbs",
+                def_en: "Modal verbs (can, could, may, might, must, should) express ability, permission, advice, or necessity.",
+                ex_en: ["You must obey elders.", "I can swim."],
+                def_ur: "افعالِ استمدادی صلاحیت، اجازت، نصیحت یا ضرورت ظاہر کرتے ہیں۔",
+                ex_ur: ["تمہیں بڑوں کا کہنا ماننا چاہیے۔", "میں تیر سکتا ہوں۔"]
+            },
+            "apostrophe": {
+                title: "Apostrophe",
+                def_en: "An apostrophe (') shows possession or missing letters in contractions.",
+                ex_en: ["Anzish's bag.", "Don't talk."],
+                def_ur: "علامتِ ملکیت یا حذف (') ملکیت یا کٹے ہوئے حروف ظاہر کرنے کے لیے آتی ہے۔",
+                ex_ur: ["عنزش کا بستہ۔", "بات مت کرو۔"]
+            },
+            "appropriate-tenses": {
+                title: "Appropriate Tenses",
+                def_en: "Using the correct tense shows whether an action happens in the present, past, or future.",
+                ex_en: ["She writes daily.", "She wrote a letter yesterday."],
+                def_ur: "درست زمانے کا استعمال بتاتا ہے کہ کام حال، ماضی یا مستقبل میں ہوا۔",
+                ex_ur: ["وہ روزانہ لکھتی ہے۔", "اس نے کل خط لکھا۔"]
+            },
+            "degrees-of-adjectives": {
+                title: "Degrees of Adjectives",
+                def_en: "Degrees of adjectives show comparison: positive, comparative, and superlative.",
+                ex_en: ["Tall, taller, tallest.", "Good, better, best."],
+                def_ur: "صفات کے درجات موازنہ دکھاتے ہیں: سادہ، تفضیلِ بعض اور تفضیلِ کُل۔",
+                ex_ur: ["لمبا، زیادہ لمبا، سب سے لمبا۔", "اچھا، بہتر، بہترین۔"]
+            },
+            "quantifiers": {
+                title: "Quantifiers",
+                def_en: "Quantifiers indicate amount or quantity before a noun.",
+                ex_en: ["Some milk.", "Many students."],
+                def_ur: "مقداری الفاظ اسم سے پہلے مقدار یا تعداد بتاتے ہیں۔",
+                ex_ur: ["کچھ دودھ۔", "بہت سے طلباء۔"]
+            },
+            "similes": {
+                title: "Similes",
+                def_en: "A simile compares two things using 'like' or 'as'.",
+                ex_en: ["As brave as a lion.", "As white as snow."],
+                def_ur: "تشبیہ میں دو چیزوں کا موازنہ 'like' یا 'as' کے ساتھ کیا جاتا ہے۔",
+                ex_ur: ["شیر کی طرح بہادر۔", "برف کی طرح سفید۔"]
+            },
+            "sentences-type": {
+                title: "Sentences Type",
+                def_en: "Sentences are classified by function: declarative, interrogative, imperative, and exclamatory.",
+                ex_en: ["The sky is blue.", "Where do you live?"],
+                def_ur: "جملوں کی اقسام میں خبریہ، سوالیہ، امیہ اور فجائیہ جملے شامل ہیں۔",
+                ex_ur: ["آسمان نیلا ہے۔", "تم کہاں رہتے ہو؟"]
+            }
+        };
+
+        function openGrammarTopicsList(ev) {
+            if (ev) ev.preventDefault();
+            const keys = Object.keys(GRAMMAR_TOPICS_DB);
+            const rowsHtml = keys.map((slug, idx) => `
+                <a href="/grammar-topic/${slug}" onclick="return openGrammarTopicDetail(event, '${slug}')" class="shape-row-link">
+                    <span>${idx + 1}. ${GRAMMAR_TOPICS_DB[slug].title}</span>
+                    <span>→</span>
+                </a>
+            `).join("");
+
+            const html = `
+                <h2 class="table-top-center-heading" style="color:#fff59d;">GRAMMAR</h2>
+                <div class="shapes-list-box">${rowsHtml}</div>
+                <div>
+                    <a href="/" class="back-main-btn">← Back to Main Page</a>
+                </div>
+            `;
+            showDynamicShell(html, "GRAMMAR");
+            return false;
+        }
+
+        function openGrammarTopicDetail(ev, slug) {
+            if (ev) ev.preventDefault();
+            const item = GRAMMAR_TOPICS_DB[slug];
+            if (!item) return false;
+
+            const enExamples = item.ex_en.map(e => `<li>${e}</li>`).join("");
+            const urExamples = item.ex_ur.map(u => `<li>${u}</li>`).join("");
+
+            const html = `
+                <div class="tense-detail-card">
+                    <h2 style="font-family:Arial, Helvetica, sans-serif;">${item.title}</h2>
+                    <div class="tense-block" style="font-family:Arial, Helvetica, sans-serif;">
+                        <span class="tense-block-label" style="font-family:Arial, Helvetica, sans-serif;">Definition (English):</span>
+                        <div style="font-family:Arial, Helvetica, sans-serif;">${item.def_en}</div>
+                        <ul class="tense-examples-list" style="font-family:Arial, Helvetica, sans-serif;">${enExamples}</ul>
+                    </div>
+                    <div class="tense-block urdu-nastaliq-text" lang="ur" style="font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif !important;">
+                        <span class="tense-block-label" style="font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif !important;">تعریف (اردو):</span>
+                        <div>${item.def_ur}</div>
+                        <ul class="tense-examples-list">${urExamples}</ul>
+                    </div>
+                </div>
+                <div>
+                    <a href="/grammar-topics" onclick="return openGrammarTopicsList(event)" class="back-main-btn" style="margin-right:10px;">← Back to Grammar List</a>
+                    <a href="/" class="back-main-btn">← Back to Main Page</a>
+                </div>
+            `;
+            showDynamicShell(html, item.title);
+            return false;
+        }
+
         const VISUAL_TOPICS_DB = {
             computer: {
                 "history": {
