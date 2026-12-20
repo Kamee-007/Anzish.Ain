@@ -3578,6 +3578,9 @@ def word_guess_game_page():
 @app.route("/games")
 def games_hub_page():
     return render_dashboard(active_module="games-hub")
+@app.route("/games")
+def games_page():
+    return render_template("index.html", active_module="games")
 @app.route("/api/word-guess-batch", methods=["POST"])
 def api_word_guess_batch():
     if get_quota_status()["stopped"]:
