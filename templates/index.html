@@ -2847,84 +2847,58 @@ body.is-zodiac-page [lang="ur"] {
             </div>
             {% endif %}
 
-            <!-- Mathematics Puzzles Page -->
+            <!-- Mathematics Puzzles Page (4 Row-Wise Headings -> Single Mode View) -->
             {% if active_module == 'puzzles' %}
-            <h2 class="table-top-center-heading" style="color:#fff59d;">Mathematics — PUZZLES (1,200 RANDOM POOL)</h2>
-            <div class="puzzle-esc-hint">
-                Press <strong>ESC (Escape)</strong> key to remove current puzzles and load new random puzzles from the 1,200 puzzle bank!
+            <div id="puzzleModesMenuWrap" style="width:100%; max-width:760px; margin:0 auto; text-align:center;">
+                <h2 class="table-top-center-heading" style="color:#fff59d;">Mathematics — PUZZLES (1,200 RANDOM POOL)</h2>
+                <div class="shapes-list-box" style="width:100%; margin:16px auto 0;">
+                    <a href="javascript:void(0)" onclick="openPuzzleMode('easy'); return false;" class="shape-row-link">
+                        <span>1. Easy Puzzles</span>
+                        <span>Open →</span>
+                    </a>
+                    <a href="javascript:void(0)" onclick="openPuzzleMode('medium'); return false;" class="shape-row-link">
+                        <span>2. Medium Puzzles</span>
+                        <span>Open →</span>
+                    </a>
+                    <a href="javascript:void(0)" onclick="openPuzzleMode('difficult'); return false;" class="shape-row-link">
+                        <span>3. Difficult Puzzles</span>
+                        <span>Open →</span>
+                    </a>
+                    <a href="javascript:void(0)" onclick="openPuzzleMode('analogy'); return false;" class="shape-row-link">
+                        <span>4. Analogical Reasoning</span>
+                        <span>Open →</span>
+                    </a>
+                </div>
             </div>
 
-            <div class="puzzles-four-box-grid">
-                <div class="puzzle-box-card">
+            <div id="puzzleSingleModeWrap" style="display:none; width:100%; max-width:680px; margin:0 auto; text-align:center;">
+                <h2 class="table-top-center-heading" id="singlePuzzleHeading" style="color:#fff59d;">PUZZLE MODE</h2>
+                <div class="puzzle-esc-hint" style="margin-bottom:16px;">
+                    Press <strong>ESC (Escape)</strong> key to load a new random puzzle from the 300 bank!
+                </div>
+
+                <div class="puzzle-box-card" style="min-height:290px;">
                     <div>
                         <h3 class="puzzle-box-title">
-                            <span>1. Easy Puzzles</span>
-                            <span class="puzzle-pool-tag" id="badge-easy">300 Pool</span>
+                            <span id="singlePuzzleBoxTitle">1. Easy Puzzles</span>
+                            <span class="puzzle-pool-tag" id="singlePuzzleBadge">300 Pool</span>
                         </h3>
-                        <div class="puzzle-question-text" id="puzzle-q-easy"></div>
+                        <div class="puzzle-question-text" id="singlePuzzleQuestion"></div>
                     </div>
                     <div>
                         <div class="puzzle-ans-row">
-                            <input type="text" id="puzzle-in-easy" class="puzzle-ans-input puzzle-clearable" placeholder="Enter answer...">
-                            <button type="button" class="action-btn" onclick="checkPuzzleAnswer('easy')">Check</button>
+                            <input type="text" id="singlePuzzleInput" class="puzzle-ans-input puzzle-clearable" placeholder="Enter answer..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); checkSinglePuzzleAnswer(); }">
+                            <button type="button" class="action-btn" onclick="checkSinglePuzzleAnswer()">Check</button>
                         </div>
-                        <div class="puzzle-feedback puzzle-clearable" id="puzzle-fb-easy"></div>
+                        <div class="puzzle-feedback puzzle-clearable" id="singlePuzzleFeedback"></div>
                     </div>
                 </div>
 
-                <div class="puzzle-box-card">
-                    <div>
-                        <h3 class="puzzle-box-title">
-                            <span>2. Medium Puzzles</span>
-                            <span class="puzzle-pool-tag" id="badge-medium">300 Pool</span>
-                        </h3>
-                        <div class="puzzle-question-text" id="puzzle-q-medium"></div>
-                    </div>
-                    <div>
-                        <div class="puzzle-ans-row">
-                            <input type="text" id="puzzle-in-medium" class="puzzle-ans-input puzzle-clearable" placeholder="Enter answer...">
-                            <button type="button" class="action-btn" onclick="checkPuzzleAnswer('medium')">Check</button>
-                        </div>
-                        <div class="puzzle-feedback puzzle-clearable" id="puzzle-fb-medium"></div>
-                    </div>
-                </div>
-
-                <div class="puzzle-box-card">
-                    <div>
-                        <h3 class="puzzle-box-title">
-                            <span>3. Difficult Puzzles</span>
-                            <span class="puzzle-pool-tag" id="badge-difficult">300 Pool</span>
-                        </h3>
-                        <div class="puzzle-question-text" id="puzzle-q-difficult"></div>
-                    </div>
-                    <div>
-                        <div class="puzzle-ans-row">
-                            <input type="text" id="puzzle-in-difficult" class="puzzle-ans-input puzzle-clearable" placeholder="Enter answer...">
-                            <button type="button" class="action-btn" onclick="checkPuzzleAnswer('difficult')">Check</button>
-                        </div>
-                        <div class="puzzle-feedback puzzle-clearable" id="puzzle-fb-difficult"></div>
-                    </div>
-                </div>
-
-                <div class="puzzle-box-card">
-                    <div>
-                        <h3 class="puzzle-box-title">
-                            <span>4. Analogical Reasoning</span>
-                            <span class="puzzle-pool-tag" id="badge-analogy">300 Pool</span>
-                        </h3>
-                        <div class="puzzle-question-text" id="puzzle-q-analogy"></div>
-                    </div>
-                    <div>
-                        <div class="puzzle-ans-row">
-                            <input type="text" id="puzzle-in-analogy" class="puzzle-ans-input puzzle-clearable" placeholder="Enter missing term...">
-                            <button type="button" class="action-btn" onclick="checkPuzzleAnswer('analogy')">Check</button>
-                        </div>
-                        <div class="puzzle-feedback puzzle-clearable" id="puzzle-fb-analogy"></div>
-                    </div>
+                <div style="text-align:center; margin-top:16px;">
+                    <button type="button" class="back-main-btn" onclick="backToPuzzleModes()">← Back to Puzzle Modes</button>
                 </div>
             </div>
             {% endif %}
-
             <!-- Main Tense Page -->
             {% if active_module == 'main-tense' and main_tense_data %}
             <div class="tense-detail-card">
@@ -5648,32 +5622,66 @@ body.is-zodiac-page [lang="ur"] {
             }
         }
 
-        function loadRandomPuzzles() {
-            const qEasy = document.getElementById("puzzle-q-easy");
-            if (!qEasy) return;
-            initPuzzleBanks();
+        let activePuzzleCategory = "easy";
+        const PUZZLE_TITLES = {
+            easy: "1. Easy Puzzles",
+            medium: "2. Medium Puzzles",
+            difficult: "3. Difficult Puzzles",
+            analogy: "4. Analogical Reasoning"
+        };
 
-            ["easy", "medium", "difficult", "analogy"].forEach(cat => {
-                const bank = PUZZLE_BANKS[cat];
-                const idx = Math.floor(Math.random() * bank.length);
-                CURRENT_PUZZLES[cat] = bank[idx];
+        function openPuzzleMode(cat) {
+            activePuzzleCategory = cat;
+            const menuWrap = document.getElementById("puzzleModesMenuWrap");
+            const singleWrap = document.getElementById("puzzleSingleModeWrap");
+            const headEl = document.getElementById("singlePuzzleHeading");
+            const titleEl = document.getElementById("singlePuzzleBoxTitle");
 
-                const qEl = document.getElementById("puzzle-q-" + cat);
-                const inEl = document.getElementById("puzzle-in-" + cat);
-                const fbEl = document.getElementById("puzzle-fb-" + cat);
-                const badgeEl = document.getElementById("badge-" + cat);
+            if (menuWrap) menuWrap.style.display = "none";
+            if (singleWrap) singleWrap.style.display = "block";
+            if (headEl) headEl.textContent = "Mathematics — " + PUZZLE_TITLES[cat].toUpperCase();
+            if (titleEl) titleEl.textContent = PUZZLE_TITLES[cat];
 
-                if (qEl) qEl.textContent = bank[idx].q;
-                if (inEl) inEl.value = "";
-                if (fbEl) fbEl.textContent = "";
-                if (badgeEl) badgeEl.textContent = `#${idx + 1} / 300`;
-            });
+            syncMobileSubpageHeader(PUZZLE_TITLES[cat], true);
+            loadRandomPuzzles();
         }
 
-        function checkPuzzleAnswer(cat) {
+        function backToPuzzleModes() {
+            const menuWrap = document.getElementById("puzzleModesMenuWrap");
+            const singleWrap = document.getElementById("puzzleSingleModeWrap");
+            if (singleWrap) singleWrap.style.display = "none";
+            if (menuWrap) menuWrap.style.display = "block";
+            syncMobileSubpageHeader("PUZZLES", true);
+        }
+
+        function loadRandomPuzzles() {
+            const qEl = document.getElementById("singlePuzzleQuestion");
+            if (!qEl) return;
+            initPuzzleBanks();
+
+            const cat = activePuzzleCategory || "easy";
+            const bank = PUZZLE_BANKS[cat];
+            const idx = Math.floor(Math.random() * bank.length);
+            CURRENT_PUZZLES[cat] = bank[idx];
+
+            const inEl = document.getElementById("singlePuzzleInput");
+            const fbEl = document.getElementById("singlePuzzleFeedback");
+            const badgeEl = document.getElementById("singlePuzzleBadge");
+
+            qEl.textContent = bank[idx].q;
+            if (inEl) {
+                inEl.value = "";
+                inEl.focus();
+            }
+            if (fbEl) fbEl.textContent = "";
+            if (badgeEl) badgeEl.textContent = `#${idx + 1} / 300`;
+        }
+
+        function checkSinglePuzzleAnswer() {
+            const cat = activePuzzleCategory || "easy";
             const puzzle = CURRENT_PUZZLES[cat];
-            const inEl = document.getElementById("puzzle-in-" + cat);
-            const fbEl = document.getElementById("puzzle-fb-" + cat);
+            const inEl = document.getElementById("singlePuzzleInput");
+            const fbEl = document.getElementById("singlePuzzleFeedback");
             if (!puzzle || !inEl || !fbEl) return;
 
             const userVal = inEl.value.trim().toLowerCase();
@@ -6171,7 +6179,8 @@ body.is-zodiac-page [lang="ur"] {
 
         document.addEventListener("keydown", function (e) {
             if (e.key === "Escape") {
-                if (document.getElementById("puzzle-q-easy")) {
+                const singleWrap = document.getElementById("puzzleSingleModeWrap");
+                if (singleWrap && singleWrap.style.display !== "none") {
                     loadRandomPuzzles();
                 }
                 document.querySelectorAll(".math-clearable").forEach(el => {
