@@ -2868,21 +2868,16 @@ body.is-zodiac-page [lang="ur"] {
                         <span>4. Analogical Reasoning</span>
                         <span>Open →</span>
                     </a>
+                    <a href="javascript:void(0)" onclick="openPuzzleMode('analytical'); return false;" class="shape-row-link">
+                        <span>5. Analytical Reasoning</span>
+                        <span>Open →</span>
+                    </a>
                 </div>
             </div>
 
             <div id="puzzleSingleModeWrap" style="display:none; width:100%; max-width:680px; margin:0 auto; text-align:center;">
-                <h2 class="table-top-center-heading" id="singlePuzzleHeading" style="color:#fff59d;">PUZZLE MODE</h2>
-                <div class="puzzle-esc-hint" style="margin-bottom:16px;">
-                    Press <strong>ESC (Escape)</strong> key to load a new random puzzle from the 300 bank!
-                </div>
-
-                <div class="puzzle-box-card" style="min-height:290px;">
+                <div class="puzzle-box-card" style="min-height:250px;">
                     <div>
-                        <h3 class="puzzle-box-title">
-                            <span id="singlePuzzleBoxTitle">1. Easy Puzzles</span>
-                            <span class="puzzle-pool-tag" id="singlePuzzleBadge">300 Pool</span>
-                        </h3>
                         <div class="puzzle-question-text" id="singlePuzzleQuestion"></div>
                     </div>
                     <div>
@@ -3781,6 +3776,40 @@ body.is-zodiac-page [lang="ur"] {
     window.scrollTo({ top: 0, behavior: "smooth" });
     return false;
 }
+function selectConverterTool(toolSlug) {
+            const toolMeta = {
+                "image-to-pdf": { title: "Image to PDF", accept: "image/*", desc: "JPG ya PNG image select karein — PDF ban kar download ho jayegi." },
+                "word-to-pdf": { title: "Word to PDF", accept: ".doc,.docx", desc: "Word (.docx) file select karein — PDF mein convert ho jayegi." },
+                "excel-to-pdf": { title: "Excel to PDF", accept: ".xls,.xlsx", desc: "Excel (.xlsx) sheet select karein — PDF mein convert ho jayegi." },
+                "pdf-to-image": { title: "PDF to Image", accept: ".pdf,application/pdf", desc: "PDF file select karein — pages JPG/PNG image mein mil jayenge." },
+                "pdf-to-word": { title: "PDF to Word", accept: ".pdf,application/pdf", desc: "PDF file select karein — editable Word (.docx) file ban jayegi." },
+                "pdf-to-excel": { title: "PDF to Excel", accept: ".pdf,application/pdf", desc: "PDF file select karein — tables Excel (.xlsx) mein convert hongi." }
+            };
+            const info = toolMeta[toolSlug];
+            if (!info) return;
+
+            const subpage = document.getElementById("converterSubpage");
+            if (subpage) subpage.style.display = "none";
+
+            const html = `
+                <div class="translation-page-box" style="max-width:620px; text-align:center;">
+                    <h2 style="margin:0 0 10px 0; font-size:26px; color:#fff59d;">${info.title}</h2>
+                    <p style="color:#e0f7fa; font-size:15px; margin-bottom:16px;">${info.desc}</p>
+                    <form action="/api/convert-file" method="POST" enctype="multipart/form-data">
+                        <input type="hidden" name="tool" value="${toolSlug}">
+                        <div class="form-row" style="justify-content:center;">
+                            <input type="file" name="file" accept="${info.accept}" required>
+                            <button type="submit" class="action-btn">Convert &amp; Download</button>
+                        </div>
+                    </form>
+                </div>
+                <div style="margin-top:16px;">
+                    <button type="button" onclick="openConverterPage()" class="back-main-btn" style="margin-right:10px;">← Back to Converter Tools</button>
+                    <a href="/" class="back-main-btn">← Back to Main Page</a>
+                </div>
+            `;
+            showDynamicShell(html, info.title.toUpperCase());
+        }
        
         /* =========================================================================
            1. TABLES (1 TO 20) & TWO-BOX VIEW (1x1..1x10 LEFT, 1x11..1x20 RIGHT)
@@ -5452,8 +5481,8 @@ body.is-zodiac-page [lang="ur"] {
         /* =========================================================================
            6. PUZZLES BANK (1,200 RANDOM POOL)
            ========================================================================= */
-        const PUZZLE_BANKS = { easy: [], medium: [], difficult: [], analogy: [] };
-        const CURRENT_PUZZLES = { easy: null, medium: null, difficult: null, analogy: null };
+        const PUZZLE_BANKS = { easy: [], medium: [], difficult: [], analogy: [], analytical: [] };
+        const CURRENT_PUZZLES = { easy: null, medium: null, difficult: null, analogy: null, analytical: null };
 
         function initPuzzleBanks() {
             if (PUZZLE_BANKS.easy.length > 0) return;
@@ -5620,6 +5649,57 @@ body.is-zodiac-page [lang="ur"] {
                     PUZZLE_BANKS.analogy.push({ q: item.q, a: item.a });
                 }
             }
+
+            const peoplePool = [
+                ["Mr. A", "Mr. B", "Mr. C", "Mr. D", "Mr. E"],
+                ["Mr. A", "Mr. C", "Mr. D", "Mr. E", "Mr. F"],
+                ["Ali", "Bilal", "Usman", "Hamza", "Zain"],
+                ["Sara", "Ayesha", "Hina", "Noor", "Zara"],
+                ["Mr. Khan", "Mr. Malik", "Mr. Raza", "Mr. Shah", "Mr. Butt"]
+            ];
+
+            function getPermutations(arr) {
+                if (arr.length <= 1) return [arr];
+                const result = [];
+                for (let k = 0; k < arr.length; k++) {
+                    const current = arr[k];
+                    const remaining = arr.slice(0, k).concat(arr.slice(k + 1));
+                    for (const sub of getPermutations(remaining)) {
+                        result.push([current].concat(sub));
+                    }
+                }
+                return result;
+            }
+
+            let addedAnalytical = 0;
+            outerLoop:
+            for (let g = 0; g < peoplePool.length; g++) {
+                const orders = getPermutations(peoplePool[g]);
+                for (let o = 0; o < orders.length; o++) {
+                    const [p1, p2, p3, p4, p5] = orders[o];
+                    const style = addedAnalytical % 5;
+                    let qText = "";
+
+                    if (style === 0) {
+                        qText = `5 log ek line mein baithe hain: ${p3} sab ke center mein hai. ${p1} ke sath ${p2} baitha hai, aur ${p2} ${p3} ke bilkul left pe hai. ${p4} ${p3} ke right pe hai aur ${p5} sab se right end pe hai. Left se right sequence batayein (e.g. ${p1}, ${p2}, ...):`;
+                    } else if (style === 1) {
+                        qText = `Ek qatar mein 5 afraad hain: ${p5} aakhri right par hai aur ${p1} pehle left par hai. ${p3} bilkul darmiyan (center) mein baitha hai. ${p4} ${p3} aur ${p5} ke beech mein hai. Poori sequence (left se right) likhein:`;
+                    } else if (style === 2) {
+                        qText = `Seating Puzzle: ${p2} ${p1} ke right pe aur ${p3} ke left pe hai. ${p3} center mein hai. ${p5} sab se aakhir mein hai aur ${p4} ${p5} ke bilkul left pe hai. Sab ki sequence batayein:`;
+                    } else if (style === 3) {
+                        qText = `5 kursiyan ek row mein hain: ${p1} 1st seat par hai, ${p3} 3rd (center) seat par hai, aur ${p5} 5th seat par hai. ${p2} 2nd seat par aur ${p4} 4th seat par hai. Left se right sequence kya hogi?`;
+                    } else {
+                        qText = `Analytical Order: ${p3} ke left mein ${p2} hai aur ${p2} ke left mein ${p1} hai. ${p3} ke right mein ${p4} hai aur ${p5} sab se right par hai. Left to right sequence likhein:`;
+                    }
+
+                    PUZZLE_BANKS.analytical.push({
+                        q: qText,
+                        a: `${p1}, ${p2}, ${p3}, ${p4}, ${p5}`
+                    });
+                    addedAnalytical++;
+                    if (addedAnalytical >= 500) break outerLoop;
+                }
+            }
         }
 
         let activePuzzleCategory = "easy";
@@ -5627,22 +5707,19 @@ body.is-zodiac-page [lang="ur"] {
             easy: "1. Easy Puzzles",
             medium: "2. Medium Puzzles",
             difficult: "3. Difficult Puzzles",
-            analogy: "4. Analogical Reasoning"
+            analogy: "4. Analogical Reasoning",
+            analytical: "5. Analytical Reasoning"
         };
 
         function openPuzzleMode(cat) {
             activePuzzleCategory = cat;
             const menuWrap = document.getElementById("puzzleModesMenuWrap");
             const singleWrap = document.getElementById("puzzleSingleModeWrap");
-            const headEl = document.getElementById("singlePuzzleHeading");
-            const titleEl = document.getElementById("singlePuzzleBoxTitle");
 
             if (menuWrap) menuWrap.style.display = "none";
             if (singleWrap) singleWrap.style.display = "block";
-            if (headEl) headEl.textContent = "Mathematics — " + PUZZLE_TITLES[cat].toUpperCase();
-            if (titleEl) titleEl.textContent = PUZZLE_TITLES[cat];
 
-            syncMobileSubpageHeader(PUZZLE_TITLES[cat], true);
+            syncMobileSubpageHeader("PUZZLES", true);
             loadRandomPuzzles();
         }
 
@@ -5674,7 +5751,7 @@ body.is-zodiac-page [lang="ur"] {
                 inEl.focus();
             }
             if (fbEl) fbEl.textContent = "";
-            if (badgeEl) badgeEl.textContent = `#${idx + 1} / 300`;
+            if (badgeEl) badgeEl.textContent = `#${idx + 1} / ${bank.length}`;
         }
 
         function checkSinglePuzzleAnswer() {
@@ -5684,19 +5761,27 @@ body.is-zodiac-page [lang="ur"] {
             const fbEl = document.getElementById("singlePuzzleFeedback");
             if (!puzzle || !inEl || !fbEl) return;
 
-            const userVal = inEl.value.trim().toLowerCase();
-            const correctVal = puzzle.a.trim().toLowerCase();
-            if (!userVal) {
+            const rawUser = inEl.value.trim();
+            if (!rawUser) {
                 fbEl.style.color = "#ffe082";
                 fbEl.textContent = "Please enter your answer first.";
                 return;
             }
+
+            const normalizeSeq = (s) =>
+                s.toLowerCase()
+                 .replace(/->|→|,|-|\s+/g, " ")
+                 .trim();
+
+            const userVal = cat === "analytical" ? normalizeSeq(rawUser) : rawUser.toLowerCase();
+            const correctVal = cat === "analytical" ? normalizeSeq(puzzle.a) : puzzle.a.trim().toLowerCase();
+
             if (userVal === correctVal) {
                 fbEl.style.color = "#00e676";
-                fbEl.textContent = `✔ Correct! Answer is ${puzzle.a}`;
+                fbEl.textContent = `✔ Correct! Sequence / Answer: ${puzzle.a}`;
             } else {
                 fbEl.style.color = "#ff8a80";
-                fbEl.textContent = `✘ Incorrect (Your answer: ${inEl.value.trim()}). Correct Answer: ${puzzle.a}`;
+                fbEl.textContent = `✘ Incorrect (Your answer: ${rawUser}). Correct Answer: ${puzzle.a}`;
             }
         }
 
