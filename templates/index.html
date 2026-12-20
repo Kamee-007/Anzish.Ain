@@ -2249,14 +2249,51 @@ body.is-zodiac-page [lang="ur"] {
     unicode-bidi: isolate;
     line-height: 2;
 }
-/* Mobile par zimal.jpg / library banner hide, desktop par jaisa tha waisa hi */
+/* Mobile par zimal.jpg banner aur Quote Box hide, desktop par jaisa tha waisa hi */
 @media (max-width: 900px) {
     .header .header-mid-row,
-    .header .education-banner {
+    .header .education-banner,
+    .header .header-right-quote-wrap,
+    .header .header-quote-stage {
         display: none !important;
     }
 }
-  </style>
+.conv-box {
+    background: #ffffff;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+}
+.conv-box:hover {
+    border-color: #4f46e5;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 14px rgba(79, 70, 229, 0.15);
+}
+.conv-box h3 {
+    margin: 0 0 8px 0;
+    color: #1e293b;
+    font-size: 1.2rem;
+}
+.conv-box p {
+    margin: 0;
+    color: #64748b;
+    font-size: 0.9rem;
+}
+@media (max-width: 900px) {
+    .converter-grid {
+        grid-template-columns: repeat(2, minmax(150px, 1fr)) !important;
+    }
+}
+@media (max-width: 520px) {
+    .converter-grid {
+        grid-template-columns: 1fr !important;
+    }
+}
+</style>
 </head>
 <body
     class="{% if active_module %}is-subpage{% endif %} {% if active_module in ['zodiac-list', 'zodiac-detail', 'zodiac-weekly'] %}is-zodiac-page{% endif %}"
@@ -2323,6 +2360,7 @@ body.is-zodiac-page [lang="ur"] {
                     <a href="/speak-with-ai" class="module-link-heading">Speak in English with AI</a>
                     <a href="/your-zodiac-sign" class="module-link-heading">Your Zodiac Sign</a>
                     <a href="/word-guess-game" class="module-link-heading">Games</a>
+                    <a href="javascript:void(0)" onclick="openConverterPage(); return false;" class="module-link-heading">Image / Text Converter</a>
                 </div>
             </div>
 
@@ -2348,8 +2386,47 @@ body.is-zodiac-page [lang="ur"] {
         </div>
         {% endif %}
 
-        <!-- Dynamic Client-Side View Container (Tables 1-20, Computer & Science Rich Visual Pages) -->
+        <!-- Dynamic Client-Side View Container -->
         <div id="clientDynamicSubpage" class="center-subpage-shell" style="display:none;"></div>
+
+        <!-- Converter Subpage (6 Headings Row-Wise + Back to Main Page Button) -->
+        <div id="converterSubpage" class="center-subpage-shell" style="display: none; padding: 15px;">
+            <h2 class="table-top-center-heading" style="color: #fff59d;">Image / Text Converter</h2>
+
+            <!-- 6 Headings Grid (Row-wise: 3 per row on desktop, 2 on tablet, 1 on mobile) -->
+            <div class="converter-grid" style="display: grid; grid-template-columns: repeat(3, minmax(220px, 1fr)); gap: 16px; width: 100%; max-width: 960px; margin: 14px auto;">
+                <div class="conv-box" onclick="selectConverterTool('image-to-pdf')">
+                    <h3>🖼️ Image to PDF</h3>
+                    <p>JPG, PNG ko PDF banayein</p>
+                </div>
+                <div class="conv-box" onclick="selectConverterTool('word-to-pdf')">
+                    <h3>📝 Word to PDF</h3>
+                    <p>DOCX file ko PDF mein badlein</p>
+                </div>
+                <div class="conv-box" onclick="selectConverterTool('excel-to-pdf')">
+                    <h3>📊 Excel to PDF</h3>
+                    <p>XLSX sheet ko PDF banayein</p>
+                </div>
+                <div class="conv-box" onclick="selectConverterTool('pdf-to-image')">
+                    <h3>🖼️ PDF to Image</h3>
+                    <p>PDF pages ko JPG/PNG banayein</p>
+                </div>
+                <div class="conv-box" onclick="selectConverterTool('pdf-to-word')">
+                    <h3>📄 PDF to Word</h3>
+                    <p>PDF ko editable Word file banayein</p>
+                </div>
+                <div class="conv-box" onclick="selectConverterTool('pdf-to-excel')">
+                    <h3>📈 PDF to Excel</h3>
+                    <p>PDF tables ko Excel sheet banayein</p>
+                </div>
+            </div>
+
+            <div style="text-align: center;">
+                <button type="button" onclick="closeConverterPage()" class="back-main-btn">
+                    ← Back to Main Page
+                </button>
+            </div>
+        </div>
 
        <!-- Centered Server Sub-Pages -->
         {% if active_module %}
@@ -2518,15 +2595,7 @@ body.is-zodiac-page [lang="ur"] {
                 </div>
             </div>
             {% endif %}
-
-            <div id="wgGridWrap" style="display:none; width:100%; max-width:960px; margin:0 auto; padding:0;">
-                <div class="translation-page-box wg-edge-card" id="wgCardEasy" data-mode="easy" style="display:none; width:100%; max-width:none; margin:0; min-height:504px; padding:14px 14px; box-sizing:border-box; flex-direction:column; justify-content:space-between;"></div>
-                <div class="translation-page-box wg-edge-card" id="wgCardDifficult" data-mode="difficult" style="display:none; width:100%; max-width:none; margin:0; min-height:504px; padding:14px 14px; box-sizing:border-box; flex-direction:column; justify-content:space-between;"></div>
-                <div style="text-align:center; margin-top:14px;">
-                    <button type="button" class="back-main-btn" onclick="backToWordGameModes()">← Back to Easy / Difficult Mode</button>
-                </div>
-            </div>
-            {% endif %}
+            
             <!-- Mind Game Page (20 Questions + 5 Chances + Brief Summary) -->
             {% if active_module == 'mind-game' %}
             <div style="width:100%; max-width:1080px; margin:0 auto;">
@@ -3730,7 +3799,7 @@ body.is-zodiac-page [lang="ur"] {
                 <a href="/" class="back-main-btn">← Back to Main Page</a>
             </div>
            </div>
-
+{% endif %}
     <script>
         function addCommas(val) {
             if (val === null || val === undefined) return '';
@@ -3855,6 +3924,72 @@ body.is-zodiac-page [lang="ur"] {
                 menus[subject] + '<div><a href="/" class="back-main-btn">← Back to Main Page</a></div>',
                 titles[subject] || subject.toUpperCase()
             );
+        }
+        function openConverterPage() {
+            const mainDash = document.getElementById("mainFiveColDashboard");
+            const srv = document.getElementById("serverSubpageShell");
+            const dyn = document.getElementById("clientDynamicSubpage");
+            const subpage = document.getElementById("converterSubpage");
+
+            if (mainDash) mainDash.style.display = "none";
+            if (srv) srv.style.display = "none";
+            if (dyn) dyn.style.display = "none";
+            if (subpage) subpage.style.display = "flex";
+
+            syncMobileSubpageHeader("IMAGE / TEXT CONVERTER", true);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            return false;
+        }
+
+        function closeConverterPage() {
+            const subpage = document.getElementById("converterSubpage");
+            const mainDash = document.getElementById("mainFiveColDashboard");
+
+            if (subpage) subpage.style.display = "none";
+            if (mainDash) mainDash.style.display = "";
+
+            syncMobileSubpageHeader("DASHBOARD", false);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            return false;
+        }
+
+        function selectConverterTool(toolName) {
+            alert("Selected tool: " + toolName + "\nAb iska upload/convert box banayenge!");
+        }
+        function openImageTextConverter(ev) {
+            if (ev) ev.preventDefault();
+            const html = `
+                <h2 class="table-top-center-heading" style="color:#fff59d;">IMAGE / TEXT CONVERTER</h2>
+                <div class="tables-all-grid" style="grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));">
+                    <a href="#" onclick="return openConverterTool(event, 'image-to-pdf', 'Image to PDF')" class="table-card-btn">1. Image to PDF</a>
+                    <a href="#" onclick="return openConverterTool(event, 'word-to-pdf', 'Word to PDF')" class="table-card-btn">2. Word to PDF</a>
+                    <a href="#" onclick="return openConverterTool(event, 'excel-to-pdf', 'Excel to PDF')" class="table-card-btn">3. Excel to PDF</a>
+                    <a href="#" onclick="return openConverterTool(event, 'pdf-to-image', 'PDF to Image')" class="table-card-btn">4. PDF to Image</a>
+                    <a href="#" onclick="return openConverterTool(event, 'pdf-to-word', 'PDF to Word')" class="table-card-btn">5. PDF to Word</a>
+                    <a href="#" onclick="return openConverterTool(event, 'pdf-to-excel', 'PDF to Excel')" class="table-card-btn">6. PDF to Excel</a>
+                </div>
+                <div>
+                    <a href="/" class="back-main-btn">← Back to Main Page</a>
+                </div>
+            `;
+            showDynamicShell(html, "IMAGE / TEXT CONVERTER");
+            return false;
+        }
+
+        function openConverterTool(ev, toolSlug, toolTitle) {
+            if (ev) ev.preventDefault();
+            const html = `
+                <div class="translation-page-box" style="text-align:center;">
+                    <h2 style="margin:0 0 14px 0; font-size:28px; color:#fff59d;">${toolTitle}</h2>
+                    <p style="color:#e0f7fa; font-size:17px;">Yahan file upload aur convert karne ka box lagega.</p>
+                </div>
+                <div>
+                    <a href="#" onclick="return openImageTextConverter(event)" class="back-main-btn" style="margin-right:10px;">← Back to Converter Tools</a>
+                    <a href="/" class="back-main-btn">← Back to Main Page</a>
+                </div>
+            `;
+            showDynamicShell(html, toolTitle.toUpperCase());
+            return false;
         }
 
         /* =========================================================================
