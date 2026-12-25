@@ -3803,13 +3803,14 @@ body.is-zodiac-page [lang="ur"] {
                     <input type="hidden" name="source_page" value="listening">
                     <div class="form-row">
                         <input
-                            type="file"
-                            id="listeningCameraInput"
-                            name="photo_file"
-                            accept="image/*"
-                            capture="camera"
-                            style="display: none;"
-                        >
+    type="file"
+    id="listeningCameraInput"
+    name="photo_file"
+    accept="image/*"
+    capture="camera"
+    style="display: none;"
+    onchange="uploadListeningPhotoAjax(this)"
+>
                         <label
                             for="listeningCameraInput"
                             style="background: #ffffff; color: #880e4f; font-weight: bold; padding: 10px 20px; border-radius: 8px; font-size: 15px; cursor: pointer; display: inline-block;"
@@ -3888,6 +3889,40 @@ body.is-zodiac-page [lang="ur"] {
             parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
             return parts.join('.');
         }
+        async function uploadListeningPhotoAjax(input) {
+    if (!input.files || !input.files.length) return;
+
+    const statusEl = document.getElementById("listeningStatusText");
+    const storeEl = document.getElementById("listeningSourceTextStore");
+
+    const formData = new FormData();
+    formData.append("photo_file", input.files[0]);
+    formData.append("return_to", "listening");
+
+    if (statusEl) statusEl.textContent = "📷 Photo upload ho rahi hai...";
+
+    try {
+        const res = await fetch("/api/listening-upload", {
+            method: "POST",
+            body: formData,
+            headers: { "X-Requested-With": "XMLHttpRequest" }
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+            if (storeEl && data.source_text) {
+                storeEl.value = data.source_text;
+            }
+            if (statusEl) statusEl.textContent = "✅ Photo load ho gayi! Ab Mic dabayein.";
+        } else {
+            if (statusEl) statusEl.textContent = "❌ Photo upload nahi ho saki.";
+        }
+    } catch (err) {
+        if (statusEl) statusEl.textContent = "❌ Network error, dobara try karein.";
+    } finally {
+        input.value = "";
+    }
+}
 
         function openSpecialFeaturesMenu(event) {
             if (event) event.preventDefault();

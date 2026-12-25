@@ -3043,7 +3043,14 @@ def upload_book():
 
 @app.route("/upload-photo", methods=["POST"])
 def upload_photo():
-    return_to = (request.form.get("return_to") or "").strip().lower()
+    return_to = (
+        request.form.get("return_to")
+        or request.args.get("return_to")
+        or ""
+    ).strip().lower()
+    if not return_to and request.referrer and "/listening-test" in request.referrer:
+        return_to = "listening"
+
     file = request.files.get("photo_file")
     saved_name = None
 
@@ -3064,8 +3071,11 @@ def upload_photo():
 
         if save_path:
             file.save(save_path)
-            session["just_uploaded"] = [safe_name]
             session["active_upload_file"] = safe_name
+            if return_to != "listening":
+                session["just_uploaded"] = [safe_name]
+            else:
+                session.pop("just_uploaded", None)
             saved_name = safe_name
 
     if request.headers.get("X-Requested-With") == "XMLHttpRequest":
