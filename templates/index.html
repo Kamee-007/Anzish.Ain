@@ -3786,16 +3786,21 @@ body.is-zodiac-page [lang="ur"] {
 
             {% if active_module == 'listening' %}
             <div id="section-listening-test" class="panel panel-listening">
-                <h3>Listening Test</h3>
+    <h3>Listening Test</h3>
 
-                <form action="/upload-book" method="POST" enctype="multipart/form-data">
-                    <div class="form-row">
-                        <input type="file" id="listeningPdfInput" name="book_file" accept=".pdf,application/pdf" required>
-                        <button type="submit" class="action-btn">Upload PDF</button>
-                    </div>
-                </form>
+    <form action="/upload-book" method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="return_to" value="listening">
+        ...
+    </form>
+
+    <form action="/upload-photo" method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="return_to" value="listening">
+        ...
+    </form>
+</div>
 
                 <form action="/upload-photo" method="POST" enctype="multipart/form-data" style="margin-top: 14px;">
+                    <input type="hidden" name="source_page" value="listening">
                     <div class="form-row">
                         <input
                             type="file"
@@ -3813,6 +3818,12 @@ body.is-zodiac-page [lang="ur"] {
                         </label>
                     </div>
                 </form>
+
+                {% if listening_source_text %}
+                <div style="margin-top: 12px; padding: 8px 12px; border-radius: 8px; background: rgba(0, 230, 118, 0.16); border: 1px solid #00e676; color: #ccff90; font-size: 14px; font-weight: 700;">
+                    ✅ Passage / Page loaded! Ab Mic daba kar parhna shuru karein.
+                </div>
+                {% endif %}
 
                 <div class="form-row" style="margin-top: 16px;">
                     <button type="button" class="action-btn btn-secondary" id="micListeningBtn" onclick="startMicListening()">🎤 Mic</button>

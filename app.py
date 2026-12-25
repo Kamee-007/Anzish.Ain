@@ -3080,23 +3080,43 @@ def upload_photo():
     return redirect(url_for("upload_book"))
 @app.route("/api/listening-upload", methods=["POST"])
 def api_listening_upload():
-    file = request.files.get("book_file") or request.files.get("photo_file")
-    if not file or not file.filename:
-        return jsonify({"ok": False, "error": "No file selected"}), 400
+    file = request.files.get("book_file") or request.files.get("photo_file") or request.files.get("file")
+    saved_name = None
 
-    safe_name = secure_filename(file.filename) or f"listen_{int(time.time())}"
-    save_path = _safe_file_path(safe_name)
-    if not save_path:
-        return jsonify({"ok": False, "error": "Invalid filename"}), 400
+    if file and file.filename:
+        ext = os.path.splitext(file.filename)[1].lower()
+        safe_name = secure_filename(file.filename)
 
-    file.save(save_path)
-    session["just_uploaded"] = [safe_name]
-    session["active_upload_file"] = safe_name
-    session["listening_upload_file"] = safe_name
+        if ext in ALLOWED_PDF_EXTENSIONS:
+            if not safe_name:
+                safe_name = f"book_{int(time.time())}.pdf"
+        else:
+            if not safe_name:
+                safe_name = f"photo_{int(time.time())}.jpg"
+            base, f_ext = os.path.splitext(safe_name)
+            if not f_ext or f_ext.lower() not in ALLOWED_IMAGE_EXTENSIONS:
+                safe_name = f"{base}.jpg"
+
+        save_path = _safe_file_path(safe_name)
+        if save_path and os.path.exists(save_path):
+            base, f_ext = os.path.splitext(safe_name)
+            safe_name = f"{base}_{int(time.time())}{f_ext}"
+            save_path = _safe_file_path(safe_name)
+
+        if save_path:
+            file.save(save_path)
+            session["just_uploaded"] = [safe_name]
+            session["active_upload_file"] = safe_name
+            saved_name = safe_name
+
+    if not saved_name:
+        return jsonify({"ok": False, "error": "No valid PDF or image file received."}), 400
+
+    source_text = get_listening_source_text(get_uploaded_files())
     return jsonify({
         "ok": True,
-        "filename": safe_name,
-        "source_text": get_listening_source_text(get_uploaded_files()),
+        "filename": saved_name,
+        "source_text": source_text,
     })
 
 
