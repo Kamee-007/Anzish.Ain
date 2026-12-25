@@ -12,45 +12,63 @@
     font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
     box-sizing: border-box;
 }
+/* Desktop aur default: mobile topbar hamesha hidden */
+.mobile-subpage-topbar,
+body.is-subpage .mobile-subpage-topbar {
+    display: none !important;
+}
+
+/* Desktop par main header hamesha visible */
+body.is-subpage .header {
+    display: block;
+}
+
+/* Sirf mobile/tablet subpage par topbar show ho aur main header hide ho */
+@media (max-width: 900px) {
+    body.is-subpage .header {
+        display: none !important;
+    }
+
+    body.is-subpage .mobile-subpage-topbar {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        padding: 10px 14px;
+        z-index: 999;
+    }
+}
 
 .mobile-subpage-topbar {
     display: none;
 }
 
 @media (max-width: 900px) {
-    body.is-subpage .header,
-    html.is-subpage .header {
+    body.is-subpage .header {
         display: none !important;
     }
 
-    body.is-subpage .mobile-subpage-topbar,
-    html.is-subpage .mobile-subpage-topbar {
-        display: flex;
+    body.is-subpage .mobile-subpage-topbar {
+        display: flex !important;
         align-items: center;
-        gap: 10px;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
         padding: 10px 14px;
-        margin-bottom: 12px;
-        background: #ffffff;
-        border-radius: 12px;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        z-index: 999;
+        background: rgba(0, 0, 0, 0.25);
+        backdrop-filter: blur(6px);
     }
 
-    .mobile-subpage-title {
-        font-size: 16px;
-        font-weight: 700;
-        color: #1f2937;
-        margin: 0;
-        flex: 1;
-    }
-
-    .mobile-subpage-back {
-        border: none;
-        background: #2563eb;
-        color: #fff;
-        padding: 6px 12px;
-        border-radius: 8px;
-        font-size: 13px;
-        cursor: pointer;
+    body:not(.is-subpage) .mobile-subpage-topbar {
+        display: none !important;
     }
 }
         html {
@@ -3851,14 +3869,6 @@ body.is-zodiac-page [lang="ur"] {
             return parts.join('.');
         }
 
-        function syncMobileSubpageHeader(titleText, isSubpage) {
-            const titleEl = document.getElementById("mobileSubpageTitle");
-            if (titleText && titleEl) {
-                titleEl.textContent = titleText;
-            }
-            document.body.classList.toggle("is-subpage", Boolean(isSubpage));
-            document.documentElement.classList.toggle("is-subpage", Boolean(isSubpage));
-        }
         function openSpecialFeaturesMenu(event) {
             if (event) event.preventDefault();
 
@@ -4826,10 +4836,12 @@ function selectConverterTool(toolSlug) {
             setAiCharacterState("listening");
 
             aiSpokenTranscript = "";
+            window.lastSpokenEnglishText = "";
             if (statusEl) statusEl.textContent = "🎙️ Listening... Speak in English now, then click Stop.";
             if (micBtn) micBtn.classList.add("is-recording");
 
             aiSpeakRecognition = new SpeechRec();
+            window.speakAiRecognition = aiSpeakRecognition;
             aiSpeakRecognition.lang = "en-US";
             aiSpeakRecognition.continuous = true;
             aiSpeakRecognition.interimResults = true;
@@ -4841,6 +4853,7 @@ function selectConverterTool(toolSlug) {
                     else interimStr += event.results[i][0].transcript;
                 }
                 aiSpokenTranscript = (finalStr + interimStr).trim();
+                window.lastSpokenEnglishText = aiSpokenTranscript;
             };
 
             aiSpeakRecognition.onerror = function (ev) {
@@ -4853,48 +4866,65 @@ function selectConverterTool(toolSlug) {
         }
 
         async function stopSpeakWithAi() {
-    const box = document.getElementById("speakAiResultBox");
-    const userEl = document.getElementById("speakAiUserText");
-    const replyEl = document.getElementById("speakAiReplyText");
+            const box = document.getElementById("speakAiResultBox");
+            const userEl = document.getElementById("speakAiUserText");
+            const replyEl = document.getElementById("speakAiReplyText");
+            const statusEl = document.getElementById("aiVoiceStatus");
+            const micBtn = document.getElementById("aiVoiceMicBtn");
 
-    try {
-        if (window.speakAiRecognition) {
-            window.speakAiRecognition.stop();
+            if (micBtn) micBtn.classList.remove("is-recording");
+            setAiCharacterState("idle");
+
+            try {
+                if (aiSpeakRecognition) {
+                    aiSpeakRecognition.stop();
+                    aiSpeakRecognition = null;
+                }
+            } catch (e) {}
+
+            const spokenText = (aiSpokenTranscript || window.lastSpokenEnglishText || "").trim();
+            if (box) box.style.display = "block";
+            if (userEl) userEl.textContent = spokenText || "(No voice detected — click Mic and try again)";
+            if (replyEl) replyEl.textContent = "Thinking...";
+            if (statusEl) statusEl.textContent = "AI Tutor is replying...";
+
+            if (!spokenText) {
+                if (replyEl) replyEl.textContent = "Please click Mic, speak a sentence in English, and then click Stop.";
+                if (statusEl) statusEl.textContent = "Ready";
+                return;
+            }
+
+            let aiReply = "Good effort! Try saying a full sentence in English.";
+
+            try {
+                const res = await fetch("/api/speak-english", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ text: spokenText })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    aiReply = data.reply || data.answer || aiReply;
+                } else {
+                    aiReply = `Server returned ${res.status}. Please check /api/speak-english in app.py.`;
+                }
+            } catch (err) {
+                aiReply = "Network error while contacting AI tutor.";
+            }
+
+            if (replyEl) replyEl.textContent = aiReply;
+            if (statusEl) statusEl.textContent = "✅ Done!";
+
+            if ("speechSynthesis" in window && aiReply) {
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(aiReply);
+                utter.lang = "en-US";
+                utter.onstart = () => setAiCharacterState("speaking");
+                utter.onend = () => setAiCharacterState("idle");
+                utter.onerror = () => setAiCharacterState("idle");
+                window.speechSynthesis.speak(utter);
+            }
         }
-    } catch (e) {}
-
-    const spokenText = (window.lastSpokenEnglishText || "").trim();
-    if (box) box.style.display = "block";
-    if (userEl) userEl.textContent = spokenText || "(No voice detected — type or try again)";
-    if (replyEl) replyEl.textContent = "Thinking...";
-
-    let aiReply = "Good effort! Try saying a full sentence in English.";
-
-    try {
-        const res = await fetch("/api/speak-english", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text: spokenText })
-        });
-        if (res.ok) {
-            const data = await res.json();
-            aiReply = data.reply || data.answer || aiReply;
-        } else {
-            aiReply = `Server returned ${res.status}. Please check /api/speak-english in app.py.`;
-        }
-    } catch (err) {
-        aiReply = "Network error while contacting AI tutor.";
-    }
-
-    if (replyEl) replyEl.textContent = aiReply;
-
-    if ("speechSynthesis" in window && aiReply) {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(aiReply);
-        utter.lang = "en-US";
-        window.speechSynthesis.speak(utter);
-    }
-}
 
         /* =========================================================================
            4. GEOMETRY & MATH SOLVERS

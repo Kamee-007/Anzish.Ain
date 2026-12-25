@@ -3008,7 +3008,10 @@ def upload_book():
     if request.method == "GET":
         return render_dashboard(active_module="upload")
 
+    return_to = (request.form.get("return_to") or "").strip().lower()
     file = request.files.get("book_file")
+    saved_name = None
+
     if file and file.filename:
         ext = os.path.splitext(file.filename)[1].lower()
         if ext in ALLOWED_PDF_EXTENSIONS:
@@ -3024,34 +3027,75 @@ def upload_book():
                 file.save(save_path)
                 session["just_uploaded"] = [safe_name]
                 session["active_upload_file"] = safe_name
+                saved_name = safe_name
+
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return jsonify({
+            "ok": bool(saved_name),
+            "filename": saved_name,
+            "source_text": get_listening_source_text(get_uploaded_files()),
+        })
+
+    if return_to == "listening":
+        return redirect(url_for("listening_test_page"))
     return redirect(url_for("upload_book"))
 
 
 @app.route("/upload-photo", methods=["POST"])
 def upload_photo():
+    return_to = (request.form.get("return_to") or "").strip().lower()
     file = request.files.get("photo_file")
-    if not file or not file.filename:
-        return redirect(url_for("upload_book"))
+    saved_name = None
 
-    safe_name = secure_filename(file.filename)
-    if not safe_name:
-        safe_name = f"photo_{int(time.time())}.jpg"
+    if file and file.filename:
+        safe_name = secure_filename(file.filename)
+        if not safe_name:
+            safe_name = f"photo_{int(time.time())}.jpg"
 
-    name, ext = os.path.splitext(safe_name)
-    if not ext or ext.lower() not in ALLOWED_IMAGE_EXTENSIONS:
-        ext = ".jpg"
-        safe_name = f"{name}{ext}"
+        name, ext = os.path.splitext(safe_name)
+        if not ext or ext.lower() not in ALLOWED_IMAGE_EXTENSIONS:
+            ext = ".jpg"
+            safe_name = f"{name}{ext}"
 
-    save_path = _safe_file_path(safe_name)
-    if save_path and os.path.exists(save_path):
-        safe_name = f"{name}_{int(time.time())}{ext}"
         save_path = _safe_file_path(safe_name)
+        if save_path and os.path.exists(save_path):
+            safe_name = f"{name}_{int(time.time())}{ext}"
+            save_path = _safe_file_path(safe_name)
 
-    if save_path:
-        file.save(save_path)
-        session["just_uploaded"] = [safe_name]
-        session["active_upload_file"] = safe_name
+        if save_path:
+            file.save(save_path)
+            session["just_uploaded"] = [safe_name]
+            session["active_upload_file"] = safe_name
+            saved_name = safe_name
+
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return jsonify({
+            "ok": bool(saved_name),
+            "filename": saved_name,
+            "source_text": get_listening_source_text(get_uploaded_files()),
+        })
+
+    if return_to == "listening":
+        return redirect(url_for("listening_test_page"))
     return redirect(url_for("upload_book"))
+@app.route("/api/listening-upload", methods=["POST"])
+def api_listening_upload():
+    file = request.files.get("book_file") or request.files.get("photo_file")
+    if not file or not file.filename:
+        return jsonify({"ok": False, "error": "No file selected"}), 400
+
+    safe_name = secure_filename(file.filename) or f"listen_{int(time.time())}"
+    save_path = _safe_file_path(safe_name)
+    if not save_path:
+        return jsonify({"ok": False, "error": "Invalid filename"}), 400
+
+    file.save(save_path)
+    session["listening_upload_file"] = safe_name
+    return jsonify({
+        "ok": True,
+        "filename": safe_name,
+        "source_text": get_listening_source_text(get_uploaded_files()),
+    })
 
 
 @app.route("/listening-test")
