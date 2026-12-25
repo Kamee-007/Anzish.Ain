@@ -742,6 +742,104 @@
         .back-main-btn:hover {
             background: #ffd54f;
         }
+        /* ================= ANIMATED AI CHARACTER (SPEAK IN ENGLISH) ================= */
+.ai-char-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 12px auto 16px auto;
+    padding: 16px;
+    border-radius: 18px;
+    background: radial-gradient(circle at center, rgba(132, 255, 255, 0.18) 0%, rgba(13, 27, 62, 0.6) 75%);
+    border: 2px solid #84ffff;
+    max-width: 360px;
+    transition: box-shadow 0.3s ease;
+}
+.ai-char-stage.is-speaking {
+    box-shadow: 0 0 28px rgba(0, 230, 118, 0.65);
+    border-color: #00e676;
+}
+.ai-char-rig {
+    position: relative;
+    width: 200px;
+    height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-origin: bottom center;
+}
+.ai-char-rig.is-listening {
+    animation: aiHeadListen 1.4s ease-in-out infinite;
+}
+.ai-char-rig.is-speaking {
+    animation: aiBodySpeak 0.65s ease-in-out infinite alternate;
+}
+@keyframes aiHeadListen {
+    0%, 100% { transform: rotate(0deg) translateY(0); }
+    50% { transform: rotate(3deg) translateY(-3px); }
+}
+@keyframes aiBodySpeak {
+    0% { transform: translateY(0) scale(1); }
+    100% { transform: translateY(-4px) scale(1.02); }
+}
+.ai-char-rig.is-speaking .ai-arm-left {
+    animation: aiArmWaveLeft 0.55s ease-in-out infinite alternate;
+    transform-origin: 65px 150px;
+}
+.ai-char-rig.is-speaking .ai-arm-right {
+    animation: aiArmWaveRight 0.55s ease-in-out infinite alternate;
+    transform-origin: 135px 150px;
+}
+@keyframes aiArmWaveLeft {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(-14deg); }
+}
+@keyframes aiArmWaveRight {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(14deg); }
+}
+.ai-char-rig.is-speaking .ai-svg-mouth {
+    animation: aiSvgLipSync 0.24s ease-in-out infinite alternate;
+    transform-origin: 100px 104px;
+}
+@keyframes aiSvgLipSync {
+    0% { transform: scaleY(0.35); }
+    100% { transform: scaleY(1.45); }
+}
+.ai-custom-photo-head {
+    position: relative;
+    width: 165px;
+    height: 165px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 4px solid #ffe082;
+    box-shadow: 0 0 18px rgba(255, 224, 130, 0.5);
+}
+.ai-custom-photo-head img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.ai-photo-mouth-overlay {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 28px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ad1457;
+    border: 2px solid #ff80ab;
+    opacity: 0.75;
+}
+.ai-char-rig.is-speaking .ai-photo-mouth-overlay {
+    animation: aiPhotoLipSync 0.22s ease-in-out infinite alternate;
+}
+@keyframes aiPhotoLipSync {
+    0% { height: 6px; width: 26px; }
+    100% { height: 18px; width: 32px; }
+}
 
         /* Speak in English with AI Box */
         .speak-ai-card {
@@ -2500,45 +2598,7 @@ body.is-zodiac-page [lang="ur"] {
         <!-- Dynamic Client-Side View Container -->
         <div id="clientDynamicSubpage" class="center-subpage-shell" style="display:none;"></div>
 
-        <!-- Converter Subpage (6 Headings Row-Wise + Back to Main Page Button) -->
-        <div id="converterSubpage" class="center-subpage-shell" style="display: none; padding: 15px;">
-            <h2 class="table-top-center-heading" style="color: #fff59d;">Image / Text Converter</h2>
-
-            <!-- 6 Headings Grid (Row-wise: 3 per row on desktop, 2 on tablet, 1 on mobile) -->
-            <div class="converter-grid" style="display: grid; grid-template-columns: repeat(3, minmax(220px, 1fr)); gap: 16px; width: 100%; max-width: 960px; margin: 14px auto;">
-                <div class="conv-box" onclick="selectConverterTool('image-to-pdf')">
-                    <h3>🖼️ Image to PDF</h3>
-                    <p>JPG, PNG ko PDF banayein</p>
-                </div>
-                <div class="conv-box" onclick="selectConverterTool('word-to-pdf')">
-                    <h3>📝 Word to PDF</h3>
-                    <p>DOCX file ko PDF mein badlein</p>
-                </div>
-                <div class="conv-box" onclick="selectConverterTool('excel-to-pdf')">
-                    <h3>📊 Excel to PDF</h3>
-                    <p>XLSX sheet ko PDF banayein</p>
-                </div>
-                <div class="conv-box" onclick="selectConverterTool('pdf-to-image')">
-                    <h3>🖼️ PDF to Image</h3>
-                    <p>PDF pages ko JPG/PNG banayein</p>
-                </div>
-                <div class="conv-box" onclick="selectConverterTool('pdf-to-word')">
-                    <h3>📄 PDF to Word</h3>
-                    <p>PDF ko editable Word file banayein</p>
-                </div>
-                <div class="conv-box" onclick="selectConverterTool('pdf-to-excel')">
-                    <h3>📈 PDF to Excel</h3>
-                    <p>PDF tables ko Excel sheet banayein</p>
-                </div>
-            </div>
-
-            <div style="text-align: center;">
-                <button type="button" onclick="closeConverterPage()" class="back-main-btn">
-                    ← Back to Main Page
-                </button>
-            </div>
-        </div>
-
+        
        <!-- Centered Server Sub-Pages -->
         {% if active_module %}
         <div class="center-subpage-shell" id="serverSubpageShell">
@@ -2872,30 +2932,36 @@ body.is-zodiac-page [lang="ur"] {
 
             <!-- Speak in English with AI Page -->
             {% if active_module == 'speak-ai' %}
-            <div class="speak-ai-card">
-                <h2 style="margin:0 0 8px 0; font-size:28px; color:#fff59d;">🎤 SPEAK IN ENGLISH WITH AI</h2>
-                <p style="margin:0 0 12px 0; font-size:16px; color:#e0f7fa;">
-                    <strong>Mic</strong> button par click karein, English mein apni baat bolein, aur phir <strong>Stop</strong> dabayein — AI aapke jumle ki islah (grammar check) aur natural jawab voice mein dega!
-                </p>
+            <div class="panel" style="max-width:680px; text-align:center;">
+                <div id="aiCharacterStage" class="ai-char-stage">
+                    <div id="aiCharacterRig" class="ai-char-rig">
+                        <div id="aiCustomPhotoHead" class="ai-custom-photo-head" style="display:none;">
+                            <img id="aiCharacterCustomImg" src="" alt="AI Tutor Character">
+                            <div class="ai-photo-mouth-overlay"></div>
+                        </div>
 
-                <div class="mic-controls-row">
-                    <button type="button" id="aiVoiceMicBtn" class="mic-big-btn" onclick="startSpeakWithAi()">🎤 Mic</button>
-                    <button type="button" id="aiVoiceStopBtn" class="stop-big-btn" onclick="stopSpeakWithAi()">⏹ Stop</button>
+                        <svg id="aiDefaultGirlHead" width="200" height="220" viewBox="0 0 200 220">
+                            <path d="M 48 85 C 38 145 45 185 65 192 L 135 192 C 155 185 162 145 152 85 Z" fill="#3e2723"/>
+                            <path d="M 52 195 C 52 155 148 155 148 195 Z" fill="#00838f" stroke="#84ffff" stroke-width="2.5"/>
+                            <path class="ai-arm-left" d="M 62 162 Q 36 178 44 198" fill="none" stroke="#ffccbc" stroke-width="11" stroke-linecap="round"/>
+                            <path class="ai-arm-right" d="M 138 162 Q 164 178 156 198" fill="none" stroke="#ffccbc" stroke-width="11" stroke-linecap="round"/>
+                            <rect x="88" y="126" width="24" height="26" rx="8" fill="#ffccbc"/>
+                            <ellipse cx="100" cy="84" rx="42" ry="48" fill="#ffe0b2" stroke="#ffb74d" stroke-width="2"/>
+                            <path d="M 58 76 C 62 32 138 32 142 76 C 128 54 108 58 100 66 C 92 58 72 54 58 76 Z" fill="#4e342e"/>
+                            <circle cx="84" cy="80" r="5.5" fill="#1a237e"/>
+                            <circle cx="116" cy="80" r="5.5" fill="#1a237e"/>
+                            <circle cx="86" cy="78" r="1.8" fill="#ffffff"/>
+                            <circle cx="118" cy="78" r="1.8" fill="#ffffff"/>
+                            <ellipse class="ai-svg-mouth" cx="100" cy="104" rx="11" ry="4.5" fill="#c2185b"/>
+                        </svg>
+                    </div>
                 </div>
 
-                <div id="aiVoiceStatus" style="font-size:16px; font-weight:800; color:#ccff90; min-height:24px;">
-                    Ready — Mic press kar ke English mein bolna shuru karein.
+                <div class="form-row" style="justify-content:center;">
+                    <button type="button" id="aiVoiceMicBtn" class="action-btn" onclick="startSpeakWithAi()">🎤 Mic</button>
+                    <button type="button" id="aiVoiceStopBtn" class="action-btn btn-secondary" onclick="stopSpeakWithAi()">⏹ Stop</button>
                 </div>
-
-                <div class="voice-chat-box">
-                    <strong style="color:#84ffff;">You Said:</strong>
-                    <div id="userSpokenText" style="margin-top:4px; color:#ffffff;">...</div>
-                </div>
-
-                <div class="voice-chat-box" style="border-color:#ffe082;">
-                    <strong style="color:#ffe082;">AI Tutor Reply &amp; Grammar Tip:</strong>
-                    <div id="aiSpokenReplyText" style="margin-top:4px; color:#ccff90;">...</div>
-                </div>
+                <div id="aiVoiceStatus" style="margin-top:12px; font-size:16px; font-weight:800; color:#fff59d;">Click Mic and speak in English!</div>
             </div>
             {% endif %}
 
@@ -3724,6 +3790,7 @@ body.is-zodiac-page [lang="ur"] {
             </div>
            </div>
 {% endif %}
+</div>
     <script>
         function addCommas(val) {
             if (val === null || val === undefined) return '';
@@ -3930,36 +3997,7 @@ body.is-zodiac-page [lang="ur"] {
                 titles[subject] || subject.toUpperCase()
             );
         }
-        function openConverterPage() {
-            const mainDash = document.getElementById("mainFiveColDashboard");
-            const srv = document.getElementById("serverSubpageShell");
-            const dyn = document.getElementById("clientDynamicSubpage");
-            const subpage = document.getElementById("converterSubpage");
-
-            if (mainDash) mainDash.style.display = "none";
-            if (srv) srv.style.display = "none";
-            if (dyn) dyn.style.display = "none";
-            if (subpage) subpage.style.display = "flex";
-
-            syncMobileSubpageHeader("IMAGE / TEXT CONVERTER", true);
-            window.scrollTo({ top: 0, behavior: "smooth" });
-            return false;
-        }
-
-        function closeConverterPage() {
-    const mainDash = document.getElementById("mainFiveColDashboard");
-    if (!mainDash) {
-        window.location.href = "/";
-        return false;
-    }
-    const subpage = document.getElementById("converterSubpage");
-    if (subpage) subpage.style.display = "none";
-    mainDash.style.display = "";
-
-    syncMobileSubpageHeader("DASHBOARD", false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    return false;
-}
+        
 function selectConverterTool(toolSlug) {
             const toolMeta = {
                 "image-to-pdf": { title: "Image to PDF", accept: "image/*", desc: "JPG ya PNG image select karein — PDF ban kar download ho jayegi." },
@@ -4645,137 +4683,162 @@ function selectConverterTool(toolSlug) {
         /* =========================================================================
            3. SPEAK IN ENGLISH WITH AI (ENHANCED VOICE + GRAMMAR COACH)
            ========================================================================= */
-        let aiVoiceRecognizer = null;
+        let aiSpeakRecognition = null;
         let aiSpokenTranscript = "";
 
-        function startSpeakWithAi() {
-            const statusEl = document.getElementById("aiVoiceStatus");
-            const userEl = document.getElementById("userSpokenText");
-            const replyEl = document.getElementById("aiSpokenReplyText");
-            const micBtn = document.getElementById("aiVoiceMicBtn");
-
-            if ("speechSynthesis" in window) {
-                window.speechSynthesis.cancel();
-            }
-
-            aiSpokenTranscript = "";
-            if (userEl) userEl.textContent = "Listening...";
-            if (replyEl) replyEl.textContent = "...";
-            if (micBtn) micBtn.classList.add("is-recording");
-
-            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            if (!SpeechRecognition) {
-                if (statusEl) statusEl.textContent = "Is browser mein voice recognition support nahi hai (Chrome istemal karein).";
-                return;
-            }
-
-            try {
-                aiVoiceRecognizer = new SpeechRecognition();
-                aiVoiceRecognizer.continuous = true;
-                aiVoiceRecognizer.interimResults = true;
-                aiVoiceRecognizer.lang = "en-US";
-
-                aiVoiceRecognizer.onstart = function () {
-                    if (statusEl) statusEl.textContent = "🔴 Recording... English mein bolein, phir Stop dabayein.";
-                };
-
-                aiVoiceRecognizer.onresult = function (event) {
-                    let text = "";
-                    for (let i = 0; i < event.results.length; i++) {
-                        text += event.results[i][0].transcript + " ";
-                    }
-                    aiSpokenTranscript = text.trim();
-                    if (userEl) userEl.textContent = aiSpokenTranscript || "Listening...";
-                };
-
-                aiVoiceRecognizer.onerror = function (event) {
-                    if (statusEl) statusEl.textContent = "Mic error: " + (event.error || "Please allow microphone access.");
-                };
-
-                aiVoiceRecognizer.start();
-            } catch (e) {
-                if (statusEl) statusEl.textContent = "Mic start nahi ho saka. Permission check karein.";
+        function setAiCharacterState(state) {
+            const rig = document.getElementById("aiCharacterRig");
+            const stage = document.getElementById("aiCharacterStage");
+            if (!rig) return;
+            rig.classList.remove("is-listening", "is-speaking");
+            if (stage) stage.classList.remove("is-speaking");
+            if (state === "listening") {
+                rig.classList.add("is-listening");
+            } else if (state === "speaking") {
+                rig.classList.add("is-speaking");
+                if (stage) stage.classList.add("is-speaking");
             }
         }
 
-        function buildSmartEnglishCoachFallback(spoken) {
-            if (!spoken) {
-                return "I did not hear anything. Please press Mic, speak a sentence in English, and then press Stop.";
-            }
-            const clean = spoken.charAt(0).toUpperCase() + spoken.slice(1);
-            const punctuated = /[.!?]$/.test(clean) ? clean : clean + ".";
-            const low = spoken.toLowerCase();
+        function applyAiCharacterImage(dataUrl) {
+            const customHead = document.getElementById("aiCustomPhotoHead");
+            const defaultHead = document.getElementById("aiDefaultGirlHead");
+            const imgEl = document.getElementById("aiCharacterCustomImg");
+            const resetBtn = document.getElementById("resetAiCharBtn");
+            if (!customHead || !defaultHead || !imgEl) return;
 
-            if (low.includes("name")) {
-                return `Nice to meet you! Your sentence: "${punctuated}" — That sounds clear and polite. Tell me, what is your favorite subject at school?`;
+            if (dataUrl) {
+                imgEl.src = dataUrl;
+                customHead.style.display = "block";
+                defaultHead.style.display = "none";
+                if (resetBtn) resetBtn.style.display = "inline-block";
+            } else {
+                imgEl.src = "";
+                customHead.style.display = "none";
+                defaultHead.style.display = "block";
+                if (resetBtn) resetBtn.style.display = "none";
             }
-            if (low.includes("hello") || low.includes("hi") || low.includes("assalam")) {
-                return `Hello! It is wonderful talking with you. You said: "${punctuated}" — How was your day today?`;
+        }
+
+        function handleAiCharacterImageUpload(inputEl) {
+            if (!inputEl || !inputEl.files || !inputEl.files[0]) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const result = e.target && e.target.result ? String(e.target.result) : "";
+                if (!result) return;
+                applyAiCharacterImage(result);
+                try { localStorage.setItem("anzish_speak_ai_char_img", result); } catch (err) {}
+            };
+            reader.readAsDataURL(inputEl.files[0]);
+        }
+
+        function resetAiCharacterImage() {
+            try { localStorage.removeItem("anzish_speak_ai_char_img"); } catch (err) {}
+            const fileInput = document.getElementById("aiCharacterUploadInput");
+            if (fileInput) fileInput.value = "";
+            applyAiCharacterImage("");
+        }
+
+        function hydrateSavedAiCharacterImage() {
+            try {
+                const saved = localStorage.getItem("anzish_speak_ai_char_img");
+                if (saved) applyAiCharacterImage(saved);
+            } catch (err) {}
+        }
+
+        function startSpeakWithAi() {
+            const statusEl = document.getElementById("aiVoiceStatus");
+            const micBtn = document.getElementById("aiVoiceMicBtn");
+            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRec) {
+                if (statusEl) statusEl.textContent = "Speech recognition is not supported in this browser. Please use Google Chrome or Edge.";
+                return;
             }
-            if (low.includes("how are you")) {
-                return `I am doing great, thank you for asking! Your pronunciation is very clear. What would you like to talk about today?`;
-            }
-            return `Well done! Correct sentence form: "${punctuated}" — Keep practicing! Can you tell me one more sentence about your favorite hobby?`;
+            if (window.speechSynthesis) window.speechSynthesis.cancel();
+            setAiCharacterState("listening");
+
+            aiSpokenTranscript = "";
+            if (statusEl) statusEl.textContent = "🎙️ Listening... Speak in English now, then click Stop.";
+            if (micBtn) micBtn.classList.add("is-recording");
+
+            aiSpeakRecognition = new SpeechRec();
+            aiSpeakRecognition.lang = "en-US";
+            aiSpeakRecognition.continuous = true;
+            aiSpeakRecognition.interimResults = true;
+
+            aiSpeakRecognition.onresult = function (event) {
+                let finalStr = "", interimStr = "";
+                for (let i = 0; i < event.results.length; i++) {
+                    if (event.results[i].isFinal) finalStr += event.results[i][0].transcript + " ";
+                    else interimStr += event.results[i][0].transcript;
+                }
+                aiSpokenTranscript = (finalStr + interimStr).trim();
+            };
+
+            aiSpeakRecognition.onerror = function (ev) {
+                setAiCharacterState("idle");
+                if (statusEl) statusEl.textContent = "Mic notice: " + ev.error + ". Click Mic to try again.";
+                if (micBtn) micBtn.classList.remove("is-recording");
+            };
+
+            aiSpeakRecognition.start();
         }
 
         async function stopSpeakWithAi() {
             const statusEl = document.getElementById("aiVoiceStatus");
-            const userEl = document.getElementById("userSpokenText");
-            const replyEl = document.getElementById("aiSpokenReplyText");
             const micBtn = document.getElementById("aiVoiceMicBtn");
-
             if (micBtn) micBtn.classList.remove("is-recording");
-            if (aiVoiceRecognizer) {
-                try { aiVoiceRecognizer.stop(); } catch (e) {}
-                aiVoiceRecognizer = null;
+            setAiCharacterState("idle");
+
+            if (aiSpeakRecognition) {
+                try { aiSpeakRecognition.stop(); } catch (e) {}
             }
 
-            const finalSpoken = aiSpokenTranscript.trim();
-            if (userEl) {
-                userEl.textContent = finalSpoken || "(No speech detected)";
-            }
-            if (statusEl) {
-                statusEl.textContent = "AI jawab tayyar kar raha hai...";
+            const spoken = (aiSpokenTranscript || "").trim();
+            if (!spoken) {
+                if (statusEl) statusEl.textContent = "Koi awaz record nahi hui. Mic button daba kar English mein bolein.";
+                return;
             }
 
-            let aiAnswer = "";
-            if (finalSpoken) {
-                try {
-                    const bodyData = new URLSearchParams();
-                    bodyData.append("spoken_text", finalSpoken);
-                    bodyData.append("mode", "english_conversation");
-                    const res = await fetch("/api/speak-ai", {
-                        method: "POST",
-                        cache: "no-store",
-                        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-                        body: bodyData.toString()
-                    });
-                    if (res.ok) {
-                        const data = await res.json();
-                        aiAnswer = data.reply || "";
-                    }
-                } catch (e) {}
-            }
+            if (statusEl) statusEl.textContent = "⏳ AI Tutor is thinking...";
 
-            if (!aiAnswer) {
-                aiAnswer = buildSmartEnglishCoachFallback(finalSpoken);
-            }
+            try {
+                const res = await fetch("/api/speak-english", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ text: spoken })
+                });
+                const data = await res.json();
+                const reply = data.reply || "Good job! Keep practicing English every day.";
 
-            if (replyEl) replyEl.textContent = aiAnswer;
-            if (statusEl) statusEl.textContent = "🔊 AI jawab bol raha hai...";
+                if ("speechSynthesis" in window) {
+                    window.speechSynthesis.cancel();
+                    const utter = new SpeechSynthesisUtterance(reply);
+                    utter.lang = "en-US";
+                    utter.rate = 0.96;
+                    utter.pitch = 1.1;
 
-            if ("speechSynthesis" in window) {
-                window.speechSynthesis.cancel();
-                const utter = new SpeechSynthesisUtterance(aiAnswer);
-                utter.lang = "en-US";
-                utter.rate = 0.98;
-                utter.pitch = 1.05;
-                utter.onend = function () {
-                    if (statusEl) statusEl.textContent = "✅ Mukammal! Dobara baat karne ke liye Mic dabayein.";
-                };
-                window.speechSynthesis.speak(utter);
-            } else {
-                if (statusEl) statusEl.textContent = "✅ Mukammal!";
+                    const voices = window.speechSynthesis.getVoices();
+                    const femaleVoice = voices.find(v => /female|zira|aria|jenny|samantha|google us english/i.test(v.name));
+                    if (femaleVoice) utter.voice = femaleVoice;
+
+                    utter.onstart = function () {
+                        setAiCharacterState("speaking");
+                        if (statusEl) statusEl.textContent = "🗣️ AI Tutor is speaking...";
+                    };
+                    utter.onend = function () {
+                        setAiCharacterState("idle");
+                        if (statusEl) statusEl.textContent = "✅ Done! Press Mic to speak again.";
+                    };
+                    utter.onerror = function () {
+                        setAiCharacterState("idle");
+                        if (statusEl) statusEl.textContent = "✅ Done! Press Mic to speak again.";
+                    };
+                    window.speechSynthesis.speak(utter);
+                }
+            } catch (err) {
+                setAiCharacterState("idle");
+                if (statusEl) statusEl.textContent = "Server error while getting AI voice reply.";
             }
         }
 
