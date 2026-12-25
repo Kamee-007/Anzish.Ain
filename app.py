@@ -2884,6 +2884,9 @@ def render_dashboard(
         ai_reply=ai_reply,
         quota_status=get_quota_status(),
     )
+@app.route("/special-features")
+def special_features_page():
+    return render_dashboard(active_module="special-features")
 
 
 @app.route("/health")
@@ -3328,8 +3331,15 @@ def api_mind_game_new():
         match = re.search(r"\{.*\}", raw or "", re.DOTALL)
         if match:
             parsed = json.loads(match.group(0))
-            if parsed.get("name") and parsed.get("category") and isinstance(parsed.get("hints"), list):
-                item = parsed
+            raw_hints = parsed.get("hints")
+            if parsed.get("name") and parsed.get("category") and isinstance(raw_hints, list):
+                clean_hints = [str(h).strip() for h in raw_hints if str(h).strip()][:5]
+                if clean_hints:
+                    item = {
+                        "name": str(parsed["name"]).strip(),
+                        "category": str(parsed["category"]).strip(),
+                        "hints": clean_hints,
+                    }
     except Exception:
         pass
 
@@ -3355,6 +3365,7 @@ def api_mind_game_ask():
     if not secret_name or not question:
         return jsonify({"answer": "Please ask a question first."})
 
+   # Pehle AI se short hint jawab try karein
     answer_text = ""
     try:
         prompt = (
@@ -3363,8 +3374,15 @@ def api_mind_game_ask():
             "Reply with a VERY BRIEF helpful hint (maximum 6 to 10 words, e.g. 'Yes, it is in Asia.' or 'No, he was a poet.'). "
             f"STRICT RULE: NEVER reveal or write '{secret_name}' or any part of its name in your answer."
         )
-        reply, _ = _call_gemini_text(prompt)
-        reply = (reply or "").strip()
+        reply = ""
+        if "_call_gemini_text" in globals():
+            res = _call_gemini_text(prompt)
+            reply = (res[0] if isinstance(res, tuple) else res) or ""
+        elif "generate_ai_teacher_reply" in globals():
+            reply = generate_ai_teacher_reply(prompt, get_uploaded_files()) or ""
+
+        reply = reply.strip()
+        # Safety check: agar AI ne galti se exact naam likh diya to mask kar dein
         for part in re.split(r"[\s\-]+", secret_name):
             if len(part) >= 3:
                 reply = re.sub(re.escape(part), "****", reply, flags=re.IGNORECASE)
@@ -3373,120 +3391,16 @@ def api_mind_game_ask():
     except Exception:
         pass
 
-    if not answer_text:
-        if hints_list:
-            answer_text = random.choice(hints_list)
-        else:
-            answer_text = f"It is a famous {category}."
-
-    return jsonify({"answer": answer_text})
-    secret_name = (request.form.get("secret_name") or "").strip()
-    category = (request.form.get("category") or "").strip()
-    question = (request.form.get("question") or "").strip()
-    hints_raw = (request.form.get("hints") or "[]").strip()
-
-    try:
-        hints_list = json.loads(hints_raw)
-    except Exception:
-        hints_list = []
-
-    if not secret_name or not question:
-        return jsonify({"answer": "Please ask a question first."})
-
-    answer_text = ""
-    try:
-        if "generate_ai_teacher_reply" in globals():
-            prompt = (
-                f"We are playing a 20-questions guessing game. The secret {category} is '{secret_name}'. "
-                f"The player asked: '{question}'. "
-                f"Reply with a VERY BRIEF helpful hint (maximum 6 to 10 words, e.g. 'Yes, it is in Asia.' or 'No, he was a poet.'). "
-                f"STRICT RULE: NEVER reveal or write '{secret_name}' or any part of its name in your answer."
-            )
-            reply = (generate_ai_teacher_reply(prompt) or "").strip()
-            for part in re.split(r"[\s\-]+", secret_name):
-                if len(part) >= 3:
-                    reply = re.sub(re.escape(part), "****", reply, flags=re.IGNORECASE)
-            if reply:
-                answer_text = reply
-    except Exception:
-        pass
-
-    if not answer_text:
-        if hints_list:
-            import random
-            answer_text = random.choice(hints_list)
-        else:
-            answer_text = f"It is a famous {category}."
-
-    return jsonify({"answer": answer_text})
-def api_mind_game_ask():
-    secret_name = (request.form.get("secret_name") or "").strip()
-    category = (request.form.get("category") or "").strip()
-    question = (request.form.get("question") or "").strip()
-    hints_raw = (request.form.get("hints") or "[]").strip()
-
-    try:
-        hints_list = json.loads(hints_raw)
-    except Exception:
-        hints_list = []
-
-    if not secret_name or not question:
-        return jsonify({"answer": "Please ask a question first."})
-
-    # Pehle AI se short hint jawab try karein
-    answer_text = ""
-    try:
-        if "generate_ai_teacher_reply" in globals():
-            prompt = (
-                f"We are playing a 20-questions guessing game. The secret {category} is '{secret_name}'. "
-                f"The player asked: '{question}'. "
-                f"Reply with a VERY BRIEF helpful hint (maximum 6 to 10 words, e.g. 'Yes, it is in Asia.' or 'No, he was a poet.'). "
-                f"STRICT RULE: NEVER reveal or write '{secret_name}' or any part of its name in your answer."
-            )
-            reply = (generate_ai_teacher_reply(prompt) or "").strip()
-            # Safety check: agar AI ne galti se exact naam likh diya to mask kar dein
-            for part in re.split(r"[\s\-]+", secret_name):
-                if len(part) >= 3:
-                    reply = re.sub(re.escape(part), "****", reply, flags=re.IGNORECASE)
-            if reply:
-                answer_text = reply
-    except Exception:
-        pass
-
     # Fallback agar AI offline/busy ho
     if not answer_text:
         if hints_list:
-            import random
             answer_text = random.choice(hints_list)
         else:
             answer_text = f"It is a famous {category}."
 
     return jsonify({"answer": answer_text})
 
-    # Agar quota stop ho to frontend apne local fallback words use karega
-    quota = get_quota_status()
-    if quota.get("stopped"):
-        return jsonify({"stopped": True, "quota": quota}), 200
 
-    prompt = (
-        "Generate ONE English vocabulary word for a Grade 5 student "
-        + ("(4 to 6 letters, simple everyday word)" if mode == "easy" else "(8 to 14 letters, academic/science/GK word)")
-        + " and a short 1-line clue without using the word itself. "
-        + 'Reply ONLY as JSON: {"word":"EXAMPLE","hint":"short clue"}'
-    )
-    try:
-        raw = _call_gemini_text(prompt) or ""
-        cleaned = raw.strip().replace("```json", "").replace("```", "").strip()
-        import json, re
-        data = json.loads(cleaned)
-        word = re.sub(r"[^A-Za-z]", "", str(data.get("word", ""))).upper()
-        hint = str(data.get("hint", "")).strip()
-        if word and hint:
-            return jsonify({"word": word, "hint": hint, "source": "ai"})
-    except Exception:
-        pass
-
-    return jsonify({"source": "fallback"}), 200
 @app.route("/api/words-meanings", methods=["POST"])
 def api_words_meanings():
     if get_quota_status()["stopped"]:
@@ -3578,9 +3492,6 @@ def word_guess_game_page():
 @app.route("/games")
 def games_hub_page():
     return render_dashboard(active_module="games-hub")
-@app.route("/games")
-def games_page():
-    return render_template("index.html", active_module="games")
 @app.route("/api/word-guess-batch", methods=["POST"])
 def api_word_guess_batch():
     if get_quota_status()["stopped"]:
