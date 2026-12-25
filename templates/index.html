@@ -9,9 +9,50 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         * {
-            font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
-            box-sizing: border-box;
-        }
+    font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
+    box-sizing: border-box;
+}
+
+.mobile-subpage-topbar {
+    display: none;
+}
+
+@media (max-width: 900px) {
+    body.is-subpage .header,
+    html.is-subpage .header {
+        display: none !important;
+    }
+
+    body.is-subpage .mobile-subpage-topbar,
+    html.is-subpage .mobile-subpage-topbar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        margin-bottom: 12px;
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .mobile-subpage-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #1f2937;
+        margin: 0;
+        flex: 1;
+    }
+
+    .mobile-subpage-back {
+        border: none;
+        background: #2563eb;
+        color: #fff;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 13px;
+        cursor: pointer;
+    }
+}
         html {
             scroll-behavior: smooth;
             font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
@@ -2961,6 +3002,16 @@ body.is-zodiac-page [lang="ur"] {
                     <button type="button" id="aiVoiceMicBtn" class="action-btn" onclick="startSpeakWithAi()">🎤 Mic</button>
                     <button type="button" id="aiVoiceStopBtn" class="action-btn btn-secondary" onclick="stopSpeakWithAi()">⏹ Stop</button>
                 </div>
+                <div id="speakAiResultBox" style="margin-top:14px; padding:14px; border-radius:12px; background:#f8fafc; border:1px solid #cbd5e1; display:none;">
+    <div style="margin-bottom:8px;">
+        <strong>You Said:</strong>
+        <div id="speakAiUserText" style="margin-top:4px; color:#0f172a;">—</div>
+    </div>
+    <div>
+        <strong>AI Tutor Reply:</strong>
+        <div id="speakAiReplyText" style="margin-top:4px; color:#1d4ed8; white-space:pre-wrap;">—</div>
+    </div>
+</div>
                 <div id="aiVoiceStatus" style="margin-top:12px; font-size:16px; font-weight:800; color:#fff59d;">Click Mic and speak in English!</div>
             </div>
             {% endif %}
@@ -3835,6 +3886,23 @@ body.is-zodiac-page [lang="ur"] {
             showDynamicShell(html, "SPECIAL FEATURES");
             return false;
         }
+        function syncMobileSubpageHeader(titleText, isSubpage) {
+    const active = Boolean(isSubpage);
+    document.body.classList.toggle("is-subpage", active);
+    document.documentElement.classList.toggle("is-subpage", active);
+
+    const titleEl = document.getElementById("mobileSubpageTitle");
+    if (titleEl && titleText) {
+        titleEl.textContent = titleText;
+    }
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    const path = window.location.pathname || "/";
+    const isSub = path !== "/" && path !== "";
+    const heading = document.querySelector("h1, h2")?.textContent?.trim() || "AI Listening Teacher";
+    syncMobileSubpageHeader(heading, isSub);
+});
 
         function openImageTextConverterMenu(event) {
             if (event) event.preventDefault();
@@ -4785,62 +4853,48 @@ function selectConverterTool(toolSlug) {
         }
 
         async function stopSpeakWithAi() {
-            const statusEl = document.getElementById("aiVoiceStatus");
-            const micBtn = document.getElementById("aiVoiceMicBtn");
-            if (micBtn) micBtn.classList.remove("is-recording");
-            setAiCharacterState("idle");
+    const box = document.getElementById("speakAiResultBox");
+    const userEl = document.getElementById("speakAiUserText");
+    const replyEl = document.getElementById("speakAiReplyText");
 
-            if (aiSpeakRecognition) {
-                try { aiSpeakRecognition.stop(); } catch (e) {}
-            }
-
-            const spoken = (aiSpokenTranscript || "").trim();
-            if (!spoken) {
-                if (statusEl) statusEl.textContent = "Koi awaz record nahi hui. Mic button daba kar English mein bolein.";
-                return;
-            }
-
-            if (statusEl) statusEl.textContent = "⏳ AI Tutor is thinking...";
-
-            try {
-                const res = await fetch("/api/speak-english", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ text: spoken })
-                });
-                const data = await res.json();
-                const reply = data.reply || "Good job! Keep practicing English every day.";
-
-                if ("speechSynthesis" in window) {
-                    window.speechSynthesis.cancel();
-                    const utter = new SpeechSynthesisUtterance(reply);
-                    utter.lang = "en-US";
-                    utter.rate = 0.96;
-                    utter.pitch = 1.1;
-
-                    const voices = window.speechSynthesis.getVoices();
-                    const femaleVoice = voices.find(v => /female|zira|aria|jenny|samantha|google us english/i.test(v.name));
-                    if (femaleVoice) utter.voice = femaleVoice;
-
-                    utter.onstart = function () {
-                        setAiCharacterState("speaking");
-                        if (statusEl) statusEl.textContent = "🗣️ AI Tutor is speaking...";
-                    };
-                    utter.onend = function () {
-                        setAiCharacterState("idle");
-                        if (statusEl) statusEl.textContent = "✅ Done! Press Mic to speak again.";
-                    };
-                    utter.onerror = function () {
-                        setAiCharacterState("idle");
-                        if (statusEl) statusEl.textContent = "✅ Done! Press Mic to speak again.";
-                    };
-                    window.speechSynthesis.speak(utter);
-                }
-            } catch (err) {
-                setAiCharacterState("idle");
-                if (statusEl) statusEl.textContent = "Server error while getting AI voice reply.";
-            }
+    try {
+        if (window.speakAiRecognition) {
+            window.speakAiRecognition.stop();
         }
+    } catch (e) {}
+
+    const spokenText = (window.lastSpokenEnglishText || "").trim();
+    if (box) box.style.display = "block";
+    if (userEl) userEl.textContent = spokenText || "(No voice detected — type or try again)";
+    if (replyEl) replyEl.textContent = "Thinking...";
+
+    let aiReply = "Good effort! Try saying a full sentence in English.";
+
+    try {
+        const res = await fetch("/api/speak-english", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: spokenText })
+        });
+        if (res.ok) {
+            const data = await res.json();
+            aiReply = data.reply || data.answer || aiReply;
+        } else {
+            aiReply = `Server returned ${res.status}. Please check /api/speak-english in app.py.`;
+        }
+    } catch (err) {
+        aiReply = "Network error while contacting AI tutor.";
+    }
+
+    if (replyEl) replyEl.textContent = aiReply;
+
+    if ("speechSynthesis" in window && aiReply) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(aiReply);
+        utter.lang = "en-US";
+        window.speechSynthesis.speak(utter);
+    }
+}
 
         /* =========================================================================
            4. GEOMETRY & MATH SOLVERS
