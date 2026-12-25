@@ -2044,70 +2044,123 @@ def build_listening_mistake_feedback(
     return base_msg
 
 
+def _format_study_qa_block(num, question, answer_en, answer_ur):
+    return (
+        f"Question {num}: {question}\n"
+        f"Answer:\n"
+        f"English: {answer_en}\n"
+        f"Urdu: {answer_ur}"
+    )
+
+
 def generate_study_material_text(
     mode, quantity, topic, source_label, uploaded_files
 ):
     try:
-        qty = max(1, min(20, int(quantity)))
+        qty = max(1, min(15, int(quantity)))
     except Exception:
-        qty = 5
-    clean_topic = (
-        (topic or "").strip() or (source_label or "").strip() or "General Study"
-    )
+        qty = 4
+
+    raw_mode = (mode or "short").strip().lower()
+    mode_map = {
+        "short": "short",
+        "short_q": "short",
+        "short_qa": "short",
+        "long": "long",
+        "long_q": "long",
+        "long_qa": "long",
+        "mcq": "mcqs",
+        "mcqs": "mcqs",
+        "true_false": "truefalse",
+        "truefalse": "truefalse",
+        "tf": "truefalse",
+    }
+    clean_mode = mode_map.get(raw_mode, "short")
+
     active_file = get_active_upload_file(uploaded_files)
-    src_note = f" (Source: {active_file})" if active_file else ""
-    clean_mode = (mode or "short").strip().lower()
+    clean_topic = (
+        (topic or "").strip()
+        or (source_label or "").strip()
+        or (active_file or "General Study")
+    )
+    src_note = f" ({active_file})" if active_file else ""
 
     pdf_arg = None
+    extracted_preview = ""
     if active_file and active_file.lower().endswith(".pdf"):
         p = _safe_file_path(active_file)
         if p and os.path.isfile(p):
             pdf_arg = p
+            extracted_preview = (extract_pdf_text(p) or "")[:2500]
+
+    mode_instructions = {
+        "short": "Write concise Short Questions and short Answers.",
+        "long": "Write detailed Long Questions with structured Answers.",
+        "mcqs": "Write Multiple Choice Questions (include A, B, C, D options inside the Question text) and state the correct option in the Answer.",
+        "truefalse": "Write True/False statements as Questions and state True or False with a short reason in the Answer.",
+    }
+
+    prompt = (
+        f"Create {qty} items for topic '{clean_topic}'{src_note}. {mode_instructions[clean_mode]}\n"
+        "STRICT FORMAT — repeat this exact structure for every item:\n"
+        "Question 1: <question text>\n"
+        "Answer:\n"
+        "English: <clear English answer>\n"
+        "Urdu: <clear Urdu script answer>\n\n"
+        "Do NOT add extra headings, markdown **, or intro/outro lines.\n"
+        + (f"Reference text:\n{extracted_preview}" if extracted_preview else "")
+    )
 
     ai_text, _ = _call_gemini_text(
-        f"Create {qty} items in mode '{clean_mode}' for topic '{clean_topic}'{src_note}. "
-        "Keep it clear, accurate, and easy for school students.",
-        system_instruction="You are a helpful school tutor creating clear study material.",
+        prompt,
+        system_instruction="You are a bilingual English-Urdu school tutor. Follow the exact output template strictly.",
         pdf_path=pdf_arg,
     )
-    if ai_text:
-        return ai_text
+    if ai_text and "Question " in ai_text and "English:" in ai_text:
+        return ai_text.strip()
 
-    if clean_mode in {"mcq", "mcqs"}:
-        items = [
-            f"Q{i}. Key concept related to {clean_topic} (#{i}){src_note}?\n"
-            f"   A) Core principle of {clean_topic}\n"
-            f"   B) Unrelated detail\n"
-            f"   C) Opposite rule\n"
-            f"   D) Random guess\n"
-            f"   Answer: A"
-            for i in range(1, qty + 1)
-        ]
-        return "\n\n".join(items)
+    blocks = []
+    for i in range(1, qty + 1):
+        if clean_mode == "mcqs":
+            q = (
+                f"Which statement best describes {clean_topic}{src_note}? "
+                f"A) Core concept  B) Unrelated item  C) Opposite rule  D) None"
+            )
+            ans_en = f"Option A is correct because it reflects the main idea of {clean_topic}."
+            ans_ur = f"درست جواب A ہے کیونکہ یہ {clean_topic} کے بنیادی مفہوم کو ظاہر کرتا ہے۔"
+        elif clean_mode == "truefalse":
+            is_true = (i % 2 == 1)
+            q = (
+                f"{clean_topic}{src_note} is useful for exam preparation. (True / False)"
+                if is_true
+                else f"{clean_topic}{src_note} has no educational value. (True / False)"
+            )
+            ans_en = (
+                f"True — reviewing {clean_topic} strengthens understanding."
+                if is_true
+                else f"False — {clean_topic} helps build core knowledge."
+            )
+            ans_ur = (
+                f"درست — {clean_topic} کے مطالعے سے سمجھ مضبوط ہوتی ہے۔"
+                if is_true
+                else f"غلط — {clean_topic} بنیادی علم بڑھانے میں مدد دیتا ہے۔"
+            )
+        elif clean_mode == "long":
+            q = f"Explain the main concepts, key points, and importance of {clean_topic}{src_note} in detail."
+            ans_en = (
+                f"{clean_topic} covers core definitions, practical examples, and structured revision points."
+            )
+            ans_ur = (
+                f"{clean_topic} میں بنیادی تعریفات، عملی مثالیں اور امتحان کی تیاری کے اہم نکات شامل ہیں۔"
+            )
+        else:
+            q = f"What is a key point to remember about {clean_topic}{src_note}?"
+            ans_en = f"Focus on the main definition and examples of {clean_topic}."
+            ans_ur = f"{clean_topic} کی بنیادی تعریف اور مثالوں پر توجہ دیں۔"
 
-    if clean_mode in {"true_false", "truefalse"}:
-        items = [
-            f"{i}. {clean_topic} is an important concept in study{src_note}. — True"
-            if i % 2 == 1
-            else f"{i}. {clean_topic} has no practical application{src_note}. — False"
-            for i in range(1, qty + 1)
-        ]
-        return "\n".join(items)
+        blocks.append(_format_study_qa_block(i, q, ans_en, ans_ur))
 
-    if clean_mode == "long":
-        items = [
-            f"Long Note {i} on {clean_topic}{src_note}:\n"
-            f"• Definition & Scope: Understand the core meaning of {clean_topic}.\n"
-            f"• Key Rule / Example: Practice with clear examples and review daily."
-            for i in range(1, qty + 1)
-        ]
-        return "\n\n".join(items)
-
-    items = [
-        f"{i}. {clean_topic}: Key point #{i} for quick revision{src_note}."
-        for i in range(1, qty + 1)
-    ]
-    return "\n".join(items)
+    return "\n\n".join(blocks)
 
 
 def _fetch_datamuse_words(word, is_opposite=False):
@@ -2768,51 +2821,42 @@ def generate_ai_teacher_reply(question, uploaded_files):
 def generate_voice_chat_reply(spoken_text):
     q = (spoken_text or "").strip()
     if not q:
-        return "I did not hear anything clearly. Please tap the Mic button, speak in English, and then tap Stop."
-
-    ai_voice, _ = _call_gemini_text(
-        f"Student said in English conversation practice: {q}\n"
-        "Reply warmly in 2-3 clear, natural English sentences and ask a friendly follow-up question.",
-        system_instruction="You are a patient, encouraging English speaking teacher for students.",
-    )
-    if ai_voice:
-        return ai_voice
+        return "Please speak clearly."
 
     q_lower = re.sub(r"[^\w\s']", "", q.lower()).strip()
+    detail_triggers = [
+        "in detail", "more detail", "details", "detail mein", "tafseel",
+        "tafseel se", "explain fully", "elaborate", "long answer", "step by step",
+    ]
+    wants_detail = any(phrase in q_lower for phrase in detail_triggers)
 
-    if any(w in q_lower.split() for w in ["hello", "hi", "hey", "salam", "assalam"]):
-        return "Hello! I am your Speak in English with AI partner. How are you doing today, and what would you like to talk about?"
-    if "how are you" in q_lower:
-        return "I am doing great, thank you for asking! How is your day going so far?"
-    if "your name" in q_lower or "who are you" in q_lower:
-        return "I am your Speak in English with AI tutor. I help you practice speaking English smoothly and naturally."
-    if "my name" in q_lower:
-        return "It is great chatting with you! Would you like to practice a conversation about school, hobbies, or travel?"
-    if "thank" in q_lower:
-        return "You are very welcome! Keep practicing speaking English every day, and ask me anything anytime."
-    if "weather" in q_lower:
-        return "The weather can really set the mood for the day! Do you prefer sunny mornings or cool rainy evenings?"
-    if "school" in q_lower or "study" in q_lower or "class" in q_lower or "subject" in q_lower:
-        return "School is a great place to explore new ideas! Which subject do you enjoy most, and why?"
-    if "hobby" in q_lower or "hobbies" in q_lower or "play" in q_lower or "game" in q_lower:
-        return "Having hobbies makes learning and free time much more fun! What do you enjoy doing when you have free time?"
+    if wants_detail:
+        style_instruction = (
+            "Give a clear, well-structured, detailed answer (4 to 6 sentences) "
+            "in the same language the user spoke."
+        )
+    else:
+        style_instruction = (
+            "STRICT RULE: Reply in ONLY ONE short, direct, to-the-point sentence "
+            "(max 15-18 words). No greetings, no filler, no follow-up question."
+        )
 
-    cleaned_topic = re.sub(
-        r"\b(who is|who was|what is|what are|tell me about|can you tell me about|explain|the|a|an|of|in)\b",
-        " ",
-        q_lower,
+    ai_voice, _ = _call_gemini_text(
+        f"User said: {q}\n{style_instruction}",
+        system_instruction="You are a concise voice AI tutor.",
     )
-    cleaned_topic = re.sub(r"\s+", " ", cleaned_topic).strip()
-    if cleaned_topic:
-        wiki_ans = _fetch_wikipedia_summary(cleaned_topic)
-        if wiki_ans:
-            clean_wiki = re.sub(r"^[^:]+:\s*•\s*", "", wiki_ans).strip()
-            return f"{clean_wiki} What do you find most interesting about {cleaned_topic}?"
+    if ai_voice:
+        if not wants_detail:
+            first_sent = re.split(r"(?<=[.!?।])\s+", ai_voice.strip())[0]
+            return first_sent.strip()
+        return ai_voice.strip()
 
-    return (
-        f'You said: "{q}". That is a great point to talk about! '
-        "Could you share one example or tell me a bit more about it in English?"
-    )
+    if wants_detail:
+        return (
+            f"You asked about '{q}'. In short, it is an important topic, "
+            "and breaking it into key points, examples, and practical use makes it easier to understand."
+        )
+    return "Please try again in one short phrase."
 
 
 def render_dashboard(
@@ -2926,6 +2970,7 @@ def computer_topic_page(topic):
     return render_dashboard(active_module="computer", computer_info=info)
 
 
+@app.route("/speak-ai")
 @app.route("/speak-with-ai")
 @app.route("/speak-in-english-with-ai")
 def speak_with_ai_page():
@@ -3054,6 +3099,27 @@ def generate_study_material():
     quantity_raw = _extract_input_value("quantity", payload) or "5"
     topic = _extract_input_value("topic", payload)
     source_label = _extract_input_value("source", payload)
+    uploaded = get_uploaded_files()
+    result_text = generate_study_material_text(
+        mode, quantity_raw, topic, source_label, uploaded
+    )
+    return jsonify({"result": result_text, "reply": result_text, "quota": get_quota_status()})
+@app.route("/api/generate-study-items", methods=["POST"])
+def api_generate_study_items():
+    if get_quota_status()["stopped"]:
+        return _quota_stopped_response()
+    payload = request.get_json(silent=True) or {}
+    mode = (
+        _extract_input_value("item_type", payload)
+        or _extract_input_value("mode", payload)
+        or "short"
+    )
+    quantity_raw = _extract_input_value("quantity", payload) or "4"
+    topic = _extract_input_value("topic", payload)
+    source_label = (
+        _extract_input_value("filename", payload)
+        or _extract_input_value("source", payload)
+    )
     uploaded = get_uploaded_files()
     result_text = generate_study_material_text(
         mode, quantity_raw, topic, source_label, uploaded
@@ -3629,6 +3695,55 @@ def file_too_large(_err):
     if request.headers.get("X-Requested-With") == "XMLHttpRequest" or request.is_json:
         return jsonify({"error": "File size 25 MB se zyada nahi honi chahiye."}), 413
     return redirect(url_for("upload_book"))
+@app.route("/science")
+def science_index_page():
+    return redirect(url_for("science_topic_page", topic="living-things"))
+
+
+@app.route("/computer")
+def computer_index_page():
+    return redirect(url_for("computer_topic_page", topic="history"))
+
+
+@app.route("/tenses")
+def tenses_index_page():
+    return redirect(url_for("main_tense_page", main_tense="present-tense"))
+
+
+@app.route("/grammar")
+def grammar_index_page():
+    return redirect(url_for("grammar_detail_page", slug="active-voice"))
+
+
+@app.route("/tables/<int:num>")
+def tables_num_redirect(num):
+    return redirect(url_for("table_page", num=num))
+
+
+@app.errorhandler(404)
+def page_not_found(_err):
+    if request.path.startswith("/api/") or request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return jsonify({"error": "Endpoint not found", "path": request.path}), 404
+    return render_dashboard(active_module=None), 404
+@app.route("/upload-photo", methods=["GET"])
+def upload_photo_get_redirect():
+    return redirect(url_for("upload_book"))
+
+
+@app.route("/add-child", methods=["GET"])
+def add_child_get_redirect():
+    return redirect(url_for("child_profile_page"))
+
+
+@app.errorhandler(405)
+def method_not_allowed(_err):
+    if request.path.startswith("/api/") or request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return jsonify({
+            "error": "Method not allowed",
+            "method": request.method,
+            "path": request.path,
+        }), 405
+    return redirect(url_for("home"))
 
 
 if __name__ == "__main__":

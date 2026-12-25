@@ -1898,6 +1898,119 @@
         .btn-secondary:hover {
             background: #fce4ec !important;
         }
+        /* Study Q&A Styling: Arial (EN) + Jameel Noori Nastaleeq (UR) */
+#uploadAnswerText,
+.study-qa-container {
+    font-family: Arial, sans-serif;
+    line-height: 1.75;
+    white-space: normal;
+}
+
+.study-qa-card {
+    margin-bottom: 18px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.study-q-line {
+    font-family: Arial, sans-serif;
+    color: #9c27b0; /* Purple */
+    font-weight: 700;
+    font-size: 16px;
+    margin-bottom: 8px;
+}
+
+.study-ans-label {
+    font-family: Arial, sans-serif;
+    color: #2e7d32; /* Green */
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 4px;
+}
+
+.study-en-line,
+.study-ur-line {
+    color: #64b5f6; /* Navy blue shining light */
+    text-shadow: 0 0 8px rgba(100, 181, 246, 0.75), 0 0 2px rgba(13, 71, 161, 0.9);
+    font-size: 15px;
+    margin: 3px 0;
+}
+
+.study-en-line {
+    font-family: Arial, sans-serif;
+}
+
+.study-ur-line {
+    font-family: 'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', Arial, sans-serif;
+    direction: rtl;
+    text-align: right;
+    font-size: 18px;
+    line-height: 2.1;
+}
+
+.study-ur-prefix {
+    font-family: Arial, sans-serif;
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-weight: 700;
+    margin-left: 6px;
+}
+.study-mcq-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 8px 0 10px 0;
+}
+
+.study-opt-item {
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1.5px solid rgba(255, 255, 255, 0.25);
+    font-family: Arial, sans-serif;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.study-opt-item.is-correct-pink {
+    background: rgba(255, 64, 129, 0.28);
+    border-color: #ff80ab;
+    color: #ff80ab;
+    box-shadow: 0 0 10px rgba(255, 64, 129, 0.55);
+}
+
+.study-tf-options {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 8px 0 10px 0;
+}
+
+.study-tf-btn {
+    padding: 7px 18px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1.5px solid rgba(255, 255, 255, 0.25);
+    font-family: Arial, sans-serif;
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #ffffff;
+}
+
+.study-tf-btn.is-correct-pink {
+    background: rgba(255, 64, 129, 0.28);
+    border-color: #ff80ab;
+    color: #ff80ab;
+    box-shadow: 0 0 10px rgba(255, 64, 129, 0.55);
+}
+
+@media (max-width: 600px) {
+    .study-mcq-options {
+        grid-template-columns: 1fr;
+    }
+}
         .item-list {
             margin-top: 16px;
             display: flex;
@@ -6174,43 +6287,213 @@ function selectConverterTool(toolSlug) {
                 }
             }, 300);
         }
+        function escapeHtmlStudy(str) {
+    return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
+function renderFormattedStudyQA(container, rawText, itemType = "") {
+    const text = String(rawText || "").trim();
+    if (!text) {
+        container.textContent = "No items generated.";
+        return;
+    }
+
+    const blocks = text.split(/\n\s*\n+/).filter(Boolean);
+
+    function extractCorrectAnswer(block) {
+        const ansMatch = block.match(/(?:Correct\s*Answer|Answer)\s*:\s*([^\n]+)/i);
+        return ansMatch ? ansMatch[1].trim() : "";
+    }
+
+    function normalizeAnsKey(ansStr) {
+        const s = String(ansStr || "").trim();
+        const m = s.match(/^\(?([A-Da-d])\)?[\).\s:-]?/);
+        if (m) return m[1].toUpperCase();
+        if (/^true\b/i.test(s)) return "TRUE";
+        if (/^false\b/i.test(s)) return "FALSE";
+        return s.toLowerCase();
+    }
+
+    function parseInlineOptions(str) {
+        const found = {};
+        const re = /\b([A-Da-d])\s*[).:\-]\s*([^,;\n]+?)(?=(?:,\s*[A-Da-d]\s*[).:\-])|(?:\s+[A-Da-d]\s*[).:\-])|$)/g;
+        let match;
+        while ((match = re.exec(str)) !== null) {
+            const key = match[1].toUpperCase();
+            if (!found[key]) {
+                found[key] = match[2].trim().replace(/,\s*$/, "");
+            }
+        }
+        return ["A", "B", "C", "D"]
+            .filter(k => found[k])
+            .map(k => ({ key: k, text: found[k] }));
+    }
+
+    // 1) TRUE / FALSE MODE
+    const isTF = itemType === "truefalse" || blocks.some(b => /True\s*\/\s*False/i.test(b));
+    if (isTF) {
+        const html = blocks.map((block, idx) => {
+            const lines = block.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            const qRaw = (lines[0] || "")
+                .replace(/^Question\s*\d*\s*:\s*/i, "")
+                .replace(/\s*Options?\s*:.*$/i, "")
+                .trim();
+
+            const ansRaw = extractCorrectAnswer(block);
+            const norm = normalizeAnsKey(ansRaw);
+            const isTrueCorrect = norm === "TRUE";
+            const isFalseCorrect = norm === "FALSE";
+
+            const enMatch = block.match(/English\s*:\s*([^\n]+)/i);
+            const urMatch = block.match(/Urdu\s*:\s*([^\n]+)/i);
+
+            return `
+                <div class="study-qa-card">
+                    <div class="study-q-line">Question ${idx + 1}: ${escapeHtmlStudy(qRaw || block)}</div>
+                    <div class="study-tf-options">
+                        <span class="study-tf-btn ${isTrueCorrect ? "is-correct-pink" : ""}">True</span>
+                        <span class="study-tf-btn ${isFalseCorrect ? "is-correct-pink" : ""}">False</span>
+                    </div>
+                    ${enMatch ? `<div class="study-en-line">English: ${escapeHtmlStudy(enMatch[1].trim())}</div>` : ""}
+                    ${urMatch ? `<div class="study-ur-line"><span class="study-ur-prefix">Urdu:</span> ${escapeHtmlStudy(urMatch[1].trim())}</div>` : ""}
+                </div>
+            `;
+        }).join("");
+
+        container.innerHTML = `<div class="study-qa-container">${html}</div>`;
+        return;
+    }
+
+    // 2) MCQS MODE (4 realistic options + right answer pink)
+    const hasMcq = itemType === "mcqs" || blocks.some(b => /Options?\s*:/i.test(b) || /\bA\s*[).:\-]/i.test(b));
+    if (hasMcq) {
+        const html = blocks.map((block, idx) => {
+            const lines = block.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            const firstLine = (lines[0] || "").replace(/^Question\s*\d*\s*:\s*/i, "").trim();
+
+            const optSplit = firstLine.split(/Options?\s*:/i);
+            const qText = (optSplit[0] || firstLine).trim();
+            let opts = optSplit[1] ? parseInlineOptions(optSplit[1]) : [];
+
+            if (opts.length < 4) {
+                const lineOpts = [];
+                lines.slice(1).forEach(l => {
+                    const m = l.match(/^\(?([A-Da-d])\)?[).:\-]\s*(.+)$/);
+                    if (m) lineOpts.push({ key: m[1].toUpperCase(), text: m[2].trim() });
+                });
+                if (lineOpts.length > opts.length) opts = lineOpts;
+            }
+
+            const ansRaw = extractCorrectAnswer(block);
+            const ansKey = normalizeAnsKey(ansRaw);
+
+            // Agar AI ne kisi question mein 4 options poore nahi diye to plausible distractors banao
+            const fallbackPool = ["None of the above", "All of the above", "Cannot be determined", "Depends on context"];
+            const existingKeys = new Set(opts.map(o => o.key));
+            ["A", "B", "C", "D"].forEach((k, i) => {
+                if (!existingKeys.has(k)) {
+                    opts.push({ key: k, text: fallbackPool[i] });
+                }
+            });
+            opts.sort((a, b) => a.key.localeCompare(b.key));
+            opts = opts.slice(0, 4);
+
+            const optsHtml = opts.map(o => {
+                const isCorrect =
+                    (ansKey.length === 1 && o.key === ansKey) ||
+                    (ansRaw && o.text.toLowerCase() === ansRaw.toLowerCase());
+                return `
+                    <div class="study-opt-item ${isCorrect ? "is-correct-pink" : ""}">
+                        ${escapeHtmlStudy(o.key)}. ${escapeHtmlStudy(o.text)}
+                    </div>
+                `;
+            }).join("");
+
+            const enMatch = block.match(/English\s*:\s*([^\n]+)/i);
+            const urMatch = block.match(/Urdu\s*:\s*([^\n]+)/i);
+
+            return `
+                <div class="study-qa-card">
+                    <div class="study-q-line">Question ${idx + 1}: ${escapeHtmlStudy(qText)}</div>
+                    <div class="study-mcq-options">${optsHtml}</div>
+                    ${enMatch ? `<div class="study-en-line">English: ${escapeHtmlStudy(enMatch[1].trim())}</div>` : ""}
+                    ${urMatch ? `<div class="study-ur-line"><span class="study-ur-prefix">Urdu:</span> ${escapeHtmlStudy(urMatch[1].trim())}</div>` : ""}
+                </div>
+            `;
+        }).join("");
+
+        container.innerHTML = `<div class="study-qa-container">${html}</div>`;
+        return;
+    }
+
+    // 3) SHORT / LONG Q&A MODE
+    const html = blocks.map(block => {
+        const qMatch = block.match(/Question\s+\d+\s*:\s*([\s\S]*?)(?=\n\s*Answer\s*:|$)/i);
+        const enMatch = block.match(/English\s*:\s*([\s\S]*?)(?=\n\s*Urdu\s*:|$)/i);
+        const urMatch = block.match(/Urdu\s*:\s*([\s\S]*?)$/i);
+
+        const qNumMatch = block.match(/Question\s+(\d+)/i);
+        const qNum = qNumMatch ? qNumMatch[1] : "";
+
+        const qText = qMatch ? qMatch[1].trim() : block;
+        const enText = enMatch ? enMatch[1].trim() : "";
+        const urText = urMatch ? urMatch[1].trim() : "";
+
+        return `
+            <div class="study-qa-card">
+                <div class="study-q-line">Question ${escapeHtmlStudy(qNum)}: ${escapeHtmlStudy(qText)}</div>
+                <div class="study-ans-label">Answer:</div>
+                <div class="study-en-line">English: ${escapeHtmlStudy(enText)}</div>
+                <div class="study-ur-line"><span class="study-ur-prefix">Urdu:</span> ${escapeHtmlStudy(urText)}</div>
+            </div>
+        `;
+    }).join("");
+
+    container.innerHTML = `<div class="study-qa-container">${html}</div>`;
+}
 
         /* =========================================================================
            10. UPLOAD BOOK / PDF STUDY ITEMS GENERATOR
            ========================================================================= */
         async function generateStudyItems(itemType) {
-            const answerBox = document.getElementById("uploadAnswerBox");
-            const answerText = document.getElementById("uploadAnswerText");
-            const buttons = document.querySelectorAll(".gen-btn");
+    const answerBox = document.getElementById("uploadAnswerBox");
+    const answerText = document.getElementById("uploadAnswerText");
+    const buttons = document.querySelectorAll(".gen-btn");
 
-            if (!answerBox || !answerText) return;
+    if (!answerBox || !answerText) return;
 
-            buttons.forEach(b => b.disabled = true);
-            answerBox.style.display = "block";
-            answerText.textContent = "AI is reading your uploaded book/photo and preparing questions & answers...";
+    buttons.forEach(b => b.disabled = true);
+    answerBox.style.display = "block";
+    answerText.textContent = "AI is reading your uploaded book/photo and preparing fresh random items...";
 
-            try {
-                const formData = new URLSearchParams();
-                formData.append("item_type", itemType);
+    try {
+        const formData = new URLSearchParams();
+        formData.append("item_type", itemType);
+        formData.append("nonce", String(Date.now()) + "_" + String(Math.random()));
 
-                const res = await fetch("/api/generate-study-items", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-                    body: formData.toString()
-                });
+        const res = await fetch("/api/generate-study-items", {
+            method: "POST",
+            cache: "no-store",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: formData.toString()
+        });
 
-                if (res.ok) {
-                    const data = await res.json();
-                    answerText.textContent = data.result || "No items generated.";
-                } else {
-                    answerText.textContent = "Please upload a PDF or take a photo first.";
-                }
-            } catch (err) {
-                answerText.textContent = "Error generating study material. Please check your connection.";
-            } finally {
-                buttons.forEach(b => b.disabled = false);
-            }
+        if (res.ok) {
+            const data = await res.json();
+            renderFormattedStudyQA(answerText, data.result || "No items generated.", itemType);
+        } else {
+            answerText.textContent = "Please upload a PDF or take a photo first.";
         }
+    } catch (err) {
+        answerText.textContent = "Error generating study material. Please check your connection.";
+    } finally {
+        buttons.forEach(b => b.disabled = false);
+    }
+}
 
         /* =========================================================================
            11. LISTENING TEST (MIC & STOP COMPARISON)
@@ -6334,20 +6617,15 @@ function selectConverterTool(toolSlug) {
         }
 
         document.addEventListener("keydown", function (e) {
-            if (e.key === "Escape") {
-                const singleWrap = document.getElementById("puzzleSingleModeWrap");
-                if (singleWrap && singleWrap.style.display !== "none") {
-                    loadRandomPuzzles();
-                }
-                document.querySelectorAll(".math-clearable").forEach(el => {
-                    if ("value" in el) el.value = "";
-                    else el.innerHTML = "";
-                });
-                document.querySelectorAll(".word-clearable").forEach(el => {
-                    if ("value" in el) el.value = "";
-                });
-            }
-        });
+    if (e.key === "Escape") {
+        const singleWrap = document.getElementById("puzzleSingleModeWrap");
+        if (singleWrap && singleWrap.style.display !== "none") {
+            loadRandomPuzzles();
+            return;
+        }
+        window.location.reload();
+    }
+});
 /* =========================================================================
            13. WORD GUESS GAME PATTERN (EASY MODE & DIFFICULT MODE + STARS)
            ========================================================================= */
@@ -6965,4 +7243,4 @@ function openWordGameMode(mode) {
         });
     </script>
 </body>
-</html>)
+</html>
