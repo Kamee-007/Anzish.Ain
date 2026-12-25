@@ -3090,6 +3090,8 @@ def api_listening_upload():
         return jsonify({"ok": False, "error": "Invalid filename"}), 400
 
     file.save(save_path)
+    session["just_uploaded"] = [safe_name]
+    session["active_upload_file"] = safe_name
     session["listening_upload_file"] = safe_name
     return jsonify({
         "ok": True,

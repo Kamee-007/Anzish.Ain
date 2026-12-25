@@ -23,7 +23,11 @@ body.is-subpage .header {
     display: block;
 }
 
-/* Sirf mobile/tablet subpage par topbar show ho aur main header hide ho */
+.mobile-subpage-topbar,
+body.is-subpage .mobile-subpage-topbar {
+    display: none !important;
+}
+
 @media (max-width: 900px) {
     body.is-subpage .header {
         display: none !important;
@@ -41,6 +45,11 @@ body.is-subpage .header {
         padding: 10px 14px;
         z-index: 999;
     }
+}
+
+body.is-listening-test #uploadBookSection,
+body.is-listening-test .upload-book-panel {
+    display: none !important;
 }
 
 .mobile-subpage-topbar {
@@ -3910,8 +3919,15 @@ body.is-zodiac-page [lang="ur"] {
 document.addEventListener("DOMContentLoaded", function () {
     const path = window.location.pathname || "/";
     const isSub = path !== "/" && path !== "";
-    const heading = document.querySelector("h1, h2")?.textContent?.trim() || "AI Listening Teacher";
-    syncMobileSubpageHeader(heading, isSub);
+    const isListening = path.includes("listening");
+    document.body.classList.toggle("is-listening-test", isListening);
+
+    const subHeading = document.querySelector("#serverSubpageShell h2, #clientDynamicSubpage h2");
+    const fallbackTitle = isListening ? "Listening Test" : path.replace(/^\/+/, "").replace(/-/g, " ").toUpperCase();
+    const title = subHeading ? subHeading.textContent.trim() : fallbackTitle;
+    if (window.innerWidth <= 900) {
+        syncMobileSubpageHeader(title || "AI Listening Teacher", isSub);
+    }
 });
 
         function openImageTextConverterMenu(event) {
