@@ -810,6 +810,125 @@ body.is-listening-test .upload-book-panel {
         .back-main-btn:hover {
             background: #ffd54f;
         }
+        /* ================= WHATSAPP STYLE VOICE RECORDER (SPEAK AI) ================= */
+.wa-voice-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-top: 14px;
+    gap: 12px;
+}
+.wa-mic-circle-btn {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: none;
+    background: #25d366;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(37, 211, 102, 0.5);
+    transition: transform 0.15s ease, background 0.15s ease;
+}
+.wa-mic-circle-btn:hover {
+    transform: scale(1.06);
+    background: #20bd5a;
+}
+.wa-recording-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    max-width: 440px;
+    background: #1f2c34;
+    border: 1.5px solid #25d366;
+    border-radius: 999px;
+    padding: 8px 10px 8px 16px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+.wa-rec-timer {
+    color: #ff5252;
+    font-weight: 900;
+    font-size: 15px;
+    min-width: 44px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.wa-rec-red-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ff1744;
+    animation: waBlinkDot 1s infinite;
+}
+@keyframes waBlinkDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.25; }
+}
+.wa-dots-track {
+    flex: 1;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    overflow: hidden;
+}
+.wa-dot-bar {
+    width: 4px;
+    height: 6px;
+    border-radius: 4px;
+    background: #8696a0;
+    transition: height 0.12s ease, background 0.12s ease;
+}
+.wa-dots-track.is-active .wa-dot-bar {
+    background: #25d366;
+    animation: waDotPulse 0.75s ease-in-out infinite alternate;
+}
+@keyframes waDotPulse {
+    0% { height: 5px; opacity: 0.55; }
+    100% { height: 22px; opacity: 1; }
+}
+.wa-send-triangle-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: #25d366;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: 0 3px 10px rgba(37, 211, 102, 0.45);
+    transition: transform 0.15s ease;
+}
+.wa-send-triangle-btn:hover {
+    transform: scale(1.07);
+}
+.wa-delete-basket-btn {
+    display: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 82, 82, 0.6);
+    background: rgba(255, 23, 68, 0.18);
+    color: #ff5252;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease;
+}
+.wa-delete-basket-btn:hover {
+    background: rgba(255, 23, 68, 0.35);
+    transform: scale(1.08);
+}
         /* ================= ANIMATED AI CHARACTER (SPEAK IN ENGLISH) ================= */
 .ai-char-stage {
     display: flex;
@@ -2998,49 +3117,49 @@ body.is-zodiac-page [lang="ur"] {
             </div>
             {% endif %}
 
-            <!-- Speak in English with AI Page -->
-            {% if active_module == 'speak-ai' %}
-            <div class="panel" style="max-width:680px; text-align:center;">
-                <div id="aiCharacterStage" class="ai-char-stage">
-                    <div id="aiCharacterRig" class="ai-char-rig">
-                        <div id="aiCustomPhotoHead" class="ai-custom-photo-head" style="display:none;">
-                            <img id="aiCharacterCustomImg" src="" alt="AI Tutor Character">
-                            <div class="ai-photo-mouth-overlay"></div>
+            <!-- WhatsApp Style Mic, Dotted Line, Triangle Send & Delete Basket -->
+                <div class="wa-voice-wrapper">
+                    <!-- 1. WhatsApp Mic Icon Button -->
+                    <button type="button" id="aiVoiceMicBtn" class="wa-mic-circle-btn" onclick="startSpeakWithAi()" title="Record Voice">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/>
+                        </svg>
+                    </button>
+
+                    <!-- 2. WhatsApp Dotted Waveform Bar + Right Side Triangle Send Button -->
+                    <div id="waRecordingBar" class="wa-recording-bar">
+                        <div class="wa-rec-timer">
+                            <span class="wa-rec-red-dot"></span>
+                            <span id="waRecTimerText">0:00</span>
                         </div>
 
-                        <svg id="aiDefaultGirlHead" width="200" height="220" viewBox="0 0 200 220">
-                            <path d="M 48 85 C 38 145 45 185 65 192 L 135 192 C 155 185 162 145 152 85 Z" fill="#3e2723"/>
-                            <path d="M 52 195 C 52 155 148 155 148 195 Z" fill="#00838f" stroke="#84ffff" stroke-width="2.5"/>
-                            <path class="ai-arm-left" d="M 62 162 Q 36 178 44 198" fill="none" stroke="#ffccbc" stroke-width="11" stroke-linecap="round"/>
-                            <path class="ai-arm-right" d="M 138 162 Q 164 178 156 198" fill="none" stroke="#ffccbc" stroke-width="11" stroke-linecap="round"/>
-                            <rect x="88" y="126" width="24" height="26" rx="8" fill="#ffccbc"/>
-                            <ellipse cx="100" cy="84" rx="42" ry="48" fill="#ffe0b2" stroke="#ffb74d" stroke-width="2"/>
-                            <path d="M 58 76 C 62 32 138 32 142 76 C 128 54 108 58 100 66 C 92 58 72 54 58 76 Z" fill="#4e342e"/>
-                            <circle cx="84" cy="80" r="5.5" fill="#1a237e"/>
-                            <circle cx="116" cy="80" r="5.5" fill="#1a237e"/>
-                            <circle cx="86" cy="78" r="1.8" fill="#ffffff"/>
-                            <circle cx="118" cy="78" r="1.8" fill="#ffffff"/>
-                            <ellipse class="ai-svg-mouth" cx="100" cy="104" rx="11" ry="4.5" fill="#c2185b"/>
-                        </svg>
+                        <div id="waDotsTrack" class="wa-dots-track"></div>
+
+                        <button type="button" id="aiVoiceSendBtn" class="wa-send-triangle-btn" onclick="stopSpeakWithAi()" title="Send Voice">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="margin-left:2px;">
+                                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                            </svg>
+                        </button>
                     </div>
+
+                    <!-- 3. Delete Basket Icon Below Dotted Line -->
+                    <button type="button" id="aiVoiceDeleteBtn" class="wa-delete-basket-btn" onclick="cancelSpeakWithAi()" title="Delete Recording">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+                        </svg>
+                    </button>
                 </div>
 
-                <div class="form-row" style="justify-content:center;">
-                    <button type="button" id="aiVoiceMicBtn" class="action-btn" onclick="startSpeakWithAi()">🎤 Mic</button>
-                    <button type="button" id="aiVoiceStopBtn" class="action-btn btn-secondary" onclick="stopSpeakWithAi()">⏹ Stop</button>
+                <div id="speakAiResultBox" style="margin-top:14px; padding:14px; border-radius:12px; background:#f8fafc; border:1px solid #cbd5e1; display:none; text-align:left;">
+                    <div style="margin-bottom:8px;">
+                        <strong style="color:#334155;">You Said:</strong>
+                        <div id="speakAiUserText" style="margin-top:4px; color:#0f172a;">—</div>
+                    </div>
+                    <div>
+                        <strong style="color:#334155;">AI Tutor Reply:</strong>
+                        <div id="speakAiReplyText" style="margin-top:4px; color:#1d4ed8; white-space:pre-wrap;">—</div>
+                    </div>
                 </div>
-                <div id="speakAiResultBox" style="margin-top:14px; padding:14px; border-radius:12px; background:#f8fafc; border:1px solid #cbd5e1; display:none;">
-    <div style="margin-bottom:8px;">
-        <strong>You Said:</strong>
-        <div id="speakAiUserText" style="margin-top:4px; color:#0f172a;">—</div>
-    </div>
-    <div>
-        <strong>AI Tutor Reply:</strong>
-        <div id="speakAiReplyText" style="margin-top:4px; color:#1d4ed8; white-space:pre-wrap;">—</div>
-    </div>
-</div>
-                <div id="aiVoiceStatus" style="margin-top:12px; font-size:16px; font-weight:800; color:#fff59d;">Click Mic and speak in English!</div>
-            </div>
             {% endif %}
 
             <!-- Geometry: Graph Chart Types List -->
@@ -3812,7 +3931,7 @@ body.is-zodiac-page [lang="ur"] {
                             for="listeningCameraInput"
                             style="background: #ffffff; color: #880e4f; font-weight: bold; padding: 10px 20px; border-radius: 8px; font-size: 15px; cursor: pointer; display: inline-block;"
                         >
-                            📷 Open Camera
+                            📷 Take Photo
                         </label>
                     </div>
                 </form>
@@ -3929,7 +4048,7 @@ body.is-zodiac-page [lang="ur"] {
                     <h2 class="main-cap-heading section-top-heading" style="display:block !important; color:#fff59d !important; opacity:1 !important; visibility:visible !important;">SPECIAL FEATURES</h2>
                     <div class="module-links-row" style="display:flex !important; flex-direction:column !important; gap:10px; width:100%;">
                         <a href="/child-profile" class="module-link-heading link-child" style="display:inline-block !important; color:#e1f5fe !important;">1. Child Profile</a>
-                        <a href="/upload-book" class="module-link-heading link-upload" style="display:inline-block !important; color:#ffcdd2 !important;">2. Upload Book / PDF</a>
+                        <a href="/upload-book" class="module-link-heading link-upload" style="display:inline-block !important; color:#ffcdd2 !important;">2. Upload PDF</a>
                         <a href="/listening-test" class="module-link-heading link-listening" style="display:inline-block !important; color:#ffe0b2 !important;">3. Listening Test</a>
                         <a href="/ask-teacher" class="module-link-heading link-teacher" style="display:inline-block !important; color:#c8e6c9 !important;">4. General Knowledge (Ask AI)</a>
                         <a href="/speak-ai" class="module-link-heading link-child" style="display:inline-block !important; color:#e1f5fe !important;">5. Speak in English with AI</a>
@@ -4883,12 +5002,43 @@ function selectConverterTool(toolSlug) {
             } catch (err) {}
         }
 
-        function startSpeakWithAi() {
-            const statusEl = document.getElementById("aiVoiceStatus");
+        let waTimerInterval = null;
+        let waSeconds = 0;
+
+        function buildWaDots() {
+            const track = document.getElementById("waDotsTrack");
+            if (!track) return;
+            let dotsHtml = "";
+            for (let i = 0; i < 28; i++) {
+                const delay = (i * 0.06).toFixed(2);
+                dotsHtml += `<span class="wa-dot-bar" style="animation-delay:${delay}s;"></span>`;
+            }
+            track.innerHTML = dotsHtml;
+            track.classList.add("is-active");
+        }
+
+        function resetWaVoiceUI() {
+            clearInterval(waTimerInterval);
+            waTimerInterval = null;
+            waSeconds = 0;
+
             const micBtn = document.getElementById("aiVoiceMicBtn");
+            const recBar = document.getElementById("waRecordingBar");
+            const delBtn = document.getElementById("aiVoiceDeleteBtn");
+            const track = document.getElementById("waDotsTrack");
+            const timerEl = document.getElementById("waRecTimerText");
+
+            if (micBtn) micBtn.style.display = "inline-flex";
+            if (recBar) recBar.style.display = "none";
+            if (delBtn) delBtn.style.display = "none";
+            if (track) track.classList.remove("is-active");
+            if (timerEl) timerEl.textContent = "0:00";
+        }
+
+        function startSpeakWithAi() {
             const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
             if (!SpeechRec) {
-                if (statusEl) statusEl.textContent = "Speech recognition is not supported in this browser. Please use Google Chrome or Edge.";
+                alert("Speech recognition is not supported in this browser. Please use Google Chrome or Edge.");
                 return;
             }
             if (window.speechSynthesis) window.speechSynthesis.cancel();
@@ -4896,8 +5046,27 @@ function selectConverterTool(toolSlug) {
 
             aiSpokenTranscript = "";
             window.lastSpokenEnglishText = "";
-            if (statusEl) statusEl.textContent = "🎙️ Listening... Speak in English now, then click Stop.";
-            if (micBtn) micBtn.classList.add("is-recording");
+
+            const micBtn = document.getElementById("aiVoiceMicBtn");
+            const recBar = document.getElementById("waRecordingBar");
+            const delBtn = document.getElementById("aiVoiceDeleteBtn");
+            const timerEl = document.getElementById("waRecTimerText");
+
+            if (micBtn) micBtn.style.display = "none";
+            if (recBar) recBar.style.display = "flex";
+            if (delBtn) delBtn.style.display = "inline-flex";
+
+            buildWaDots();
+
+            waSeconds = 0;
+            if (timerEl) timerEl.textContent = "0:00";
+            clearInterval(waTimerInterval);
+            waTimerInterval = setInterval(() => {
+                waSeconds++;
+                const mins = Math.floor(waSeconds / 60);
+                const secs = String(waSeconds % 60).padStart(2, "0");
+                if (timerEl) timerEl.textContent = `${mins}:${secs}`;
+            }, 1000);
 
             aiSpeakRecognition = new SpeechRec();
             window.speakAiRecognition = aiSpeakRecognition;
@@ -4915,23 +5084,36 @@ function selectConverterTool(toolSlug) {
                 window.lastSpokenEnglishText = aiSpokenTranscript;
             };
 
-            aiSpeakRecognition.onerror = function (ev) {
+            aiSpeakRecognition.onerror = function () {
                 setAiCharacterState("idle");
-                if (statusEl) statusEl.textContent = "Mic notice: " + ev.error + ". Click Mic to try again.";
-                if (micBtn) micBtn.classList.remove("is-recording");
+                resetWaVoiceUI();
             };
 
             aiSpeakRecognition.start();
+        }
+
+        function cancelSpeakWithAi() {
+            // Delete basket dabane par recording bina bheje discard ho jayegi
+            try {
+                if (aiSpeakRecognition) {
+                    aiSpeakRecognition.onresult = null;
+                    aiSpeakRecognition.onerror = null;
+                    aiSpeakRecognition.abort();
+                    aiSpeakRecognition = null;
+                }
+            } catch (e) {}
+
+            aiSpokenTranscript = "";
+            window.lastSpokenEnglishText = "";
+            setAiCharacterState("idle");
+            resetWaVoiceUI();
         }
 
         async function stopSpeakWithAi() {
             const box = document.getElementById("speakAiResultBox");
             const userEl = document.getElementById("speakAiUserText");
             const replyEl = document.getElementById("speakAiReplyText");
-            const statusEl = document.getElementById("aiVoiceStatus");
-            const micBtn = document.getElementById("aiVoiceMicBtn");
 
-            if (micBtn) micBtn.classList.remove("is-recording");
             setAiCharacterState("idle");
 
             try {
@@ -4941,15 +5123,15 @@ function selectConverterTool(toolSlug) {
                 }
             } catch (e) {}
 
+            resetWaVoiceUI();
+
             const spokenText = (aiSpokenTranscript || window.lastSpokenEnglishText || "").trim();
             if (box) box.style.display = "block";
-            if (userEl) userEl.textContent = spokenText || "(No voice detected — click Mic and try again)";
+            if (userEl) userEl.textContent = spokenText || "(No voice detected — tap Mic and try again)";
             if (replyEl) replyEl.textContent = "Thinking...";
-            if (statusEl) statusEl.textContent = "AI Tutor is replying...";
 
             if (!spokenText) {
-                if (replyEl) replyEl.textContent = "Please click Mic, speak a sentence in English, and then click Stop.";
-                if (statusEl) statusEl.textContent = "Ready";
+                if (replyEl) replyEl.textContent = "Please tap the Mic icon, speak in English, and tap the green Send button.";
                 return;
             }
 
@@ -4972,7 +5154,6 @@ function selectConverterTool(toolSlug) {
             }
 
             if (replyEl) replyEl.textContent = aiReply;
-            if (statusEl) statusEl.textContent = "✅ Done!";
 
             if ("speechSynthesis" in window && aiReply) {
                 window.speechSynthesis.cancel();
