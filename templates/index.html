@@ -3169,8 +3169,7 @@ body.is-zodiac-page [lang="ur"] {
                     <div style="color:#84ffff; font-weight:800; margin-top:8px;">AI Tutor: <span id="speakAiReplyText" style="color:#ccff90; font-weight:700;"></span></div>
                 </div>
             </div>
-            {% endif %}
-                
+           
             {% endif %}
 
             <!-- Geometry: Graph Chart Types List -->
@@ -7378,184 +7377,164 @@ function openWordGameMode(mode) {
             });
            
         async function initWordGuessCard(mode) {
-            const container = document.getElementById(mode === "easy" ? "wgCardEasy" : "wgCardDifficult");
-            if (!container) return;
+         const container = document.getElementById(mode === "easy" ? "wgCardEasy" : "wgCardDifficult");
+         if (!container) return;
 
-            const maxTries = mode === "easy" ? 6 : 5;
-            container.innerHTML = `<div style="text-align:center; padding:40px 12px; color:#fff59d; font-weight:800;">AI se ${mode} word aa raha hai...</div>`;
+         const maxTries = mode === "easy" ? 6 : 5;
+         container.innerHTML = `<div style="text-align:center; padding:40px 12px; color:#fff59d; font-weight:800;">AI se ${mode} word aa raha hai...</div>`;
 
-            let chosenItem = null;
-            let chosenIndex = 0;
+         let chosenIndex = Math.floor(Math.random() * WORD_GUESS_DATA[mode].length);
 
-            try {
-                const bodyData = new URLSearchParams();
-                bodyData.append("mode", mode);
-                const res = await fetch("/api/word-guess-word", {
-                    method: "POST",
-                    cache: "no-store",
-                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-                    body: bodyData.toString()
-                });
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data && data.word && data.hint) {
-                        const cleanWord = String(data.word).toUpperCase().replace(/[^A-Z]/g, "");
-                        if (cleanWord.length >= 2) {
-                            const list = WORD_GUESS_DATA[mode];
-                            chosenIndex = list.length;
-                            list.push({ word: cleanWord, hint: String(data.hint).trim() });
-                            chosenItem = list[chosenIndex];
-                        }
-                    }
-                }
-            } catch (err) {
-                // Network error par fallback use hoga
-            }
+         try {
+             const bodyData = new URLSearchParams();
+             bodyData.append("mode", mode);
+             const res = await fetch("/api/word-guess-word", {
+                 method: "POST",
+                 cache: "no-store",
+                 headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                 body: bodyData.toString()
+             });
+             if (res.ok) {
+                 const data = await res.json();
+                 if (data && data.word && data.hint) {
+                     const cleanWord = String(data.word).toUpperCase().replace(/[^A-Z]/g, "");
+                     if (cleanWord.length >= 2) {
+                         const list = WORD_GUESS_DATA[mode];
+                         chosenIndex = list.length;
+                         list.push({ word: cleanWord, hint: String(data.hint).trim() });
+                     }
+                 }
+             }
+         } catch (err) {
+             // Fallback to built-in word list
+         }
 
-            if (!chosenItem) {
-                const list = WORD_GUESS_DATA[mode];
-                chosenIndex = Math.floor(Math.random() * list.length);
-            }
+         wgState[mode] = {
+             index: chosenIndex,
+             guessed: [],
+             wrongList: [],
+             maxAttempts: maxTries,
+             attemptsLeft: maxTries,
+             solved: false
+         };
 
-            wgState[mode] = {
-                index: chosenIndex,
-                guessed: [],
-                wrongList: [],
-                maxAttempts: maxTries,
-                attemptsLeft: maxTries,
-                solved: false
-            };
-            renderWordGuessCard(mode);
-        }
+         renderWordGuessCard(mode);
+     }
 
-        function renderWordGuessCard(mode) {
-            const container = document.getElementById(mode === "easy" ? "wgCardEasy" : "wgCardDifficult");
-            if (!container) return;
+     function renderWordGuessCard(mode) {
+         const container = document.getElementById(mode === "easy" ? "wgCardEasy" : "wgCardDifficult");
+         if (!container) return;
 
-            const state = wgState[mode];
-            const item = WORD_GUESS_DATA[mode][state.index];
-            const targetWord = item.word.toUpperCase().replace(/[^A-Z]/g, "");
-            const isEasy = mode === "easy";
-            const titleText = isEasy ? "1. Easy Mode" : "2. Difficult Mode";
-            const badgeColor = isEasy ? "#ccff90" : "#ff8a80";
-            const wordLen = targetWord.length;
-            const isMobile = window.innerWidth <= 600;
-            const slotGap = isMobile ? (wordLen >= 12 ? "2px" : wordLen >= 9 ? "3px" : "5px") : "8px";
-            const slotFont = isMobile ? (wordLen >= 13 ? "13px" : wordLen >= 10 ? "15px" : "18px") : "22px";
-            const slotWidth = isMobile ? (wordLen >= 12 ? "22px" : wordLen >= 9 ? "26px" : "32px") : "38px";
-            const slotHeight = isMobile ? (wordLen >= 12 ? "30px" : wordLen >= 9 ? "34px" : "40px") : "46px";
+         const state = wgState[mode];
+         const item = WORD_GUESS_DATA[mode][state.index] || WORD_GUESS_DATA[mode][0];
+         const word = item.word.toUpperCase();
+         const isLost = state.attemptsLeft <= 0 && !state.solved;
 
-            const finished = state.solved || state.attemptsLeft <= 0;
+         const lettersHtml = word.split("").map((ch, idx) => {
+             const isFirstOrLast = (idx === 0 || idx === word.length - 1);
+             const isRevealed = isFirstOrLast || state.guessed.includes(ch) || state.solved || isLost;
+             return `<span class="wg-letter-box ${isRevealed ? "revealed" : ""}" style="min-width:34px; height:40px; line-height:38px; text-align:center; font-size:20px; border-radius:8px; margin:2px;">${isRevealed ? ch : "_"}</span>`;
+         }).join("");
 
-            const maskedChars = targetWord.split("").map((ch, i) => {
-                if (finished) return ch;
-                if (i === 0 || i === targetWord.length - 1 || state.guessed.includes(ch)) {
-                    return ch;
-                }
-                return "_";
-            });
+         let wrongBoxesHtml = "";
+         for (let i = 0; i < state.maxAttempts; i++) {
+             const wChar = state.wrongList[i] || "";
+             wrongBoxesHtml += `<span class="wg-wrong-box ${wChar ? "filled" : ""}">${wChar}</span>`;
+         }
 
-            const slotsHtml = maskedChars.map((ch) => {
-                const isRevealed = ch !== "_";
-                return `<span class="wg-letter-box ${isRevealed ? "revealed" : ""}" style="width:${slotWidth}; height:${slotHeight}; line-height:${slotHeight}; font-size:${slotFont}; text-align:center; border-radius:8px;">${isRevealed ? ch : ""}</span>`;
-            }).join("");
+         let statusHtml = "";
+         if (state.solved) {
+             statusHtml = `<div style="color:#00e676; font-weight:900; font-size:17px; margin-top:8px;">🎉 Shabash! Sahi lafz "${word}" hai! (+1 Star)</div>`;
+         } else if (isLost) {
+             statusHtml = `<div style="color:#ff8a80; font-weight:900; font-size:17px; margin-top:8px;">❌ Chances khatam! Sahi lafz "${word}" tha.</div>`;
+         }
 
-            const wrongBoxesHtml = Array.from({ length: state.maxAttempts }).map((_, idx) => {
-                const wrongChar = state.wrongList[idx] || "";
-                return `<span class="wg-wrong-box ${wrongChar ? "filled" : ""}">${wrongChar}</span>`;
-            }).join("");
+         container.innerHTML = `
+             <div>
+                 <h3 style="margin:0 0 10px 0; font-size:22px; color:#fff59d; text-transform:uppercase; text-align:center;">
+                     Words Game (${mode === "easy" ? "Easy Mode" : "Difficult Mode"})
+                 </h3>
+                 <div style="background:rgba(255,255,255,0.1); border:1px solid rgba(132,255,255,0.4); border-radius:10px; padding:10px 12px; margin-bottom:14px; color:#84ffff; font-size:16px; font-weight:800; text-align:center;">
+                     💡 Hint: ${item.hint}
+                 </div>
+                 <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:4px; margin:14px 0;">
+                     ${lettersHtml}
+                 </div>
+                 ${statusHtml}
+             </div>
 
-            let statusHtml = "";
-            if (state.solved) {
-                statusHtml = `<div style="margin-top:10px; padding:10px; border-radius:10px; background:rgba(0,230,118,0.2); border:1.5px solid #00e676; color:#ccff90; font-weight:900; text-align:center;">🎉 Shabash! Sahi word: ${targetWord} (+1 Star)</div>`;
-            } else if (state.attemptsLeft <= 0) {
-                statusHtml = `<div style="margin-top:10px; padding:10px; border-radius:10px; background:rgba(255,23,68,0.22); border:1.5px solid #ff5252; color:#ffcdd2; font-weight:900; text-align:center;">Game Over! Sahi word tha: ${targetWord}</div>`;
-            }
+             <div>
+                 <div class="form-row" style="justify-content:center; margin-top:10px;">
+                     <input
+                         type="text"
+                         id="wgLetterInput_${mode}"
+                         maxlength="1"
+                         placeholder="Type 1 letter (A-Z)"
+                         ${state.solved || isLost ? "disabled" : ""}
+                         onkeydown="if(event.key==='Enter'){ event.preventDefault(); submitWordGuessLetter('${mode}'); }"
+                         style="max-width:170px; text-align:center; text-transform:uppercase; font-weight:900; font-size:18px;"
+                     >
+                     <button type="button" class="action-btn" ${state.solved || isLost ? "disabled" : ""} onclick="submitWordGuessLetter('${mode}')">Check Letter</button>
+                     <button type="button" class="action-btn btn-secondary" onclick="initWordGuessCard('${mode}')">Next Word</button>
+                 </div>
 
-            container.innerHTML = `
-                <div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid rgba(255,255,255,0.25); padding-bottom:8px; margin-bottom:12px;">
-                        <h3 style="margin:0; font-size:20px; color:${badgeColor};">${titleText}</h3>
-                        <span style="font-size:14px; font-weight:800; color:#ffe082;">Chances Left: ${state.attemptsLeft} / ${state.maxAttempts}</span>
-                    </div>
+                 <div style="margin-top:14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                     <span style="font-size:14px; font-weight:800; color:#ffe082;">Wrong Letters (${state.attemptsLeft} left):</span>
+                     <div class="wg-wrong-boxes">${wrongBoxesHtml}</div>
+                 </div>
+             </div>
+         `;
 
-                    <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(132,255,255,0.35); border-radius:10px; padding:10px 12px; margin-bottom:14px; font-size:15px; color:#e1f5fe;">
-                        <strong style="color:#fff59d;">Hint:</strong> ${item.hint}
-                    </div>
+         if (!state.solved && !isLost) {
+             const inp = document.getElementById(`wgLetterInput_${mode}`);
+             if (inp) inp.focus();
+         }
+     }
 
-                    <div style="display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:${slotGap}; margin:18px 0;">
-                        ${slotsHtml}
-                    </div>
+     function submitWordGuessLetter(mode) {
+         const state = wgState[mode];
+         if (!state || state.solved || state.attemptsLeft <= 0) return;
 
-                    <div style="margin:12px 0;">
-                        <div style="font-size:13px; font-weight:800; color:#ff8a80; margin-bottom:6px;">Wrong Letters:</div>
-                        <div class="wg-wrong-boxes">${wrongBoxesHtml}</div>
-                    </div>
+         const inp = document.getElementById(`wgLetterInput_${mode}`);
+         if (!inp) return;
 
-                    ${statusHtml}
-                </div>
+         const letter = inp.value.trim().toUpperCase().replace(/[^A-Z]/g, "");
+         inp.value = "";
+         if (!letter) return;
 
-                <div style="margin-top:16px;">
-                    <div class="form-row" style="gap:8px;">
-                        <input type="text" id="wgInput_${mode}" maxlength="1" placeholder="Type 1 letter (A-Z)..." ${finished ? "disabled" : ""} onkeydown="if(event.key==='Enter'){ event.preventDefault(); submitWordGuessLetter('${mode}'); }" style="text-transform:uppercase; font-weight:900; text-align:center;">
-                        <button type="button" class="action-btn" ${finished ? "disabled" : ""} onclick="submitWordGuessLetter('${mode}')">Guess Letter</button>
-                        <button type="button" class="action-btn btn-secondary" onclick="initWordGuessCard('${mode}')">Next Word</button>
-                    </div>
-                </div>
-            `;
+         const item = WORD_GUESS_DATA[mode][state.index];
+         const word = item.word.toUpperCase();
 
-            if (!finished) {
-                const inp = document.getElementById(`wgInput_${mode}`);
-                if (inp) inp.focus();
-            }
-        }
+         if (state.guessed.includes(letter) || state.wrongList.includes(letter)) {
+             renderWordGuessCard(mode);
+             return;
+         }
 
-        function submitWordGuessLetter(mode) {
-            const state = wgState[mode];
-            if (!state || state.solved || state.attemptsLeft <= 0) return;
+         if (word.includes(letter)) {
+             state.guessed.push(letter);
+             const allFound = word.split("").every((ch, idx) => idx === 0 || idx === word.length - 1 || state.guessed.includes(ch));
+             if (allFound) {
+                 state.solved = true;
+                 addStarPoint(mode === "difficult" ? 2 : 1);
+             }
+         } else {
+             state.wrongList.push(letter);
+             state.attemptsLeft = Math.max(0, state.attemptsLeft - 1);
+         }
 
-            const inp = document.getElementById(`wgInput_${mode}`);
-            if (!inp) return;
+         renderWordGuessCard(mode);
+     }
 
-            const letter = inp.value.trim().toUpperCase().replace(/[^A-Z]/g, "");
-            inp.value = "";
-            if (!letter) return;
-
-            const item = WORD_GUESS_DATA[mode][state.index];
-            const targetWord = item.word.toUpperCase().replace(/[^A-Z]/g, "");
-
-            if (state.guessed.includes(letter) || state.wrongList.includes(letter)) {
-                renderWordGuessCard(mode);
-                return;
-            }
-
-            if (targetWord.includes(letter)) {
-                state.guessed.push(letter);
-                const allFound = targetWord.split("").every((ch, idx) =>
-                    idx === 0 || idx === targetWord.length - 1 || state.guessed.includes(ch)
-                );
-                if (allFound) {
-                    state.solved = true;
-                    addStarPoint(mode === "difficult" ? 2 : 1);
-                }
-            } else {
-                state.wrongList.push(letter);
-                state.attemptsLeft = Math.max(0, state.attemptsLeft - 1);
-            }
-
-            renderWordGuessCard(mode);
-        }
-
-        document.addEventListener("DOMContentLoaded", function () {
-            const starsEl = document.getElementById("starsTotalDisplay");
-            if (starsEl) {
-                const savedStars = parseInt(localStorage.getItem("anzish_total_stars") || "0", 10) || 0;
-                starsEl.textContent = addCommas(savedStars);
-            }
-            if (document.getElementById("aiCharacterStage")) {
-                hydrateSavedAiCharacterImage();
-            }
-        });
-    </script>
+     document.addEventListener("DOMContentLoaded", function () {
+         const starsEl = document.getElementById("starsTotalDisplay");
+         if (starsEl) {
+             const savedStars = parseInt(localStorage.getItem("anzish_total_stars") || "0", 10) || 0;
+             starsEl.textContent = addCommas(savedStars);
+         }
+         if (document.getElementById("aiCharacterStage")) {
+             hydrateSavedAiCharacterImage();
+         }
+     });
+ </script>
 </body>
 </html>

@@ -1,5 +1,6 @@
 import json
 import os
+import random
 import re
 import threading
 import time
@@ -3408,7 +3409,6 @@ def tense_kind_page(main_tense, kind):
 def words_meanings_page():
     return render_dashboard(active_module="words-meanings")
 
-import random
 
 MIND_GAME_BANK = [
     {"name": "Pakistan", "category": "Country", "hints": ["Located in South Asia", "Capital is Islamabad", "Founded in 1947", "Home to K2 mountain", "National language is Urdu"]},
@@ -3426,33 +3426,37 @@ MIND_GAME_BANK = [
 
 @app.route("/api/word-guess-word", methods=["POST"])
 def api_word_guess_word():
-    payload = request.get_json(silent=True) or request.form or {}
+    if get_quota_status()["stopped"]:
+        return _quota_stopped_response()
+
+    payload = request.get_json(silent=True) or {}
     mode = (_extract_input_value("mode", payload) or "easy").strip().lower()
     if mode not in ("easy", "difficult"):
         mode = "easy"
 
-    quota = get_quota_status()
-    if quota.get("stopped"):
-        return jsonify({"stopped": True, "quota": quota}), 200
-
     prompt = (
         "Generate ONE English vocabulary word for a Grade 5 student "
-        + ("(4 to 6 letters, simple everyday word)" if mode == "easy" else "(8 to 14 letters, academic/science/GK word)")
+        + (
+            "(4 to 6 letters, simple everyday word)"
+            if mode == "easy"
+            else "(8 to 14 letters, academic/science/GK word)"
+        )
         + " and a short 1-line clue without using the word itself. "
         + 'Reply ONLY as JSON: {"word":"EXAMPLE","hint":"short clue"}'
     )
     try:
         raw, _ = _call_gemini_text(prompt)
         cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", (raw or "").strip()).strip()
-        data = json.loads(cleaned)
+        match = re.search(r"\{.*\}", cleaned, re.DOTALL)
+        data = json.loads(match.group(0) if match else cleaned)
         word = re.sub(r"[^A-Za-z]", "", str(data.get("word", ""))).upper()
         hint = str(data.get("hint", "")).strip()
         if word and hint:
-            return jsonify({"word": word, "hint": hint, "source": "ai"})
+            return jsonify({"word": word, "hint": hint, "source": "ai", "quota": get_quota_status()})
     except Exception:
         pass
 
-    return jsonify({"source": "fallback"}), 200
+    return jsonify({"source": "fallback", "quota": get_quota_status()}), 200
 
 
 @app.route("/mind-game")
