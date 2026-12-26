@@ -3116,18 +3116,28 @@ body.is-zodiac-page [lang="ur"] {
                 </div>
             </div>
             {% endif %}
+            {% if active_module == 'speak-ai' %}
+            <div class="speak-ai-card">
+                <h2 class="table-top-center-heading" style="color:#fff59d;">Speak in English with AI</h2>
 
-            <!-- WhatsApp Style Mic, Dotted Line, Triangle Send & Delete Basket -->
+                <div id="aiCharacterStage" class="ai-char-stage">
+                    <div id="aiCharacterRig" class="ai-char-rig">
+                        <div id="aiCustomPhotoHead" class="ai-custom-photo-head" style="display:none;">
+                            <img id="aiCharacterCustomImg" src="" alt="AI Tutor">
+                            <div class="ai-photo-mouth-overlay"></div>
+                        </div>
+                        <div id="aiDefaultGirlHead" style="font-size:90px;">👩‍🏫</div>
+                    </div>
+                </div>
+
                 <div class="wa-voice-wrapper">
-                    <!-- 1. WhatsApp Mic Icon Button -->
-                    <button type="button" id="aiVoiceMicBtn" class="wa-mic-circle-btn" onclick="startSpeakWithAi()" title="Record Voice">
+                    <button type="button" id="aiVoiceMicBtn" class="wa-mic-circle-btn" onclick="startSpeakWithAi()" title="Record Voice" aria-label="Record Voice">
                         <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
                             <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/>
                         </svg>
                     </button>
 
-                    <!-- 2. WhatsApp Dotted Waveform Bar + Right Side Triangle Send Button -->
-                    <div id="waRecordingBar" class="wa-recording-bar">
+                    <div id="waRecordingBar" class="wa-recording-bar" style="display:none;">
                         <div class="wa-rec-timer">
                             <span class="wa-rec-red-dot"></span>
                             <span id="waRecTimerText">0:00</span>
@@ -3135,15 +3145,14 @@ body.is-zodiac-page [lang="ur"] {
 
                         <div id="waDotsTrack" class="wa-dots-track"></div>
 
-                        <button type="button" id="aiVoiceSendBtn" class="wa-send-triangle-btn" onclick="stopSpeakWithAi()" title="Send Voice">
+                        <button type="button" id="aiVoiceSendBtn" class="wa-send-triangle-btn" onclick="stopSpeakWithAi()" title="Send Voice" aria-label="Send Voice">
                             <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="margin-left:2px;">
                                 <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
                             </svg>
                         </button>
                     </div>
 
-                    <!-- 3. Delete Basket Icon Below Dotted Line -->
-                    <button type="button" id="aiVoiceDeleteBtn" class="wa-delete-basket-btn" onclick="cancelSpeakWithAi()" title="Delete Recording">
+                    <button type="button" id="aiVoiceDeleteBtn" class="wa-delete-basket-btn" onclick="cancelSpeakWithAi()" title="Delete Recording" aria-label="Delete Recording">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
                             <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
                         </svg>
@@ -3160,6 +3169,7 @@ body.is-zodiac-page [lang="ur"] {
                         <div id="speakAiReplyText" style="margin-top:4px; color:#1d4ed8; white-space:pre-wrap;">—</div>
                     </div>
                 </div>
+            </div>
             {% endif %}
 
             <!-- Geometry: Graph Chart Types List -->
@@ -4996,11 +5006,15 @@ function selectConverterTool(toolSlug) {
         }
 
         function hydrateSavedAiCharacterImage() {
-            try {
-                const saved = localStorage.getItem("anzish_speak_ai_char_img");
-                if (saved) applyAiCharacterImage(saved);
-            } catch (err) {}
+    try {
+        const saved = localStorage.getItem("anzish_speak_ai_char_img");
+        if (saved) {
+            applyAiCharacterImage(saved);
+            return;
         }
+    } catch (err) {}
+    applyAiCharacterImage("{{ url_for('static', filename='ai_tutor.jpg') }}");
+}
 
         let waTimerInterval = null;
         let waSeconds = 0;
@@ -5018,21 +5032,21 @@ function selectConverterTool(toolSlug) {
         }
 
         function resetWaVoiceUI() {
-            clearInterval(waTimerInterval);
-            waTimerInterval = null;
-            waSeconds = 0;
+    clearInterval(waTimerInterval);
+    waTimerInterval = null;
+    waSeconds = 0;
 
-            const micBtn = document.getElementById("aiVoiceMicBtn");
-            const recBar = document.getElementById("waRecordingBar");
-            const delBtn = document.getElementById("aiVoiceDeleteBtn");
-            const track = document.getElementById("waDotsTrack");
-            const timerEl = document.getElementById("waRecTimerText");
+    const micBtn = document.getElementById("aiVoiceMicBtn");
+    const recBar = document.getElementById("waRecordingBar");
+    const delBtn = document.getElementById("aiVoiceDeleteBtn");
+    const track = document.getElementById("waDotsTrack");
+    const timerEl = document.getElementById("waRecTimerText");
 
-            if (micBtn) micBtn.style.display = "inline-flex";
-            if (recBar) recBar.style.display = "none";
-            if (delBtn) delBtn.style.display = "none";
-            if (track) track.classList.remove("is-active");
-            if (timerEl) timerEl.textContent = "0:00";
+    if (micBtn) micBtn.style.display = "inline-flex";
+    if (recBar) recBar.style.display = "none";
+    if (delBtn) delBtn.style.display = "none";
+    if (track) track.classList.remove("is-active");
+    if (timerEl) timerEl.textContent = "0:00";
         }
 
         function startSpeakWithAi() {
@@ -7425,13 +7439,15 @@ function openWordGameMode(mode) {
             const badgeColor = isEasy ? "#ccff90" : "#ff8a80";
             const wordLen = targetWord.length;
             const isMobile = window.innerWidth <= 600;
-            const slotGap = isMobile ? (wordLen >= 12 ? "1px" : wordLen >= 9 ? "2px" : "4px") : "6px";
-            const slotFont = isMobile ? (wordLen >= 13 ? "11px" : wordLen >= 10 ? "13px" : "15px") : "20px";
-            const slotHeight = isMobile ? (wordLen >= 12 ? "28px" : wordLen >= 9 ? "32px" : "38px") : "44px";
-            const slotRadius = isMobile && wordLen >= 11 ? "5px" : "8px";
+            const slotGap = isMobile ? (wordLen >= 12 ? "2px" : wordLen >= 9 ? "3px" : "5px") : "8px";
+            const slotFont = isMobile ? (wordLen >= 13 ? "13px" : wordLen >= 10 ? "15px" : "18px") : "22px";
+            const slotWidth = isMobile ? (wordLen >= 12 ? "22px" : wordLen >= 9 ? "26px" : "32px") : "38px";
+            const slotHeight = isMobile ? (wordLen >= 12 ? "30px" : wordLen >= 9 ? "34px" : "40px") : "46px";
+
+            const finished = state.solved || state.attemptsLeft <= 0;
 
             const maskedChars = targetWord.split("").map((ch, i) => {
-                if (state.solved || state.attemptsLeft <= 0) return ch;
+                if (finished) return ch;
                 if (i === 0 || i === targetWord.length - 1 || state.guessed.includes(ch)) {
                     return ch;
                 }
@@ -7440,184 +7456,103 @@ function openWordGameMode(mode) {
 
             const slotsHtml = maskedChars.map((ch) => {
                 const isRevealed = ch !== "_";
-                return `
-                    <span class="wg-letter-box${isRevealed ? " revealed" : ""}" style="
-                        flex: 1 1 0;
-                        min-width: 0;
-                        height: ${slotHeight};
-                        line-height: ${slotHeight};
-                        font-size: ${slotFont};
-                        border-radius: ${slotRadius};
-                        padding: 0;
-                        text-align: center;
-                        box-sizing: border-box;
-                    ">${isRevealed ? ch : ""}</span>
-                `;
+                return `<span class="wg-letter-box ${isRevealed ? "revealed" : ""}" style="width:${slotWidth}; height:${slotHeight}; line-height:${slotHeight}; font-size:${slotFont}; text-align:center; border-radius:8px;">${isRevealed ? ch : ""}</span>`;
             }).join("");
 
-            const wrongBoxesHtml = Array.from({ length: state.maxAttempts }, (_, i) => {
-                const letter = state.wrongList[i] || "";
-                const filledClass = letter ? " filled" : "";
-                return `<span class="wg-wrong-box${filledClass}">${letter}</span>`;
+            const wrongBoxesHtml = Array.from({ length: state.maxAttempts }).map((_, idx) => {
+                const wrongChar = state.wrongList[idx] || "";
+                return `<span class="wg-wrong-box ${wrongChar ? "filled" : ""}">${wrongChar}</span>`;
             }).join("");
 
             let statusHtml = "";
             if (state.solved) {
-                statusHtml = `<div style="color:#00e676; font-weight:900; font-size:15px; margin-top:8px;">
-                    🎉 Sahi Word: <span style="color:#fff59d;">${targetWord}</span> (+${isEasy ? 1 : 2} ⭐)
-                </div>`;
+                statusHtml = `<div style="margin-top:10px; padding:10px; border-radius:10px; background:rgba(0,230,118,0.2); border:1.5px solid #00e676; color:#ccff90; font-weight:900; text-align:center;">🎉 Shabash! Sahi word: ${targetWord} (+1 Star)</div>`;
             } else if (state.attemptsLeft <= 0) {
-                statusHtml = `<div style="color:#ff8a80; font-weight:900; font-size:15px; margin-top:8px;">
-                    ❌ Word tha: <span style="color:#fff59d;">${targetWord}</span>
-                </div>`;
+                statusHtml = `<div style="margin-top:10px; padding:10px; border-radius:10px; background:rgba(255,23,68,0.22); border:1.5px solid #ff5252; color:#ffcdd2; font-weight:900; text-align:center;">Game Over! Sahi word tha: ${targetWord}</div>`;
             }
 
             container.innerHTML = `
                 <div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid rgba(255,224,130,0.45); padding-bottom:6px; margin-bottom:10px;">
-                        <h3 style="margin:0; font-size:17px; color:${badgeColor};">${titleText}</h3>
-                        <span style="font-size:13px; font-weight:900; color:#84ffff;">Tries: ${state.attemptsLeft}/${state.maxAttempts}</span>
+                    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid rgba(255,255,255,0.25); padding-bottom:8px; margin-bottom:12px;">
+                        <h3 style="margin:0; font-size:20px; color:${badgeColor};">${titleText}</h3>
+                        <span style="font-size:14px; font-weight:800; color:#ffe082;">Chances Left: ${state.attemptsLeft} / ${state.maxAttempts}</span>
                     </div>
 
-                    <div style="background:rgba(255,255,255,0.1); border:1px solid rgba(132,255,255,0.4); border-radius:8px; padding:8px 10px; margin-bottom:12px; font-size:14px;">
-                        <strong style="color:#ffe082;">Hint:</strong>
-                        <span style="color:#ffffff;">${item.hint}</span>
+                    <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(132,255,255,0.35); border-radius:10px; padding:10px 12px; margin-bottom:14px; font-size:15px; color:#e1f5fe;">
+                        <strong style="color:#fff59d;">Hint:</strong> ${item.hint}
                     </div>
 
-                    <div class="wg-word-row" style="
-                        display: flex;
-                        flex-wrap: nowrap;
-                        align-items: center;
-                        justify-content: center;
-                        gap: ${slotGap};
-                        width: 100%;
-                        max-width: 100%;
-                        box-sizing: border-box;
-                        overflow: hidden;
-                        padding: 10px 2px;
-                        margin-bottom: 12px;
-                    ">
+                    <div style="display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:${slotGap}; margin:18px 0;">
                         ${slotsHtml}
                     </div>
 
-                    <div style="margin-bottom:12px;">
-                        <div style="font-size:12px; color:#ffcdd2; font-weight:700; margin-bottom:6px;">Wrong Letters (${state.wrongList.length}/${state.maxAttempts}):</div>
+                    <div style="margin:12px 0;">
+                        <div style="font-size:13px; font-weight:800; color:#ff8a80; margin-bottom:6px;">Wrong Letters:</div>
                         <div class="wg-wrong-boxes">${wrongBoxesHtml}</div>
                     </div>
+
+                    ${statusHtml}
                 </div>
 
-                <div>
-                    <div class="form-row" style="margin-top:6px; gap:6px; flex-wrap:wrap;">
-                        <input
-                            type="text"
-                            id="wgInput_${mode}"
-                            placeholder="Letter / Word..."
-                            style="text-transform:uppercase; font-weight:900; min-width:110px; flex:1 1 110px;"
-                            ${state.solved || state.attemptsLeft <= 0 ? "disabled" : ""}
-                            onkeydown="if(event.key==='Enter'){ event.preventDefault(); submitWordGuess('${mode}'); }"
-                        >
-                        <button
-                            type="button"
-                            class="action-btn"
-                            style="padding:8px 12px;"
-                            onclick="submitWordGuess('${mode}')"
-                            ${state.solved || state.attemptsLeft <= 0 ? "disabled" : ""}
-                        >Guess</button>
-                        <button
-                            type="button"
-                            class="action-btn btn-secondary"
-                            style="padding:8px 12px;"
-                            onclick="initWordGuessCard('${mode}')"
-                        >Next →</button>
+                <div style="margin-top:16px;">
+                    <div class="form-row" style="gap:8px;">
+                        <input type="text" id="wgInput_${mode}" maxlength="1" placeholder="Type 1 letter (A-Z)..." ${finished ? "disabled" : ""} onkeydown="if(event.key==='Enter'){ event.preventDefault(); submitWordGuessLetter('${mode}'); }" style="text-transform:uppercase; font-weight:900; text-align:center;">
+                        <button type="button" class="action-btn" ${finished ? "disabled" : ""} onclick="submitWordGuessLetter('${mode}')">Guess Letter</button>
+                        <button type="button" class="action-btn btn-secondary" onclick="initWordGuessCard('${mode}')">Next Word</button>
                     </div>
-                    ${statusHtml}
                 </div>
             `;
 
-            const inp = document.getElementById(`wgInput_${mode}`);
-            if (inp && !inp.disabled) inp.focus();
+            if (!finished) {
+                const inp = document.getElementById(`wgInput_${mode}`);
+                if (inp) inp.focus();
+            }
         }
 
-        function submitWordGuess(mode) {
+        function submitWordGuessLetter(mode) {
             const state = wgState[mode];
             if (!state || state.solved || state.attemptsLeft <= 0) return;
 
             const inp = document.getElementById(`wgInput_${mode}`);
             if (!inp) return;
 
-            const val = inp.value.trim().toUpperCase().replace(/[^A-Z]/g, "");
-            if (!val) return;
+            const letter = inp.value.trim().toUpperCase().replace(/[^A-Z]/g, "");
+            inp.value = "";
+            if (!letter) return;
 
-            const targetWord = WORD_GUESS_DATA[mode][state.index].word.toUpperCase();
-            const isEasy = mode === "easy";
+            const item = WORD_GUESS_DATA[mode][state.index];
+            const targetWord = item.word.toUpperCase().replace(/[^A-Z]/g, "");
 
-            if (val.length === 1) {
-                if (!state.guessed.includes(val)) {
-                    state.guessed.push(val);
-                    if (!targetWord.includes(val)) {
-                        state.wrongList.push(val);
-                        state.attemptsLeft = Math.max(0, state.attemptsLeft - 1);
-                    }
-                }
-                const allRevealed = targetWord.split("").every((ch, i) =>
-                    i === 0 || i === targetWord.length - 1 || state.guessed.includes(ch)
+            if (state.guessed.includes(letter) || state.wrongList.includes(letter)) {
+                renderWordGuessCard(mode);
+                return;
+            }
+
+            if (targetWord.includes(letter)) {
+                state.guessed.push(letter);
+                const allFound = targetWord.split("").every((ch, idx) =>
+                    idx === 0 || idx === targetWord.length - 1 || state.guessed.includes(ch)
                 );
-                if (allRevealed) {
+                if (allFound) {
                     state.solved = true;
-                    addStarPoint(isEasy ? 1 : 2);
+                    addStarPoint(mode === "difficult" ? 2 : 1);
                 }
             } else {
-                if (val === targetWord) {
-                    state.solved = true;
-                    addStarPoint(isEasy ? 1 : 2);
-                } else {
-                    const tag = val.slice(0, 2);
-                    if (state.wrongList.length < state.maxAttempts) {
-                        state.wrongList.push(tag);
-                    }
-                    state.attemptsLeft = Math.max(0, state.attemptsLeft - 1);
-                }
+                state.wrongList.push(letter);
+                state.attemptsLeft = Math.max(0, state.attemptsLeft - 1);
             }
 
-         renderWordGuessCard(mode);
+            renderWordGuessCard(mode);
         }
-        window.addEventListener("DOMContentLoaded", function () {
-            loadRandomPuzzles();
-            
-            const hasServerModule = {{ 'true' if active_module else 'false' }};
-            if (hasServerModule) {
-                const h2 = document.querySelector("#serverSubpageShell h2");
-                const fallbackTitle = h2 ? h2.textContent.trim() : "{{ (active_module or '')|replace('-', ' ')|upper }}";
-                syncMobileSubpageHeader(fallbackTitle, true);
-            }
 
+        document.addEventListener("DOMContentLoaded", function () {
             const starsEl = document.getElementById("starsTotalDisplay");
             if (starsEl) {
                 const savedStars = parseInt(localStorage.getItem("anzish_total_stars") || "0", 10) || 0;
                 starsEl.textContent = addCommas(savedStars);
             }
-
-            const sciCard = document.getElementById("serverScienceDetailCard");
-            const sciInject = document.getElementById("serverScienceVisualInject");
-            if (sciCard && sciInject) {
-                const slug = sciCard.getAttribute("data-slug");
-                const item = VISUAL_TOPICS_DB.science[slug];
-                if (item && item.cards) {
-                    sciInject.innerHTML = buildCardsGridHtml(item.cards);
-                }
-            }
-
-            const compCard = document.getElementById("serverComputerDetailCard");
-            const compInject = document.getElementById("serverComputerVisualInject");
-            if (compCard && compInject) {
-                const slug = compCard.getAttribute("data-slug");
-                const item = VISUAL_TOPICS_DB.computer[slug] || VISUAL_TOPICS_DB.device[slug];
-                if (item) {
-                    let extraHtml = "";
-                    if (item.cards) extraHtml += buildCardsGridHtml(item.cards);
-                    if (item.showDeviceLinks) extraHtml += `<div style="margin-top:14px;">${buildDeviceListsHtml()}</div>`;
-                    compInject.innerHTML = extraHtml;
-                }
+            if (document.getElementById("aiCharacterStage")) {
+                hydrateSavedAiCharacterImage();
             }
         });
     </script>
