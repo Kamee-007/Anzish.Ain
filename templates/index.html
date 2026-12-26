@@ -996,36 +996,42 @@ body.is-listening-test .upload-book-panel {
 }
 .ai-custom-photo-head {
     position: relative;
-    width: 165px;
-    height: 165px;
-    border-radius: 50%;
+    width: 185px;
+    height: 205px;
+    border-radius: 22px;
     overflow: hidden;
-    border: 4px solid #ffe082;
-    box-shadow: 0 0 18px rgba(255, 224, 130, 0.5);
+    border: 3px solid #ffe082;
+    box-shadow: 0 0 22px rgba(132, 255, 255, 0.45);
+    background: #0d1b3e;
 }
 .ai-custom-photo-head img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center top;
+    display: block;
 }
 .ai-photo-mouth-overlay {
     position: absolute;
-    bottom: 24px;
+    bottom: 34%;
     left: 50%;
     transform: translateX(-50%);
-    width: 28px;
-    height: 8px;
+    width: 22px;
+    height: 4px;
     border-radius: 50%;
-    background: #ad1457;
-    border: 2px solid #ff80ab;
-    opacity: 0.75;
+    background: #880e4f;
+    border: 1.5px solid #ff80ab;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+    pointer-events: none;
 }
 .ai-char-rig.is-speaking .ai-photo-mouth-overlay {
-    animation: aiPhotoLipSync 0.22s ease-in-out infinite alternate;
+    opacity: 0.85;
+    animation: aiPhotoLipSync 0.20s ease-in-out infinite alternate;
 }
 @keyframes aiPhotoLipSync {
-    0% { height: 6px; width: 26px; }
-    100% { height: 18px; width: 32px; }
+    0% { height: 4px; width: 20px; }
+    100% { height: 14px; width: 24px; }
 }
 
         /* Speak in English with AI Box */
@@ -3122,11 +3128,11 @@ body.is-zodiac-page [lang="ur"] {
 
                 <div id="aiCharacterStage" class="ai-char-stage">
                     <div id="aiCharacterRig" class="ai-char-rig">
-                        <div id="aiCustomPhotoHead" class="ai-custom-photo-head" style="display:none;">
-                            <img id="aiCharacterCustomImg" src="" alt="AI Tutor">
+                        <div id="aiCustomPhotoHead" class="ai-custom-photo-head" style="display:block;">
+                            <img id="aiCharacterCustomImg" src="{{ url_for('static', filename='ai_tutor.jpg') }}" alt="AI Tutor Character">
                             <div class="ai-photo-mouth-overlay"></div>
                         </div>
-                        <div id="aiDefaultGirlHead" style="font-size:90px;">👩‍🏫</div>
+                        <div id="aiDefaultGirlHead" style="display:none; font-size:90px;">👩‍🏫</div>
                     </div>
                 </div>
 
@@ -3158,18 +3164,13 @@ body.is-zodiac-page [lang="ur"] {
                         </svg>
                     </button>
                 </div>
-
-                <div id="speakAiResultBox" style="margin-top:14px; padding:14px; border-radius:12px; background:#f8fafc; border:1px solid #cbd5e1; display:none; text-align:left;">
-                    <div style="margin-bottom:8px;">
-                        <strong style="color:#334155;">You Said:</strong>
-                        <div id="speakAiUserText" style="margin-top:4px; color:#0f172a;">—</div>
-                    </div>
-                    <div>
-                        <strong style="color:#334155;">AI Tutor Reply:</strong>
-                        <div id="speakAiReplyText" style="margin-top:4px; color:#1d4ed8; white-space:pre-wrap;">—</div>
-                    </div>
+                <div id="speakAiResultBox" class="voice-chat-box" style="display:none;">
+                    <div style="color:#ffe082; font-weight:800;">You said: <span id="speakAiUserText" style="color:#ffffff; font-weight:600;"></span></div>
+                    <div style="color:#84ffff; font-weight:800; margin-top:8px;">AI Tutor: <span id="speakAiReplyText" style="color:#ccff90; font-weight:700;"></span></div>
                 </div>
             </div>
+            {% endif %}
+                
             {% endif %}
 
             <!-- Geometry: Graph Chart Types List -->
